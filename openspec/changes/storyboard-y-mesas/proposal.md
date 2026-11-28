@@ -86,10 +86,16 @@ Sale del aviso del 2026-11-28 (escena armada en 3D, refinado por zonas, entrega 
 pestañas?»; la primera versión era un asistente de cinco pasos):
 - **A la izquierda, con qué se hace:** los ingredientes, desde la memoria de la marca. El **bloqueo** (render gris,
   la imagen 1) es un ingrediente más: se puede ver sobre la imagen, quitar o sumar. Debajo, el pedido y «Generar otra opción».
-- **En el centro, la imagen.** Las zonas (cara, saco, mano) se tocan sobre la imagen: muestra el antes y el
-  después, y «Refinar».
-- **Abajo, las versiones.** Cada opción generada y cada zona refinada es una versión; se vuelve a cualquiera con un clic.
-- **Arriba:** PNG 4K, PSD en capas y «Poner en el #N del storyboard».
+- **En el centro, la imagen, con selección libre** (como en Photoshop): se arrastra para marcar una zona, muestra
+  el antes y el después, y «Refinar».
+- **A la derecha, las capas:** arriba el bloqueo como guía, después cada refinado (ojo para apagarlo, × para
+  borrarlo) y abajo las opciones generadas (se ve una). Lo de arriba tapa lo de abajo y nada se destruye.
+- **Arriba:** PNG 4K, PSD en capas y «Poner en el #N del storyboard» (manda lo que se ve).
+
+**El simulador no refina de verdad:** el antes es la foto achicada y el después, la original. El proceso real
+(recortar con margen, regenerar en alta con la referencia, pegar con borde difuminado) y el bloqueo 3D, quieto y
+como animación de referencia, **se prueban primero en `honda-city-watta`** (aviso del 2026-11-28). Para el bloqueo
+dentro de Studio, la opción es three.js (maniquí, cajas, cámara, una luz); Blender para las tomas difíciles.
 
 Se decide cuando las mesas anden. Se prueba primero en una toma difícil.
 

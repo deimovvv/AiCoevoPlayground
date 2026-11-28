@@ -16,7 +16,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .nav{display:flex;gap:22px;color:var(--mut)}.nav .on{color:var(--fg);box-shadow:inset 0 -2px 0 var(--fg);padding-bottom:15px;margin-bottom:-17px}
 .btn{border:1px solid var(--edge);border-radius:6px;padding:7px 12px;background:var(--s1);text-decoration:none;display:inline-block}
 .btn.p{background:var(--fg);color:#fafafa;border-color:var(--fg)}
-.lay{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 52px)}
+.lay{display:grid;grid-template-columns:270px 1fr 270px;min-height:calc(100vh - 52px)}
 /* ingredientes */
 .ings{border-right:1px solid var(--edge);background:var(--s1);padding:16px;display:flex;flex-direction:column;gap:14px}
 .back{color:var(--mut);font-size:13px;text-decoration:none}
@@ -53,6 +53,22 @@ label{display:block;font:500 11px "Geist Mono",monospace;letter-spacing:.06em;co
 .gray{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s}
 .gray.on{opacity:1}.gray img{width:100%;height:100%;object-fit:cover}
 .gray .tag{position:absolute;background:rgba(19,20,22,.78);color:#fff;border-radius:4px;padding:2px 7px;font-family:"Geist Mono",monospace;font-size:10.5px}
+/* selección libre y capas, como en Photoshop */
+.cv{cursor:crosshair;user-select:none}
+.cv.lock{cursor:default}
+.selbox{position:absolute;border:1.5px dashed #fff;outline:1.5px dashed #131416;outline-offset:-1.5px;background:rgba(255,255,255,.06);pointer-events:none;animation:ants 1s steps(2) infinite}
+@keyframes ants{50%{border-color:#131416;outline-color:#fff}}
+.lyrs{border-left:1px solid var(--edge);background:var(--s1);padding:16px 12px;display:flex;flex-direction:column;gap:10px}
+.ly{display:flex;align-items:center;gap:8px;border:1px solid var(--edge);border-radius:6px;background:#fff;padding:5px 6px;font-size:13px;cursor:pointer}
+.ly.sel{outline:2px solid var(--fg);outline-offset:-1px}
+.ly .eye{width:24px;height:24px;border:1px solid var(--edge);border-radius:4px;font-size:11px;flex:none}
+.ly .eye.off{opacity:.3}
+.ly .th{width:44px;height:30px;border-radius:3px;flex:none;background-size:cover;background-position:center;border:1px solid var(--edge2);background-repeat:no-repeat}
+.ly span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ly small{display:block;color:var(--faint);font-size:11px}
+.ly .x{color:var(--faint);padding:0 4px}
+.grp{font:500 11px "Geist Mono",monospace;letter-spacing:.06em;color:var(--faint);margin-top:4px}
+.tools{display:flex;gap:4px}.tools button{border:1px solid var(--edge);border-radius:5px;padding:5px 9px;background:#fff;font-size:12.5px}.tools .on{background:var(--fg);color:#fff;border-color:var(--fg)}
 /* versiones */
 .vers{display:flex;gap:8px;overflow-x:auto;max-width:1150px;width:100%;align-self:center}
 .v{flex:none;width:150px;border:1px solid var(--edge);border-radius:6px;overflow:hidden;background:#fff;cursor:pointer;position:relative}
@@ -79,43 +95,58 @@ label{display:block;font:500 11px "Geist Mono",monospace;letter-spacing:.06em;co
     <p class="hint">O desde tu Claude: «otra opción del #5» · «refiná la cara del #5».</p>
   </aside>
   <main class="main">
-    <div class="bar"><span class="mono" style="color:var(--faint)" id="vlabel"></span><span class="sp"></span>
+    <div class="bar"><div class="tools"><button class="on" title="Marcar una zona arrastrando">▭ Selección</button></div><span class="mono" style="color:var(--faint);margin-left:8px" id="vlabel"></span><span class="sp"></span>
       <button class="btn">↓ PNG 4K</button><button class="btn">↓ PSD en capas</button><button class="btn p" onclick="send()">Poner en el #5 del storyboard</button></div>
     <div class="cv" id="cv"></div>
-    <p class="hint" style="align-self:center">Pasá el mouse por la imagen: tocá una zona (cara, saco, mano) para refinar sólo eso. Cada cambio queda abajo como una versión.</p>
-    <div class="vers" id="vers"></div>
+    <p class="hint" style="align-self:center">Arrastrá sobre la imagen para marcar una zona (la cara, una manga, lo que quieras) y refinar sólo eso. Cada refinado es una capa: se apaga o se borra sin tocar lo demás.</p>
   </main>
+  <aside class="lyrs"><label style="margin:0">CAPAS</label><div id="lyrs" style="display:flex;flex-direction:column;gap:6px"></div>
+    <p class="hint">Como en Photoshop: lo de arriba tapa lo de abajo, el ojo prende y apaga. Nada se destruye.</p></aside>
 </div>
 <div class="toast" id="toast"></div>
-<div class="note">Simulador · el bloqueo gris y el refinado son efectos sobre la foto</div>
+<div class="note">Simulador · el bloqueo gris y el refinado son efectos sobre la foto (no pasa por ninguna IA)</div>
 <script>
 const $=id=>document.getElementById(id);
-const Z={cara:{x:48,y:2,w:14,h:28,n:"Cara"},saco:{x:40,y:28,w:38,h:72,n:"Saco"},mano:{x:33,y:74,w:9,h:15,n:"Mano"}};
-const S={bloqueo:true,gray:false,zone:null,cur:2,
- vers:[{img:"m3",t:"Opción 1",ref:[]},{img:"m4",t:"Opción 2",ref:[]},{img:"5_low",t:"Opción 3",ref:[]}]};
-const bg=(z,src)=>`background-image:url(${src});background-size:${100/z.w*100}% ${100/z.h*100}%;background-position:${z.x/(100-z.w)*100}% ${z.y/(100-z.h)*100}%`;
-const sharp=k=>`<div class="sharp" style="left:${Z[k].x}%;top:${Z[k].y}%;width:${Z[k].w}%;height:${Z[k].h}%;${bg(Z[k],'img/5_full.jpg')}"></div>`;
-function render(){const v=S.vers[S.cur],can=v.img==="5_low";
+const S={bloqueo:true,gray:false,base:2,sel:null,drag:null,n:0,
+ bases:[{img:"m3",t:"Opción 1"},{img:"m4",t:"Opción 2"},{img:"5_low",t:"Opción 3"}],refs:[]};
+const bg=(z,src)=>`background-image:url(${src});background-size:${100/z.w*100}% ${100/z.h*100}%;background-position:${z.w>=100?0:z.x/(100-z.w)*100}% ${z.h>=100?0:z.y/(100-z.h)*100}%`;
+const box=z=>`left:${z.x}%;top:${z.y}%;width:${z.w}%;height:${z.h}%`;
+function name(z){const cx=z.x+z.w/2,cy=z.y+z.h/2;if(cy<32&&cx>44&&cx<66)return'Cara';if(cx<44&&cy>66)return'Mano';if(cy>30&&cx>38&&cx<80)return'Saco';return'Zona'}
+function render(){const can=S.bases[S.base].img==="5_low";
  $('ings').innerHTML=`<div class="ing ${S.bloqueo?'':'off'}"><img class="clay" src="img/5_low.jpg"><span><b>Bloqueo</b><small>${S.bloqueo?'encuadre, escala, pose':'sin bloqueo: decide la IA'}</small></span>
-   <span class="r">${S.bloqueo?'<span class="one">IMAGEN 1</span><a class="lk" href="#" onclick="S.gray=!S.gray;render();return false">'+(S.gray?'ocultar':'ver')+'</a>':''}<a class="lk" href="#" onclick="S.bloqueo=!S.bloqueo;S.gray=false;render();return false">${S.bloqueo?'quitar':'sumar'}</a></span></div>
+   <span class="r">${S.bloqueo?'<span class="one">IMAGEN 1</span>':''}<a class="lk" href="#" onclick="S.bloqueo=!S.bloqueo;S.gray=false;render();return false">${S.bloqueo?'quitar':'sumar'}</a></span></div>
   <div class="ing"><img src="img/3.jpg"><span><b>Cara</b><small>casting aprobado</small></span></div>
   <div class="ing"><img src="img/m5.jpg"><span><b>Saco verde</b><small>catálogo · largo 68 cm</small></span></div>
   <div class="ing"><img src="img/m2.jpg"><span><b>Lugar y luz</b><small>mesa Locación y luz</small></span></div>`;
- const z=S.zone&&Z[S.zone];
- $('cv').innerHTML=`<img src="img/${v.img}.jpg">${v.ref.map(sharp).join('')}
-  ${can?Object.entries(Z).map(([k,q])=>`<div class="z ${S.zone===k?'sel':''} ${v.ref.includes(k)?'done':''}" style="left:${q.x}%;top:${q.y}%;width:${q.w}%;height:${q.h}%" onclick="S.zone=S.zone==='${k}'?null:'${k}';render()"><span class="chip">${q.n}${v.ref.includes(k)?' ✓ refinada':''}</span></div>`).join(''):''}
-  ${z&&can?`<div class="pop" style="left:${Math.min(z.x+z.w+1,72)}%;top:${Math.min(z.y+2,55)}%"><div class="ba">
+ const z=S.sel;
+ $('cv').className='cv'+(can?'':' lock');
+ $('cv').innerHTML=`<img src="img/${S.bases[S.base].img}.jpg" draggable="false">
+  ${can?S.refs.filter(r=>r.on).map(r=>`<div class="sharp" style="${box(r)};${bg(r,'img/5_full.jpg')}"></div>`).join(''):''}
+  <div class="gray ${S.gray&&S.bloqueo?'on':''}"><img class="clay" src="img/5_full.jpg"><span class="tag" style="left:6%;top:6%">luz principal ↘ 45°</span><span class="tag" style="left:64%;top:10%">maniquí · gira la cabeza</span><span class="tag" style="left:38%;top:91%">cámara 50 mm · 1,5 m · sigue de costado</span></div>
+  ${z?`<div class="selbox" id="selbox" style="${box(z)}"></div>`:'<div class="selbox" id="selbox" style="display:none"></div>'}
+  ${z&&!S.drag?`<div class="pop" style="left:${Math.min(z.x+z.w+1,76)}%;top:${Math.min(Math.max(z.y,1),52)}%" onmousedown="event.stopPropagation()"><div class="ba">
     <figure><div class="crop" style="${bg(z,'img/5_low.jpg')}"></div><figcaption>ahora</figcaption></figure>
     <figure><div class="crop" style="${bg(z,'img/5_full.jpg')}"></div><figcaption>refinada a 4K</figcaption></figure></div>
-    ${v.ref.includes(S.zone)?'<p class="hint">Ya está refinada en esta versión.</p>':`<button class="btn p" onclick="refine('${S.zone}')">Refinar ${z.n.toLowerCase()}</button>`}</div>`:''}
-  <div class="gray ${S.gray?'on':''}"><img class="clay" src="img/5_full.jpg"><span class="tag" style="left:6%;top:6%">luz principal ↘ 45°</span><span class="tag" style="left:64%;top:10%">maniquí · gira la cabeza</span><span class="tag" style="left:38%;top:91%">cámara 50 mm · 1,5 m · sigue de costado</span></div>`;
- $('vlabel').textContent=S.gray?'BLOQUEO · LA IMAGEN 1':`V${S.cur+1} · ${v.t.toUpperCase()}`+(can?'':' · PARA EL SIMULADOR, LAS ZONAS ESTÁN EN LA OPCIÓN 3');
- $('vers').innerHTML=S.vers.map((x,i)=>`<div class="v ${i===S.cur?'on':''}" onclick="S.cur=${i};S.zone=null;S.gray=false;render()"><div class="th"><img src="img/${x.img}.jpg">${x.ref.map(sharp).join('')}</div><div class="t">v${i+1} · ${x.t}</div></div>`).join('');
- const on=$('vers').querySelector('.on');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'})}
-function refine(k){const v=S.vers[S.cur];S.vers.push({img:v.img,t:Z[k].n+' refinada',ref:[...v.ref,k]});S.cur=S.vers.length-1;S.zone=null;render()}
-function gen(){const pool=["m8","c1","m1"];S.vers.push({img:pool[S.vers.length%3],t:"Opción nueva",ref:[]});S.cur=S.vers.length-1;S.zone=null;S.gray=false;render()}
-function send(){const v=S.vers[S.cur];try{localStorage.setItem('sb-5',JSON.stringify({img:v.img==='5_low'?'5':v.img,mesa:'Saco verde',who:'Gonzalo · v'+(S.cur+1)}))}catch(e){}
- const t=$('toast');t.innerHTML=`La v${S.cur+1} quedó en el <b>#5</b> del storyboard · la anterior queda como variante · <a href="index.html#f5">ver en el storyboard →</a>`;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),6000)}
+    <button class="btn p" onclick="refine()">Refinar ${name(z).toLowerCase()}</button>
+    <button class="btn" style="margin-top:6px;border-color:transparent;color:var(--mut)" onclick="S.sel=null;render()">Soltar la selección</button></div>`:''}`;
+ $('vlabel').textContent=can?'ARRASTRÁ PARA MARCAR UNA ZONA':'PARA EL SIMULADOR, EL REFINADO ESTÁ EN LA OPCIÓN 3';
+ $('lyrs').innerHTML=(S.bloqueo?`<div class="ly"><button class="eye ${S.gray?'':'off'}" onclick="S.gray=!S.gray;render()">👁</button><div class="th clay" style="background-image:url(img/5_low.jpg)"></div><span>Bloqueo<small>guía · imagen 1</small></span></div>`:'')
+  +(S.refs.length?'<div class="grp">REFINADOS</div>':'')
+  +[...S.refs].reverse().map(r=>`<div class="ly"><button class="eye ${r.on?'':'off'}" onclick="tog(${r.id})">👁</button><div class="th" style="${bg(r,'img/5_full.jpg')}"></div><span>${r.t}<small>refinada · 4K</small></span><button class="x" title="Borrar la capa" onclick="del(${r.id})">×</button></div>`).join('')
+  +'<div class="grp">GENERADAS</div>'
+  +S.bases.map((x,i)=>`<div class="ly ${i===S.base?'sel':''}" onclick="S.base=${i};S.sel=null;render()"><button class="eye ${i===S.base?'':'off'}">👁</button><div class="th" style="background-image:url(img/${x.img}.jpg)"></div><span>${x.t}<small>${i===S.base?'la que se ve':'apagada'}</small></span></div>`).join('')}
+function tog(id){const r=S.refs.find(r=>r.id===id);r.on=!r.on;render()}
+function del(id){S.refs=S.refs.filter(r=>r.id!==id);render()}
+function refine(){const z=S.sel;S.refs.push({...z,id:++S.n,on:true,t:name(z)});S.sel=null;render()}
+function gen(){const pool=["m8","c1","m1"];S.bases.push({img:pool[S.bases.length%3],t:"Opción "+(S.bases.length+1)});S.base=S.bases.length-1;S.sel=null;S.gray=false;render()}
+function send(){const b=S.bases[S.base],k=S.refs.filter(r=>r.on).length;try{localStorage.setItem('sb-5',JSON.stringify({img:b.img==='5_low'?'5':b.img,mesa:'Saco verde',who:'Gonzalo'+(k?' · '+k+' refinadas':'')}))}catch(e){}
+ const t=$('toast');t.innerHTML=`Lo que se ve quedó en el <b>#5</b> del storyboard · la anterior queda como variante · <a href="index.html#f5">ver en el storyboard →</a>`;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),6000)}
+// selección libre: arrastrar sobre la imagen
+const pos=e=>{const r=$('cv').getBoundingClientRect();return{x:Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100)),y:Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100))}};
+$('cv').addEventListener('mousedown',e=>{if(S.bases[S.base].img!=="5_low"||e.target.closest('.pop'))return;S.drag=pos(e);S.sel=null;render()});
+window.addEventListener('mousemove',e=>{if(!S.drag)return;const p=pos(e),d=S.drag;S.sel={x:Math.min(d.x,p.x),y:Math.min(d.y,p.y),w:Math.abs(p.x-d.x),h:Math.abs(p.y-d.y)};const b=$('selbox');b.style.cssText=box(S.sel)});
+window.addEventListener('mouseup',()=>{if(!S.drag)return;S.drag=null;if(!S.sel||S.sel.w<3||S.sel.h<3)S.sel=null;render()});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){S.sel=null;render()}});
 render();
 </script>
 </body></html>
