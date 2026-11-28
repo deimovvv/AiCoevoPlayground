@@ -40,6 +40,7 @@ h1{font-weight:400;font-size:28px;letter-spacing:-.035em;margin-top:6px}
 .for b.on{background:var(--fg);color:#fff;border-color:var(--fg)}
 .gen{background:var(--fg);color:#fafafa;border-radius:6px;padding:11px;text-align:center;font-weight:500}
 .hint{font-size:12px;color:var(--mut)}
+.mine{background:var(--warmM);color:var(--warmS);border-radius:5px;padding:5px 8px}
 .tabs2{display:flex;border:1px solid var(--edge);border-radius:6px;overflow:hidden}.tabs2 b{flex:1;text-align:center;padding:6px;font-weight:400;background:#fff}.tabs2 b.on{background:var(--fg);color:#fff}
 .log{display:flex;flex-direction:column;gap:10px}
 .lg{font-size:13.5px;line-height:1.45;border-radius:8px;padding:9px 11px}.lg .mono{display:block;color:var(--faint);margin-bottom:3px}
@@ -92,7 +93,7 @@ a.chip{text-decoration:none}
 .g:hover .ga{opacity:1}
 .ga button{background:rgba(250,250,250,.95);border:1px solid var(--edge);border-radius:5px;padding:3px 7px;font-size:12px}
 .ga button:hover{border-color:var(--fg)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:#fafafa;border-radius:6px;padding:8px 14px;font-size:13px;opacity:0;transition:opacity .2s}
+.toast{pointer-events:auto;z-index:20;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:#fafafa;border-radius:6px;padding:8px 14px;font-size:13px;opacity:0;transition:opacity .2s}
 .toast.on{opacity:1}
 .note{position:fixed;left:16px;bottom:14px;background:var(--fg);color:#fafafa;border-radius:6px;padding:6px 10px;font-size:12px;opacity:.9}
 </style></head>
@@ -104,6 +105,7 @@ a.chip{text-decoration:none}
 <div class="lay">
   <aside class="lab">
     <a class="back" href="campana.html">← Campaña otoño</a>
+    <div class="mine mono">TU MESA · LO QUE GENERES ACÁ LO VEN TODOS</div>
     <div><h2>Saco verde</h2><div class="who"><span class="av" style="background:#131416">G</span>Mesa de Gonzalo · cuadros #4–#6</div></div>
     <div class="tabs2"><b class="on">Con Claude</b><b>A mano</b></div>
     <div class="log">
@@ -134,12 +136,15 @@ const groups=[[4,"Camina hacia cámara",[["4",1,"en uso · ronda 1"],["m7",0,"Go
  [5,"Medio caminando, gira a cámara",[["5",0,"en uso · ronda 2"],["m3",1,"Claude · hoy 11:04"],["m4",1,"Claude · hoy 11:12 · 9:16"],["m1",0,"Gonzalo · hoy"],["m8",0,"Claude · ayer"],["c1",0,"Claude · ayer"],["c2",0,"ronda 1 · descartada"]]],
  [6,"Pose, mano en el bolsillo",[["6",0,"en uso · nuevo"],["m6",1,"Gonzalo · ayer"],["m5",0,"Gonzalo · ayer"],["m9",0,"Claude · 20/11"]]],
  [0,"Sin cuadro todavía",[["m2",0,"prueba de luz"],["m10",0,"otra campera"],["m11",0,"detalle"]]]];
+const inUse={};try{for(let n=1;n<=9;n++){const v=JSON.parse(localStorage.getItem('sb-'+n)||'null');if(v)inUse[n]=v.img}}catch(e){}
 function draw(){document.getElementById('groups').innerHTML=groups.map(([n,t,l])=>`<section class="grp" id="c${n}"><h3>${n?`<img src="img/${l[0][0]}.jpg"><span>#${n}</span>`:'<span>Sin cuadro</span>'}<small>${t}</small><span class="mono">${l.length} variantes</span>${n?`<a href="index.html" style="margin-left:auto;font-weight:400;font-size:13px;color:var(--warmS)">ver en el storyboard →</a>`:''}</h3>
- <div class="grid">${l.map(([im,s,w],i)=>`<div class="g ${n&&i==0?'inuse':''}"><img src="img/${im}.jpg">${n&&i==0?'<span class="use mono">EN EL STORYBOARD</span>':''}<span class="star ${s?'on':''}">★</span>
+ <div class="grid">${l.map(([im,s,w],i)=>`<div class="g ${n&&(inUse[n]?im===inUse[n]:i==0)?'inuse':''}"><img src="img/${im}.jpg">${n&&(inUse[n]?im===inUse[n]:i==0)?'<span class="use mono">EN EL STORYBOARD</span>':''}<span class="star ${s?'on':''}">★</span>
  <div class="ga">${n?`<button onclick="put('${im}',${n})">→ usar en #${n}</button>`:'<button onclick="put(\''+im+'\',4)">→ #4</button><button onclick="put(\''+im+'\',5)">→ #5</button><button onclick="put(\''+im+'\',6)">→ #6</button>'}<button>⤢</button><button>↓</button></div>
  <div class="meta"><span>${w}</span></div></div>`).join('')}</div></section>`).join('')}
-function put(im,n){const s=document.querySelector(`.slot[data-n="${n}"]`);s.querySelector('img').src=`img/${im}.jpg`;s.querySelector('.s').textContent='nuevo · v3';s.querySelector('.s').style.color='var(--warmS)';
- s.classList.add('drop');setTimeout(()=>s.classList.remove('drop'),900);const t=document.getElementById('toast');t.textContent=`Puesta en el #${n} del storyboard. La anterior queda como variante.`;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)}
+function put(im,n){const s=document.querySelector(`.slot[data-n="${n}"]`);s.querySelector('img').src=`img/${im}.jpg`;s.querySelector('.s').textContent='nuevo · recién';s.querySelector('.s').style.color='var(--warmS)';
+ s.classList.add('drop');setTimeout(()=>s.classList.remove('drop'),900);
+ inUse[n]=im;draw();try{localStorage.setItem('sb-'+n,JSON.stringify({img:im,mesa:'Saco verde',who:'Gonzalo'}))}catch(e){}
+ const t=document.getElementById('toast');t.innerHTML=`Puesta en el <b>#${n}</b> del storyboard · la anterior queda como variante · <a href="index.html#f${n}" style="color:#9dbccd">ver en el storyboard →</a>`;t.classList.add('on');clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove('on'),6000)}
 draw();
 function hl(){const g=document.querySelector(location.hash);if(g){g.scrollIntoView();g.classList.remove('hl');void g.offsetWidth;g.classList.add('hl')}}
 window.addEventListener('hashchange',hl);if(location.hash)setTimeout(hl,50);

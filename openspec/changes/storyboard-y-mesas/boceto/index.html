@@ -200,7 +200,7 @@ h1{font-weight:400;font-size:28px;letter-spacing:-.035em;margin-top:6px}
   <div class="lbm"><button class="arr" onclick="go(-1)">←</button><img id="lbi" alt=""><button class="arr" onclick="go(1)">→</button></div>
   <div class="strip" id="strip"></div>
 </div>
-<div class="note">Boceto · los comentarios son de ejemplo</div>
+<div class="note">Boceto · los comentarios son de ejemplo · <a href="#" style="color:#9dbccd" onclick="for(let n=1;n<=9;n++)localStorage.removeItem('sb-'+n);location.reload();return false">empezar de nuevo</a></div>
 
 <script>
 const clips=[
@@ -255,7 +255,11 @@ function pick(c){src[cur]=`img/${c}.jpg`;const el=document.querySelector(`.f[dat
 document.querySelectorAll('.f').forEach(f=>f.onclick=e=>{const n=+f.dataset.n,a=e.target.closest('button')?.dataset.a;
  if(a==='big')return openLb(n); if(a==='dl')return dl(n); if(a==='rep')return openRep(n);
  if(e.target.tagName==='IMG'&&f.classList.contains('sel'))return openLb(n); sel(n)});
-vars(5);
+function hydrate(){let first=null;for(let n=1;n<=9;n++){let v=null;try{v=JSON.parse(localStorage.getItem('sb-'+n)||'null')}catch(e){}
+ if(!v)continue;src[n]=`img/${v.img}.jpg`;const el=document.querySelector(`.f[data-n="${n}"]`);el.querySelector('.img img').src=src[n];
+ const st=el.querySelector('.st');st.className='st nw';st.textContent='nuevo · desde la mesa';const vv=$('v'+n);vv.style.display='block';vv.textContent=`${v.mesa} · ${v.who}`;if(!poolOf[n].includes(v.img))poolOf[n].unshift(v.img);if(!first)first=n}
+ const h=+(location.hash.match(/#f(\d)/)||[])[1]||first;if(h){sel(h);document.querySelector(`.f[data-n="${h}"]`).scrollIntoView({block:'center'});document.querySelector(`.f[data-n="${h}"]`).animate([{boxShadow:'0 0 0 4px #7fa6bc'},{boxShadow:'0 0 0 0 #7fa6bc'}],{duration:1600})}else vars(5)}
+hydrate();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLb();closeRep()} if(e.key==='ArrowRight')go(1); if(e.key==='ArrowLeft')go(-1)});
 </script>
 </body></html>
