@@ -89,17 +89,17 @@ export function StoryboardView({ d, client, mayApprove, busy, openComments, onOp
                                                 style={{ left: `${(100 - GUIDE[guide].w) / 2}%`, width: `${GUIDE[guide].w}%`, borderColor: GUIDE[guide].color }} />
                                         )}
                                         <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded-[3px] bg-black/75 text-white font-mono text-[10px]">{it.label}</span>
-                                        {it.state === "ok" && <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-white/90 text-[var(--color-success)] font-mono text-[10px]">✓ aprobado</span>}
-                                        {it.state === "cambio" && <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-white/90 text-[var(--color-brand)] font-mono text-[10px]">pide cambio</span>}
-                                        {!it.state && isNew && <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-white/90 text-fg-muted font-mono text-[10px]">nuevo</span>}
+                                        {it.state === "ok" && <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-[var(--color-surface-1)]/90 text-[var(--color-success)] font-mono text-[10px]">✓ aprobado</span>}
+                                        {it.state === "cambio" && <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-[var(--color-surface-1)]/90 text-[var(--color-brand)] font-mono text-[10px]">pide cambio</span>}
+                                        {!it.state && isNew && <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-[var(--color-surface-1)]/90 text-fg-muted font-mono text-[10px]">nuevo</span>}
                                         <span className="absolute right-2 bottom-2 flex gap-1 md:opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                                             <button onClick={() => onOpen(i)} title="Ver grande y comentar" aria-label="Ver grande"
-                                                className="h-7 w-7 flex items-center justify-center rounded-[5px] bg-white/95 border border-edge text-fg hover:border-fg cursor-pointer"><Maximize2 size={12} /></button>
+                                                className="h-7 w-7 flex items-center justify-center rounded-[5px] bg-[var(--color-surface-1)]/95 border border-edge text-fg hover:border-fg cursor-pointer"><Maximize2 size={12} /></button>
                                             <a href={backendUrl(it.url)} download title="Descargar este cuadro" aria-label="Descargar"
-                                                className="h-7 w-7 flex items-center justify-center rounded-[5px] bg-white/95 border border-edge text-fg hover:border-fg"><Download size={12} /></a>
+                                                className="h-7 w-7 flex items-center justify-center rounded-[5px] bg-[var(--color-surface-1)]/95 border border-edge text-fg hover:border-fg"><Download size={12} /></a>
                                             {!client && onReplace && (
                                                 <button onClick={() => onReplace(it.id)} disabled={busy} title="Reemplazar la imagen de este cuadro (la anterior queda en la versión de antes)"
-                                                    className="h-7 px-2 flex items-center gap-1 rounded-[5px] bg-white/95 border border-edge text-fg text-[11px] hover:border-fg cursor-pointer disabled:opacity-50"><Upload size={11} /> Reemplazar</button>
+                                                    className="h-7 px-2 flex items-center gap-1 rounded-[5px] bg-[var(--color-surface-1)]/95 border border-edge text-fg text-[11px] hover:border-fg cursor-pointer disabled:opacity-50"><Upload size={11} /> Reemplazar</button>
                                             )}
                                         </span>
                                     </div>
