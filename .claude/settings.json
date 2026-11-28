@@ -20,25 +20,7 @@
       "Bash(curl -s -o /dev/null -w \"POST .../lookandfeel/x/describe \\(brand inexistente\\) → %{http_code}\\\\n\" -X POST http://127.0.0.1:8000/api/brands/__nope__/lookandfeel/x/describe)",
       "Bash(git restore *)",
       "Bash(git -c user.email=\"cortezgonzalo1998@gmail.com\" commit --amend --reset-author --no-edit)",
-      "Bash(grep -n \"import { cn }\\\\|from \\\\\"../lib/utils\\\\\"\" frontend/src/pages/ToolRunPage.tsx)",
-      "Bash(awk 'NR>=11627 && NR<=12000' src/pages/ToolRunPage.tsx)",
-      "Bash(awk 'NR>=1334 && NR<=1420 && /activeBrand/' src/tools/ugc_creator/handlers.ts)",
-      "Bash(awk 'NR>=505 && NR<=610' src/pages/ToolRunPage.tsx)",
-      "Bash(awk 'NR>=7560 && NR<=7610' src/pages/ToolRunPage.tsx)",
-      "Bash(awk 'NR>=7440 && NR<=7560' src/pages/ToolRunPage.tsx)",
-      "Bash(awk 'NR>=7420 && NR<=7480 && /config\\\\?:|config:|function [A-Z]|}: {/' src/pages/ToolRunPage.tsx)",
-      "Bash(awk -F: '$1>7300 && $1<7500')",
-      "Bash(awk 'NR>=7455 && NR<=7475' src/pages/ToolRunPage.tsx)",
-      "Bash(awk 'NR>=7400 && NR<=7450 && \\(/^function [A-Z]/ || /config\\\\?/ || /config:/\\)' src/pages/ToolRunPage.tsx)",
-      "Bash(awk 'NR>=7350 && NR<=7440 && /^function|config\\\\?:|config:|}: {|}\\) {/{print NR\": \"$0}' src/pages/ToolRunPage.tsx)",
-      "Bash(grep -n \"const studioClause = \\\\|GROUNDING_SHADOW} \\\\${BG_ISOLATION\" index.ts)",
-      "Bash(.venv/bin/python -c \"import ast; ast.parse\\(open\\('main.py'\\).read\\(\\)\\); print\\('backend OK'\\)\")",
-      "Bash(.venv/bin/python -u -c ' *)",
-      "Bash(ffprobe -v error -show_entries format=duration -of default=nk=1:nw=1 GUION3_FINAL_2057.mp4)",
-      "Bash(.venv/bin/python -m uvicorn main:app --port 8001 --host 127.0.0.1)",
-      "Bash(curl -s -m 4 http://127.0.0.1:8001/api/tools)",
-      "Bash(python3 -c ' *)",
-      "Bash(grep -nA8 \"VoicePreset\\\\|voicePreset\" /Users/gonzalocortez/cov/AiCoevoPlayground/frontend/src/lib/api.ts)"
+      "Bash(grep -n \"import { cn }\\\\|from \\\\\"../lib/utils\\\\\"\" frontend/src/pages/ToolRunPage.tsx)"
     ]
   }
 }
