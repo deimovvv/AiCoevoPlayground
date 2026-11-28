@@ -78,6 +78,19 @@ más adelante, cuando se piense cómo venderlo.
 Desde claude.ai, escribir depende del paso 3 de `studio-en-claude`: las herramientas que escriben,
 sólo para el equipo. Desde Claude Code anda antes, con el MCP local.
 
+## Después (sin pasos todavía): el cuadro por dentro
+
+Sale del aviso del 2026-11-28 (escena armada en 3D, refinado por zonas, entrega en capas; idea de la biblioteca
+`escena-armada-en-3d-antes-de-generar`). Simulador en `boceto/cuadro.html`, al que se entra desde la mesa con
+«abrir el cuadro». Tiene cinco pasos:
+1. **Bloqueo** (opcional): el render gris es la imagen 1, con lente, altura, movimiento y luz. En una toma simple se saltea.
+2. **Ingredientes**: el bloqueo, la cara, la prenda del catálogo y el lugar, todo desde la memoria de la marca.
+3. **Generar** tres opciones.
+4. **Refinar zona** (cara, saco, mano): cada zona refinada es una versión nueva del cuadro.
+5. **Capas** (PSD y PNG 4K) y «Poner en el #N del storyboard».
+
+Se decide cuando las mesas anden. Se prueba primero en una toma difícil.
+
 ## Qué NO cambia
 
 - **No hay canvas nodal** (cables entre modelos, como Piko): es lo caro y no lo necesitamos.
