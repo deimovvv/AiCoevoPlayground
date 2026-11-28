@@ -3,7 +3,7 @@
 <title>Cuadro por dentro</title>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--canvas:#eceeed;--s0:#f3f4f3;--s1:#fafafa;--s2:#e7e9e8;--fg:#131416;--fg2:#2a2c2f;--mut:#5f6267;--faint:#6b6e73;--edge:#d3dadd;--edge2:#e2e7e9;--edgeS:#a9bcc6;--warm:#7fa6bc;--warmS:#5f8aa2;--warmM:rgba(127,166,188,.18);--brand:#c95f5f;--ok:#2f9e6e}
+:root{--canvas:#eceeed;--s0:#f3f4f3;--s1:#fafafa;--s2:#e7e9e8;--fg:#131416;--fg2:#2a2c2f;--mut:#5f6267;--faint:#6b6e73;--edge:#d3dadd;--edge2:#e2e7e9;--edgeS:#a9bcc6;--warm:#7fa6bc;--warmS:#5f8aa2;--warmM:rgba(127,166,188,.18);--brand:#c95f5f}
 *{box-sizing:border-box;margin:0}
 body{background:var(--canvas);color:var(--fg);font:14px/1.45 "Instrument Sans",system-ui,sans-serif;letter-spacing:-.01em}
 a{color:inherit}
@@ -14,66 +14,51 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .brandpick{display:flex;align-items:center;gap:8px;border:1px solid var(--edge);border-radius:6px;padding:4px 10px 4px 5px}
 .brandpick b{width:22px;height:22px;border-radius:4px;background:var(--fg);color:#fff;display:grid;place-items:center;font-size:11px}
 .nav{display:flex;gap:22px;color:var(--mut)}.nav .on{color:var(--fg);box-shadow:inset 0 -2px 0 var(--fg);padding-bottom:15px;margin-bottom:-17px}
-.btn{border:1px solid var(--edge);border-radius:6px;padding:7px 12px;background:var(--s1)}
+.btn{border:1px solid var(--edge);border-radius:6px;padding:7px 12px;background:var(--s1);text-decoration:none;display:inline-block}
 .btn.p{background:var(--fg);color:#fafafa;border-color:var(--fg)}
-.btn:disabled{opacity:.45;cursor:default}
-.head{padding:16px 24px 0;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
-.crumb{color:var(--mut);font-size:13px;text-decoration:none}
-h1{font-weight:400;font-size:24px;letter-spacing:-.035em;margin-top:4px}
-/* pasos */
-.steps{display:flex;margin:14px 24px 0;border:1px solid var(--edge);border-radius:8px;background:var(--s1);overflow:hidden}
-.step{flex:1;padding:9px 12px;border-right:1px solid var(--edge2);display:flex;gap:9px;align-items:center;color:var(--mut);text-align:left}
-.step:last-child{border:0}
-.step .n{width:20px;height:20px;border-radius:50%;border:1px solid var(--edge);display:grid;place-items:center;font-size:11px;flex:none}
-.step small{display:block;color:var(--faint);font-size:11.5px}
-.step.done .n{background:var(--fg);color:#fff;border-color:var(--fg)}
-.step.skip .n{border-style:dashed}
-.step.on{color:var(--fg);background:var(--s0);box-shadow:inset 0 -2px 0 var(--warm)}.step.on .n{border-color:var(--warm);color:var(--warmS)}
-/* cuerpo */
-.body{display:grid;grid-template-columns:1fr 380px;margin-top:14px;border-top:1px solid var(--edge);min-height:calc(100vh - 190px)}
-.stage{padding:18px 24px;display:flex;flex-direction:column;gap:12px}
-.cv{position:relative;width:100%;aspect-ratio:2720/1536;border-radius:6px;overflow:hidden;background:#ddd;box-shadow:0 8px 30px rgba(0,0,0,.12)}
-.cv img.base{width:100%;height:100%;object-fit:cover;display:block}
-.cv .clay{filter:grayscale(1) contrast(.55) brightness(1.18) blur(1.6px)}
-.cv .lowres{image-rendering:auto}
-.tag{position:absolute;background:rgba(19,20,22,.78);color:#fff;border-radius:4px;padding:2px 7px;font-family:"Geist Mono",monospace;font-size:10.5px;white-space:nowrap}
-.zone{position:absolute;border:2px dashed #fff;box-shadow:0 0 0 9999px rgba(19,20,22,.35);border-radius:4px;display:none}
-.zone.show{display:block}
-.zone span{position:absolute;top:-24px;left:-2px}
-.sharp{position:absolute;background-repeat:no-repeat;display:none}
-.sharp.show{display:block}
-.legend{color:var(--mut);font-size:12.5px}
-.cands{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.cd{border:1px solid var(--edge);border-radius:6px;overflow:hidden;background:#fff;cursor:pointer;position:relative}
-.cd img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
-.cd.on{outline:2px solid var(--fg);outline-offset:-1px}
-.cd div{padding:5px 8px;font-size:12px;color:var(--mut)}
-/* panel */
-.side{border-left:1px solid var(--edge);background:var(--s1);padding:18px;display:flex;flex-direction:column;gap:14px}
-.side h2{font-weight:500;font-size:16px}
-.side p{font-size:13.5px;color:var(--fg2)}
-.side label{display:block;font:500 11px "Geist Mono",monospace;letter-spacing:.06em;color:var(--faint);margin-bottom:6px}
-.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.kv div{border:1px solid var(--edge);border-radius:6px;background:#fff;padding:7px 10px;font-size:13px}
-.kv span{display:block;font-size:11px;color:var(--faint)}
-.ing{display:flex;flex-direction:column;gap:8px}
-.ing div{display:flex;gap:10px;align-items:center;border:1px solid var(--edge);border-radius:6px;background:#fff;padding:6px}
-.ing img{width:56px;height:40px;object-fit:cover;border-radius:4px;flex:none}
-.ing b{font-weight:500;font-size:13px;display:block}.ing small{color:var(--mut);font-size:12px}
-.ing .one{margin-left:auto;background:var(--fg);color:#fff;border-radius:4px;padding:1px 6px;font-size:10px;font-family:"Geist Mono",monospace}
-.zbtns{display:flex;gap:6px;flex-wrap:wrap}.zbtns button{border:1px solid var(--edge);border-radius:99px;padding:4px 11px;background:#fff;font-size:13px}.zbtns button.on{background:var(--fg);color:#fff;border-color:var(--fg)}
-.ba{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ba figure{margin:0}.ba .crop{aspect-ratio:1;border-radius:6px;border:1px solid var(--edge);background-repeat:no-repeat}
-.ba figcaption{font-size:11.5px;color:var(--mut);margin-top:4px}
-.layers{display:flex;flex-direction:column;border:1px solid var(--edge);border-radius:6px;overflow:hidden;background:#fff}
-.ly{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--edge2);font-size:13px}
-.ly:last-child{border:0}
-.ly .eye{width:26px;height:22px;border:1px solid var(--edge);border-radius:4px;font-size:12px}
-.ly .eye.off{opacity:.35}
-.ly small{margin-left:auto;color:var(--faint);font-family:"Geist Mono",monospace;font-size:10.5px}
+.lay{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 52px)}
+/* ingredientes */
+.ings{border-right:1px solid var(--edge);background:var(--s1);padding:16px;display:flex;flex-direction:column;gap:14px}
+.back{color:var(--mut);font-size:13px;text-decoration:none}
+h1{font-weight:400;font-size:22px;letter-spacing:-.03em}
+h1 small{display:block;font-size:13px;color:var(--mut);letter-spacing:-.01em;margin-top:2px}
+label{display:block;font:500 11px "Geist Mono",monospace;letter-spacing:.06em;color:var(--faint);margin-bottom:6px}
+.ing{display:flex;gap:10px;align-items:center;border:1px solid var(--edge);border-radius:6px;background:#fff;padding:6px;margin-bottom:6px}
+.ing img{width:60px;height:42px;object-fit:cover;border-radius:4px;flex:none}
+.ing b{font-weight:500;font-size:13px;display:block}.ing small{color:var(--mut);font-size:12px;display:block}
+.ing .r{margin-left:auto;display:flex;flex-wrap:wrap;gap:3px 8px;justify-content:flex-end;max-width:92px}
+.ing .one{white-space:nowrap;background:var(--fg);color:#fff;border-radius:4px;padding:1px 6px;font-size:10px;font-family:"Geist Mono",monospace}
+.ing .lk{font-size:11.5px;color:var(--warmS);text-decoration:underline}
+.ing.off{opacity:.5;border-style:dashed}
+.clay{filter:grayscale(1) contrast(.55) brightness(1.18) blur(1.6px)}
+.ta{border:1px solid var(--edge);border-radius:6px;background:#fff;padding:9px 11px;font-size:13.5px;color:var(--fg2)}
 .hint{font-size:12px;color:var(--mut)}
-.cost{font-size:12px;color:var(--mut);border-left:2px solid var(--warm);padding-left:8px}
-.nav2{display:flex;justify-content:space-between;margin-top:auto;padding-top:8px;border-top:1px solid var(--edge2)}
+/* imagen */
+.main{padding:16px 24px 24px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.bar{display:flex;gap:8px;align-items:center}
+.bar .sp{flex:1}
+.cv{position:relative;width:100%;max-width:1150px;aspect-ratio:2720/1536;border-radius:6px;overflow:hidden;background:#ddd;box-shadow:0 8px 30px rgba(0,0,0,.12);align-self:center}
+.cv>img{width:100%;height:100%;object-fit:cover;display:block}
+.sharp{position:absolute;background-repeat:no-repeat;background-image:url(img/5_full.jpg)}
+.z{position:absolute;border:1.5px dashed rgba(255,255,255,0);border-radius:4px;cursor:pointer;transition:border-color .15s,background .15s}
+.cv:hover .z{border-color:rgba(255,255,255,.75)}
+.z:hover,.z.sel{border-color:#fff!important;background:rgba(255,255,255,.08)}
+.z .chip{position:absolute;left:6px;top:6px;background:rgba(19,20,22,.8);color:#fff;border-radius:99px;padding:2px 9px;font-size:11.5px;white-space:nowrap}
+.z.done .chip{background:#fff;color:var(--fg)}
+.pop{position:absolute;z-index:5;background:var(--s1);border:1px solid var(--edge);border-radius:8px;padding:10px;width:250px;box-shadow:0 8px 24px rgba(19,20,22,.18)}
+.pop .ba{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.pop .crop{aspect-ratio:1;border-radius:5px;border:1px solid var(--edge);background-repeat:no-repeat}
+.pop figure{margin:0}.pop figcaption{font-size:11px;color:var(--mut);margin-top:2px}
+.pop .btn{width:100%;text-align:center}
+.gray{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s}
+.gray.on{opacity:1}.gray img{width:100%;height:100%;object-fit:cover}
+.gray .tag{position:absolute;background:rgba(19,20,22,.78);color:#fff;border-radius:4px;padding:2px 7px;font-family:"Geist Mono",monospace;font-size:10.5px}
+/* versiones */
+.vers{display:flex;gap:8px;overflow-x:auto;max-width:1150px;width:100%;align-self:center}
+.v{flex:none;width:150px;border:1px solid var(--edge);border-radius:6px;overflow:hidden;background:#fff;cursor:pointer;position:relative}
+.v.on{outline:2px solid var(--fg);outline-offset:-1px}
+.v .th{position:relative;aspect-ratio:16/9;overflow:hidden}.v .th img{width:100%;height:100%;object-fit:cover;display:block}
+.v div.t{padding:5px 8px;font-size:12px;color:var(--mut)}.v.on div.t{color:var(--fg)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:#fafafa;border-radius:6px;padding:8px 14px;font-size:13px;opacity:0;transition:opacity .2s;z-index:20}
 .toast.on{opacity:1}.toast a{color:#9dbccd}
 .note{position:fixed;left:16px;bottom:14px;background:var(--fg);color:#fafafa;border-radius:6px;padding:6px 10px;font-size:12px;opacity:.9}
@@ -83,82 +68,54 @@ h1{font-weight:400;font-size:24px;letter-spacing:-.035em;margin-top:4px}
   <span class="logo">coevo</span><span class="brandpick"><b>K</b>Koxis</span>
   <nav class="nav"><span>Marca</span><span class="on">Producción</span><span>Entregas</span><span>Bandeja</span><span>Reportes</span></nav>
 </div>
-<div class="head">
-  <div><a class="crumb" href="mesa.html#c5">← Mesa Saco verde</a><h1>#5 · Medio caminando, gira a cámara</h1></div>
-  <div style="display:flex;gap:8px"><a class="btn" href="index.html#f5" style="text-decoration:none">Ver en el storyboard</a></div>
-</div>
-<div class="steps" id="steps"></div>
-<div class="body">
-  <main class="stage" id="stage"></main>
-  <aside class="side" id="side"></aside>
+<div class="lay">
+  <aside class="ings">
+    <a class="back" href="mesa.html#c5">← Mesa Saco verde</a>
+    <h1>#5 · Medio caminando<small>Clip 2 · Saco verde · 5,5–6,5 s</small></h1>
+    <div><label>CON QUÉ SE HACE</label><div id="ings"></div>
+      <p class="hint">Todo sale de la memoria de Koxis. El bloqueo es opcional: vale en tomas difíciles.</p></div>
+    <div><label>QUÉ QUERÉS</label><div class="ta">Medio caminando, gira la cabeza a cámara. El saco tapa el bolsillo del jean.</div></div>
+    <button class="btn p" onclick="gen()">Generar otra opción</button>
+    <p class="hint">O desde tu Claude: «otra opción del #5» · «refiná la cara del #5».</p>
+  </aside>
+  <main class="main">
+    <div class="bar"><span class="mono" style="color:var(--faint)" id="vlabel"></span><span class="sp"></span>
+      <button class="btn">↓ PNG 4K</button><button class="btn">↓ PSD en capas</button><button class="btn p" onclick="send()">Poner en el #5 del storyboard</button></div>
+    <div class="cv" id="cv"></div>
+    <p class="hint" style="align-self:center">Pasá el mouse por la imagen: tocá una zona (cara, saco, mano) para refinar sólo eso. Cada cambio queda abajo como una versión.</p>
+    <div class="vers" id="vers"></div>
+  </main>
 </div>
 <div class="toast" id="toast"></div>
-<div class="note">Simulador · el bloqueo gris es un efecto sobre la foto; las capas no son un PSD real</div>
+<div class="note">Simulador · el bloqueo gris y el refinado son efectos sobre la foto</div>
 <script>
 const $=id=>document.getElementById(id);
-const ZONES={cara:{x:48,y:2,w:14,h:28,name:"Cara"},saco:{x:40,y:28,w:38,h:72,name:"Saco"},mano:{x:33,y:74,w:9,h:15,name:"Mano"}};
-const S={step:0,skip:false,pick:"5",zone:null,refined:{},layers:{color:true,fondo:true,persona:true}};
-const STEPS=[["Bloqueo","dónde va cada cosa"],["Ingredientes","qué hay en la toma"],["Generar","3 opciones"],["Refinar zona","la cara, el saco"],["Capas","y al storyboard"]];
-function steps(){$('steps').innerHTML=STEPS.map(([t,s],i)=>`<button class="step ${i<S.step?'done':''} ${i===S.step?'on':''} ${i===0&&S.skip?'skip':''}" onclick="go(${i})"><span class="n">${i<S.step?'✓':i+1}</span><div>${t}<small>${i===0&&S.skip?'salteado':s}</small></div></button>`).join('')}
-function go(i){S.step=i;render()}
-const nav=(back,next,nextLabel)=>`<div class="nav2">${back!==null?`<button class="btn" onclick="go(${back})">← Atrás</button>`:'<span></span>'}${next!==null?`<button class="btn p" onclick="go(${next})">${nextLabel||'Seguir →'}</button>`:''}</div>`;
-function zoneBox(z,label){const Z=ZONES[z];return `<div class="zone show" style="left:${Z.x}%;top:${Z.y}%;width:${Z.w}%;height:${Z.h}%"><span class="tag" style="${Z.y<8?'top:auto;bottom:-24px':''}">${label||Z.name}</span></div>`}
-function sharp(z){const Z=ZONES[z];return `<div class="sharp show" style="left:${Z.x}%;top:${Z.y}%;width:${Z.w}%;height:${Z.h}%;background-image:url(img/5_full.jpg);background-size:${100/Z.w*100}% ${100/Z.h*100}%;background-position:${Z.x/(100-Z.w)*100}% ${Z.y/(100-Z.h)*100}%"></div>`}
-function render(){steps();const st=$('stage'),sd=$('side');
- if(S.step===0){
-  st.innerHTML=`<div class="cv"><img class="base clay" src="img/5_full.jpg">
-   <span class="tag" style="left:55%;top:8%">maniquí · gira la cabeza</span><span class="tag" style="left:6%;top:6%">luz principal ↘ 45°</span>
-   <span class="tag" style="left:6%;top:82%">piso de cemento</span><span class="tag" style="left:78%;top:40%">pared lisa</span><span class="tag" style="left:40%;top:90%">cámara 50 mm · 1,5 m · sigue de costado</span></div>
-   <p class="legend">El render gris es la <b>imagen 1</b> de la generación: fija el encuadre, la escala y la pose. La IA pone la piel, la ropa y la luz; no decide dónde va cada cosa.</p>`;
-  sd.innerHTML=`<h2>Bloqueo</h2><p>Armar la escena antes de generar: la persona como maniquí, la cámara con su lente y la luz principal.</p>
-   <div><label>CÁMARA Y LUZ</label><div class="kv"><div><span>lente</span>50 mm</div><div><span>altura</span>1,5 m</div><div><span>movimiento</span>de costado</div><div><span>luz</span>izquierda, 45°</div></div></div>
-   <div><label>DE DÓNDE SALE</label><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn">Subir render de Blender</button><button class="btn">Pedírselo a Claude</button></div></div>
-   <p class="cost">Lleva tiempo: vale en tomas difíciles (escala, varios objetos, una cámara que gira, el mismo encuadre de día y de noche). En una toma simple, se saltea.</p>
-   <label style="display:flex;gap:8px;align-items:center;font:14px 'Instrument Sans';color:var(--fg2);letter-spacing:0"><input type="checkbox" ${S.skip?'checked':''} onchange="S.skip=this.checked;steps()"> Esta toma es simple: saltear el bloqueo</label>
-   ${nav(null,1)}`;}
- if(S.step===1){
-  st.innerHTML=`<div class="cv"><img class="base ${S.skip?'':'clay'}" src="img/5_full.jpg" style="${S.skip?'opacity:.25':''}"></div>
-   <p class="legend">Los ingredientes dicen <b>qué</b> hay en la toma; el bloqueo dice <b>dónde</b>. Todos salen de la memoria de Koxis.</p>`;
-  sd.innerHTML=`<h2>Ingredientes</h2>
-   <div class="ing">${S.skip?'':`<div><img src="img/5_full.jpg" style="filter:grayscale(1) contrast(.55) brightness(1.18) blur(1px)"><span><b>Bloqueo</b><small>encuadre, escala y pose</small></span><span class="one">IMAGEN 1</span></div>`}
-    <div><img src="img/3.jpg"><span><b>Cara</b><small>casting aprobado de Koxis</small></span></div>
-    <div><img src="img/m5.jpg"><span><b>Saco verde</b><small>foto de catálogo · largo 68 cm</small></span></div>
-    <div><img src="img/m2.jpg"><span><b>Lugar y luz</b><small>mesa Locación y luz</small></span></div></div>
-   <div><label>QUÉ QUERÉS</label><p style="border:1px solid var(--edge);border-radius:6px;background:#fff;padding:9px 11px">Medio caminando, gira la cabeza a cámara. El saco tapa el bolsillo del jean.</p></div>
-   ${nav(0,2,'Generar 3 opciones →')}`;}
- if(S.step===2){
-  const c=[["m3","Claude · opción 1"],["m4","Claude · opción 2"],["5","Claude · opción 3"]];
-  st.innerHTML=`<div class="cv"><img class="base" src="img/${S.pick==='5'?'5_full':S.pick}.jpg"></div>
-   <div class="cands">${c.map(([im,t])=>`<div class="cd ${S.pick===im?'on':''}" onclick="S.pick='${im}';render()"><img src="img/${im}.jpg"><div>${t}${S.pick===im?' · elegida':''}</div></div>`).join('')}</div>`;
-  sd.innerHTML=`<h2>Generar</h2><p>Claude generó tres sobre el bloqueo, con los ingredientes. Elegí una para seguir.</p>
-   <p class="hint">${S.skip?'Sin bloqueo: el encuadre lo decide la IA, guiada por los ingredientes.':'Las tres respetan el encuadre del bloqueo; cambian la piel, la tela y el gesto.'}</p>
-   ${S.pick!=='5'?'<p class="hint" style="color:var(--brand)">Para el simulador, el refinado está preparado sobre la opción 3.</p>':''}
-   ${nav(1,S.pick==='5'?3:null,'Refinar →')}`;}
- if(S.step===3){
-  const z=S.zone;const Z=z&&ZONES[z];
-  st.innerHTML=`<div class="cv"><img class="base lowres" src="img/5_low.jpg">${Object.keys(S.refined).map(sharp).join('')}${z?zoneBox(z,S.refined[z]?Z.name+' · refinada':Z.name):''}</div>
-   <p class="legend">Se recorta una zona, se regenera a alta resolución y se vuelve a poner. La resolución de la cara no depende de cuánto ocupa en el cuadro: así se llega a 8K sin un upscaler que invente texturas.</p>`;
-  sd.innerHTML=`<h2>Refinar zona</h2><p>Elegí qué zona refinar. El resto del cuadro no se toca.</p>
-   <div class="zbtns">${Object.entries(ZONES).map(([k,v])=>`<button class="${z===k?'on':''}" onclick="S.zone='${k}';render()">${v.name}${S.refined[k]?' ✓':''}</button>`).join('')}</div>
-   ${z?`<div class="ba"><figure><div class="crop" style="background-image:url(img/5_low.jpg);background-size:${100/Z.w*100}% ${100/Z.h*100}%;background-position:${Z.x/(100-Z.w)*100}% ${Z.y/(100-Z.h)*100}%"></div><figcaption>antes · como salió</figcaption></figure>
-    <figure><div class="crop" style="${S.refined[z]?`background-image:url(img/5_full.jpg);background-size:${100/Z.w*100}% ${100/Z.h*100}%;background-position:${Z.x/(100-Z.w)*100}% ${Z.y/(100-Z.h)*100}%`:'background:var(--s2)'}"></div><figcaption>${S.refined[z]?'después · refinada a 4K':'después · todavía no'}</figcaption></figure></div>
-    <button class="btn p" ${S.refined[z]?'disabled':''} onclick="S.refined['${z}']=1;render()">${S.refined[z]?'Refinada ✓':'Refinar '+Z.name.toLowerCase()+' a 4K'}</button>
-    <p class="cost">Cada zona refinada queda como una versión nueva del cuadro: se puede volver a la anterior.</p>`:'<p class="hint">Tocá «Cara» para empezar.</p>'}
-   ${nav(2,4,'Ver capas →')}`;}
- if(S.step===4){
-  const L=S.layers;
-  st.innerHTML=`<div class="cv"><img class="base lowres" src="img/5_low.jpg" style="${L.color?'filter:saturate(1.08) contrast(1.04) sepia(.06)':''};${L.persona?'':'opacity:.25'}">${L.persona?Object.keys(S.refined).map(sharp).join(''):''}</div>
-   <p class="legend">Se entrega en capas: el retoque final es color y píxel, sin volver a la IA. Prendé y apagá cada capa.</p>`;
-  const rows=[["color","Corrección de color","ajuste"],...Object.keys(S.refined).map(k=>["ref_"+k,ZONES[k].name+" · refinada","4K"]),["persona","Persona","IA"],["fondo","Fondo","IA"]];
-  sd.innerHTML=`<h2>Capas</h2>
-   <div class="layers">${rows.map(([k,t,s])=>{const on=k.startsWith('ref_')?true:L[k];return `<div class="ly"><button class="eye ${on?'':'off'}" ${k.startsWith('ref_')||k==='fondo'?'disabled':''} onclick="S.layers['${k}']=!S.layers['${k}'];render()">👁</button>${t}<small>${s}</small></div>`}).join('')}</div>
-   ${Object.keys(S.refined).length?'':'<p class="hint">No refinaste ninguna zona: volvé al paso 4 para sumar «Cara · refinada».</p>'}
-   <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn">↓ PSD con capas</button><button class="btn">↓ PNG 4K</button></div>
-   <button class="btn p" onclick="send()">Poner en el #5 del storyboard</button>
-   ${nav(3,null)}`;}
-}
-function send(){try{localStorage.setItem('sb-5',JSON.stringify({img:'5',mesa:'Saco verde',who:'Gonzalo'+(Object.keys(S.refined).length?' · refinada':'')}))}catch(e){}
- const t=$('toast');t.innerHTML='Puesta en el <b>#5</b> del storyboard, con sus capas · la anterior queda como variante · <a href="index.html#f5">ver en el storyboard →</a>';t.classList.add('on');setTimeout(()=>t.classList.remove('on'),6000)}
+const Z={cara:{x:48,y:2,w:14,h:28,n:"Cara"},saco:{x:40,y:28,w:38,h:72,n:"Saco"},mano:{x:33,y:74,w:9,h:15,n:"Mano"}};
+const S={bloqueo:true,gray:false,zone:null,cur:2,
+ vers:[{img:"m3",t:"Opción 1",ref:[]},{img:"m4",t:"Opción 2",ref:[]},{img:"5_low",t:"Opción 3",ref:[]}]};
+const bg=(z,src)=>`background-image:url(${src});background-size:${100/z.w*100}% ${100/z.h*100}%;background-position:${z.x/(100-z.w)*100}% ${z.y/(100-z.h)*100}%`;
+const sharp=k=>`<div class="sharp" style="left:${Z[k].x}%;top:${Z[k].y}%;width:${Z[k].w}%;height:${Z[k].h}%;${bg(Z[k],'img/5_full.jpg')}"></div>`;
+function render(){const v=S.vers[S.cur],can=v.img==="5_low";
+ $('ings').innerHTML=`<div class="ing ${S.bloqueo?'':'off'}"><img class="clay" src="img/5_low.jpg"><span><b>Bloqueo</b><small>${S.bloqueo?'encuadre, escala, pose':'sin bloqueo: decide la IA'}</small></span>
+   <span class="r">${S.bloqueo?'<span class="one">IMAGEN 1</span><a class="lk" href="#" onclick="S.gray=!S.gray;render();return false">'+(S.gray?'ocultar':'ver')+'</a>':''}<a class="lk" href="#" onclick="S.bloqueo=!S.bloqueo;S.gray=false;render();return false">${S.bloqueo?'quitar':'sumar'}</a></span></div>
+  <div class="ing"><img src="img/3.jpg"><span><b>Cara</b><small>casting aprobado</small></span></div>
+  <div class="ing"><img src="img/m5.jpg"><span><b>Saco verde</b><small>catálogo · largo 68 cm</small></span></div>
+  <div class="ing"><img src="img/m2.jpg"><span><b>Lugar y luz</b><small>mesa Locación y luz</small></span></div>`;
+ const z=S.zone&&Z[S.zone];
+ $('cv').innerHTML=`<img src="img/${v.img}.jpg">${v.ref.map(sharp).join('')}
+  ${can?Object.entries(Z).map(([k,q])=>`<div class="z ${S.zone===k?'sel':''} ${v.ref.includes(k)?'done':''}" style="left:${q.x}%;top:${q.y}%;width:${q.w}%;height:${q.h}%" onclick="S.zone=S.zone==='${k}'?null:'${k}';render()"><span class="chip">${q.n}${v.ref.includes(k)?' ✓ refinada':''}</span></div>`).join(''):''}
+  ${z&&can?`<div class="pop" style="left:${Math.min(z.x+z.w+1,72)}%;top:${Math.min(z.y+2,55)}%"><div class="ba">
+    <figure><div class="crop" style="${bg(z,'img/5_low.jpg')}"></div><figcaption>ahora</figcaption></figure>
+    <figure><div class="crop" style="${bg(z,'img/5_full.jpg')}"></div><figcaption>refinada a 4K</figcaption></figure></div>
+    ${v.ref.includes(S.zone)?'<p class="hint">Ya está refinada en esta versión.</p>':`<button class="btn p" onclick="refine('${S.zone}')">Refinar ${z.n.toLowerCase()}</button>`}</div>`:''}
+  <div class="gray ${S.gray?'on':''}"><img class="clay" src="img/5_full.jpg"><span class="tag" style="left:6%;top:6%">luz principal ↘ 45°</span><span class="tag" style="left:64%;top:10%">maniquí · gira la cabeza</span><span class="tag" style="left:38%;top:91%">cámara 50 mm · 1,5 m · sigue de costado</span></div>`;
+ $('vlabel').textContent=S.gray?'BLOQUEO · LA IMAGEN 1':`V${S.cur+1} · ${v.t.toUpperCase()}`+(can?'':' · PARA EL SIMULADOR, LAS ZONAS ESTÁN EN LA OPCIÓN 3');
+ $('vers').innerHTML=S.vers.map((x,i)=>`<div class="v ${i===S.cur?'on':''}" onclick="S.cur=${i};S.zone=null;S.gray=false;render()"><div class="th"><img src="img/${x.img}.jpg">${x.ref.map(sharp).join('')}</div><div class="t">v${i+1} · ${x.t}</div></div>`).join('');
+ const on=$('vers').querySelector('.on');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'})}
+function refine(k){const v=S.vers[S.cur];S.vers.push({img:v.img,t:Z[k].n+' refinada',ref:[...v.ref,k]});S.cur=S.vers.length-1;S.zone=null;render()}
+function gen(){const pool=["m8","c1","m1"];S.vers.push({img:pool[S.vers.length%3],t:"Opción nueva",ref:[]});S.cur=S.vers.length-1;S.zone=null;S.gray=false;render()}
+function send(){const v=S.vers[S.cur];try{localStorage.setItem('sb-5',JSON.stringify({img:v.img==='5_low'?'5':v.img,mesa:'Saco verde',who:'Gonzalo · v'+(S.cur+1)}))}catch(e){}
+ const t=$('toast');t.innerHTML=`La v${S.cur+1} quedó en el <b>#5</b> del storyboard · la anterior queda como variante · <a href="index.html#f5">ver en el storyboard →</a>`;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),6000)}
 render();
 </script>
 </body></html>

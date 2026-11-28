@@ -82,12 +82,14 @@ sólo para el equipo. Desde Claude Code anda antes, con el MCP local.
 
 Sale del aviso del 2026-11-28 (escena armada en 3D, refinado por zonas, entrega en capas; idea de la biblioteca
 `escena-armada-en-3d-antes-de-generar`). Simulador en `boceto/cuadro.html`, al que se entra desde la mesa con
-«abrir el cuadro». Tiene cinco pasos:
-1. **Bloqueo** (opcional): el render gris es la imagen 1, con lente, altura, movimiento y luz. En una toma simple se saltea.
-2. **Ingredientes**: el bloqueo, la cara, la prenda del catálogo y el lugar, todo desde la memoria de la marca.
-3. **Generar** tres opciones.
-4. **Refinar zona** (cara, saco, mano): cada zona refinada es una versión nueva del cuadro.
-5. **Capas** (PSD y PNG 4K) y «Poner en el #N del storyboard».
+«abrir el cuadro». **Es una sola pantalla, sin pasos ni pestañas** (Gonzalo, 2026-11-28: «¿tiene que haber tantas
+pestañas?»; la primera versión era un asistente de cinco pasos):
+- **A la izquierda, con qué se hace:** los ingredientes, desde la memoria de la marca. El **bloqueo** (render gris,
+  la imagen 1) es un ingrediente más: se puede ver sobre la imagen, quitar o sumar. Debajo, el pedido y «Generar otra opción».
+- **En el centro, la imagen.** Las zonas (cara, saco, mano) se tocan sobre la imagen: muestra el antes y el
+  después, y «Refinar».
+- **Abajo, las versiones.** Cada opción generada y cada zona refinada es una versión; se vuelve a cualquiera con un clic.
+- **Arriba:** PNG 4K, PSD en capas y «Poner en el #N del storyboard».
 
 Se decide cuando las mesas anden. Se prueba primero en una toma difícil.
 
