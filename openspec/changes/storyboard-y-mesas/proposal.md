@@ -97,6 +97,20 @@ pestañas?»; la primera versión era un asistente de cinco pasos):
 como animación de referencia, **se prueban primero en `honda-city-watta`** (aviso del 2026-11-28). Para el bloqueo
 dentro de Studio, la opción es three.js (maniquí, cajas, cámara, una luz); Blender para las tomas difíciles.
 
+**Lo que ya dijo Honda (avisos del 28 y 30/11), para cuando se construya:**
+- **Collage 2D antes que 3D para un cuadro quieto.** En la prueba del #68, el render gris fijó la geometría pero la
+  IA achicó el auto (50 % → 28 % del ancho): fija el *dónde*, no el *tamaño*. El collage 2D (placa + producto
+  recortado + piso) quedó más fiel y con el producto idéntico. El 3D queda para órbitas, varias tomas con un mismo
+  sol y animación (sin probar: falta saber qué modelo acepta un video de referencia).
+- **Pincel de guía como capa.** La persona pinta encima del cuadro con colores que significan algo (rojo = hacia
+  dónde va, amarillo o azul = vereda o cordón, verde = dejar igual); ese PNG va como imagen de guía y queda guardado
+  como una capa más de la versión. Herramienta de prueba: `honda-city-watta/herramientas/pincel.html`.
+
+**Elementos de la campaña (pregunta de Gonzalo, 30/11).** Personajes, props y locaciones se guardan en dos niveles:
+lo que es de la marca para siempre, en Marca (caras, productos, fondos: ya existe); lo que es de esta campaña, en
+sus mesas («Casting», «Props», «Locación»), y lo marcado con ★ queda disponible como ingrediente en las demás
+mesas. Se genera de las dos formas —desde el Claude de cada uno o «A mano» con el Lab— y cae en la misma mesa.
+
 Se decide cuando las mesas anden. Se prueba primero en una toma difícil.
 
 ## Qué NO cambia
