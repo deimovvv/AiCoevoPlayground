@@ -23,9 +23,15 @@ storyboard real de Koxis; las imágenes no van al repo, salen de `~/cov/archivos
 1. **Campaña** (Producción → Campañas → una campaña). La portada tiene tarjetas grandes en tres grupos:
    **Mesas**, **Storyboards** y **Entregas al cliente**. La misma lista va a la izquierda. Es lo que en Piko
    es el proyecto.
-2. **Mesa**: el lugar donde alguien trabaja, por persona o por escena («Saco verde · Gonzalo · #4–#6»).
-   Todos ven todas las mesas y cada uno trabaja en la suya. Nuestro canvas es la mesa: un Lab abierto
-   dentro de la campaña, sin canvas nodal.
+2. **Mesa**: lo que en Piko es un canvas. **Una por tema, no por persona** (Gonzalo, 2026-11-30): un elemento
+   («Casting», «Props», «Locación») o una escena («Clip 2 · cuadros #4–#6»). Todos trabajan en la misma; cada
+   imagen dice quién la hizo y hay un filtro «las mías». Al abrirla se ve lo generado ahí y el panel para
+   generar más: es un Lab por tema, con su galería guardada en el servidor. No hay canvas nodal.
+   - **La memoria es compartida, en tres niveles:** la marca (caras, productos, voz, reglas), la campaña (brief,
+     storyboard, elementos con ★) y la mesa (sus imágenes y el registro de qué se pidió y qué se hizo). El Claude
+     de cada uno no guarda nada: lee de ahí.
+   - **Motor a elegir** en «A mano»: los del Lab hoy; Magnific y Higgsfield se pueden sumar como motores, con la
+     clave en el servidor (nadie necesita una) y un tope por persona. Antes hay que verificar cómo cobra cada API.
    - Lo generado se agrupa **por cuadro** (#4, #5, #6 y «Sin cuadro»). La que está en el storyboard va
      marcada, y al lado van todas sus variantes.
    - Cada imagen tiene ★ (elegida), «→ usar en #5», ver grande y descargar.

@@ -40,6 +40,8 @@ h1{font-weight:400;font-size:28px;letter-spacing:-.035em;margin-top:6px}
 .for b.on{background:var(--fg);color:#fff;border-color:var(--fg)}
 .gen{background:var(--fg);color:#fafafa;border-radius:6px;padding:11px;text-align:center;font-weight:500}
 .hint{font-size:12px;color:var(--mut)}
+.tabs2 b{cursor:pointer}
+.motor{display:flex;flex-wrap:wrap;gap:6px}.motor b{font-weight:400;border:1px solid var(--edge);border-radius:6px;padding:5px 10px;background:#fff;font-size:13px}.motor b.on{background:var(--fg);color:#fff;border-color:var(--fg)}.motor b.soon{border-style:dashed;color:var(--faint)}
 .mine{background:var(--warmM);color:var(--warmS);border-radius:5px;padding:5px 8px}
 .tabs2{display:flex;border:1px solid var(--edge);border-radius:6px;overflow:hidden}.tabs2 b{flex:1;text-align:center;padding:6px;font-weight:400;background:#fff}.tabs2 b.on{background:var(--fg);color:#fff}
 .log{display:flex;flex-direction:column;gap:10px}
@@ -105,17 +107,26 @@ a.chip{text-decoration:none}
 <div class="lay">
   <aside class="lab">
     <a class="back" href="campana.html">← Campaña otoño</a>
-    <div class="mine mono">TU MESA · LO QUE GENERES ACÁ LO VEN TODOS</div>
-    <div><h2>Saco verde</h2><div class="who"><span class="av" style="background:#131416">G</span>Mesa de Gonzalo · cuadros #4–#6</div></div>
-    <div class="tabs2"><b class="on">Con Claude</b><b>A mano</b></div>
+    <div><h2>Saco verde</h2><div class="who">Clip 2 · cuadros #4–#6</div><div class="who"><span class="av" style="background:#131416">G</span><span class="av" style="background:#5f8aa2;margin-left:-8px">K</span>Gonzalo, Keyla y Claude</div></div>
+    <div class="tabs2"><b class="on" onclick="tab(0)">Con Claude</b><b onclick="tab(1)">A mano</b></div>
+    <div id="t0" style="display:flex;flex-direction:column;gap:16px">
     <div class="log">
-      <div class="lg you"><span class="mono">VOS · 11:02</span>El saco tiene que tapar el bolsillo del jean. Tres opciones del #5.</div>
+      <div class="lg you"><span class="mono">GONZALO · 11:02</span>El saco tiene que tapar el bolsillo del jean. Tres opciones del #5.</div>
       <div class="lg ai"><span class="mono">CLAUDE · 11:04</span>Leí la memoria de Koxis y usé la foto de catálogo del saco (68 cm). Generé 3 con Nano Banana 2 y descarté una porque cortaba la cara. Dejé 2 en <a href="#c5">#5</a>.</div>
-      <div class="lg you"><span class="mono">VOS · 11:10</span>La segunda. Hacela también en 9:16.</div>
-      <div class="lg ai"><span class="mono">CLAUDE · 11:12</span>Listo, en <a href="#c5">#5</a> como 9:16. ¿La pongo en el storyboard?</div>
+      <div class="lg you"><span class="mono">KEYLA · 11:30</span>Del #6, una con la mano afuera del bolsillo.</div>
+      <div class="lg ai"><span class="mono">CLAUDE · 11:32</span>Listo, en <a href="#c6">#6</a>. Misma luz que el #5.</div>
     </div>
     <div><label>RECETAS</label><div class="rec"><b>Opciones de un cuadro</b><b>Variar la luz</b><b>Mismo plano en 9:16 y 4:5</b><b>Revisar contra la marca</b><b>Animar el cuadro</b></div></div>
-    <p class="hint">Esto lo hace el Claude de cada uno (claude.ai o Claude Code) con el conector de Studio. La mesa muestra lo que hizo.</p>
+    <p class="hint">Lo hace el Claude de cada uno con el conector de Studio. Acá queda el registro de todos: es la memoria de la mesa.</p>
+    </div>
+    <div id="t1" style="display:none;flex-direction:column;gap:14px">
+      <div><label>REFERENCIAS · DE LA MARCA Y DE LA CAMPAÑA</label><div class="refs"><div><img src="img/m5.jpg"><span>saco</span></div><div><img src="img/3.jpg"><span>cara ★</span></div><div><img src="img/m2.jpg"><span>luz ★</span></div><div class="add">＋</div></div></div>
+      <div><label>QUÉ QUERÉS</label><div class="ta">Medio caminando, gira la cabeza a cámara.</div></div>
+      <div><label>PARA EL CUADRO</label><div class="for"><b>#4</b><b class="on">#5</b><b>#6</b><b>ninguno</b></div></div>
+      <div><label>MOTOR</label><div class="motor"><b class="on">Nano Banana 2</b><b>GPT Image 2</b><b class="soon">Magnific</b><b class="soon">Higgsfield</b></div>
+        <p class="hint" style="margin-top:6px">Las claves están en Studio: nadie necesita una. Magnific y Higgsfield, a sumar.</p></div>
+      <div class="gen">Generar 3 opciones</div>
+    </div>
   </aside>
   <main class="main">
     <div class="slots">
@@ -125,7 +136,7 @@ a.chip{text-decoration:none}
       <div class="slot" data-n="6"><img src="img/6.jpg"><span class="n mono">#6</span><div class="s">nuevo</div></div>
       <a href="index.html">Abrir storyboard →</a>
     </div>
-    <div class="filters"><span style="margin-right:4px">Ir a:</span><a class="chip" href="#c4">#4 · 4</a><a class="chip" href="#c5">#5 · 7</a><a class="chip" href="#c6">#6 · 4</a><a class="chip" href="#c0">Sin cuadro · 3</a><span class="chip" style="margin-left:auto">★ Sólo elegidas</span></div>
+    <div class="filters"><span style="margin-right:4px">Ir a:</span><a class="chip" href="#c4">#4 · 4</a><a class="chip" href="#c5">#5 · 7</a><a class="chip" href="#c6">#6 · 4</a><a class="chip" href="#c0">Sin cuadro · 3</a><span class="chip" style="margin-left:auto">Las mías</span><span class="chip">★ Sólo elegidas</span></div>
     <div id="groups"></div>
   </main>
 </div>
@@ -146,6 +157,7 @@ function put(im,n){const s=document.querySelector(`.slot[data-n="${n}"]`);s.quer
  inUse[n]=im;draw();try{localStorage.setItem('sb-'+n,JSON.stringify({img:im,mesa:'Saco verde',who:'Gonzalo'}))}catch(e){}
  const t=document.getElementById('toast');t.innerHTML=`Puesta en el <b>#${n}</b> del storyboard · la anterior queda como variante · <a href="index.html#f${n}" style="color:#9dbccd">ver en el storyboard →</a>`;t.classList.add('on');clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove('on'),6000)}
 draw();
+function tab(i){document.querySelectorAll(".tabs2 b").forEach((b,k)=>b.classList.toggle("on",k===i));document.getElementById("t0").style.display=i?"none":"flex";document.getElementById("t1").style.display=i?"flex":"none"}
 function hl(){const g=document.querySelector(location.hash);if(g){g.scrollIntoView();g.classList.remove('hl');void g.offsetWidth;g.classList.add('hl')}}
 window.addEventListener('hashchange',hl);if(location.hash)setTimeout(hl,50);
 </script>

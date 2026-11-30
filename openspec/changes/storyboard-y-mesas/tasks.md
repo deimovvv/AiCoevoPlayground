@@ -16,7 +16,7 @@
 - [ ] 2.4 MCP: `poner_en_cuadro(entrega, numero, url | imagen_de_mesa)`
 
 ## 3 · Mesas
-- [ ] 3.1 Tablas `mesas` (id, brand_id, campaign_id, nombre, dueño, cuadros, created_at) y `mesa_items` (id, mesa_id, url, frame, star, author, via: claude · mano · subida, note, generation_id, created_at): modelo + alembic
+- [ ] 3.1 Tablas `mesas` (id, brand_id, campaign_id, nombre, tipo: elemento · escena, cuadros, created_at; **sin dueño**: la persona va en cada imagen) y `mesa_items` (id, mesa_id, url, frame, star, author, via: claude · mano · subida, note, generation_id, created_at): modelo + alembic
 - [ ] 3.2 Portada de la campaña con tarjetas (Mesas · Storyboards · Entregas) y la lista a la izquierda
 - [ ] 3.3 Pantalla de la mesa: tira «En el storyboard», grupos por cuadro, ★, «→ usar en #N», ver grande, descargar
 - [ ] 3.4 «Ir a la mesa donde se generó» desde el storyboard (`/mesa/{id}#c5`)
@@ -27,4 +27,5 @@
 - [ ] 4.1 «Con Claude»: las notas de cada tanda subida (`mesa_items.note`), en orden, como lo que hizo Claude
 - [ ] 4.2 Recetas: botones que copian el pedido para pegarlo en tu Claude (lista en la mesa; cada una apunta a una skill)
 - [ ] 4.3 «A mano»: `ManualLabV2` abierto con marca, campaña y mesa; lo que genera cae en la mesa
+- [ ] 4.5 Motores con la clave en el servidor (Magnific, Higgsfield): verificar cómo cobra cada API, sumar el motor y un tope por persona
 - [ ] 4.4 Docs: `docs/guias/` (cómo se trabaja una campaña con mesas) y la guía de prueba para Gonzalo
