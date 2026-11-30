@@ -84,7 +84,7 @@ h1{font-weight:400;font-size:28px;letter-spacing:-.035em;margin-top:6px}
 a.chip{text-decoration:none}
 .chip{border:1px solid var(--edge);border-radius:99px;padding:3px 10px;background:var(--s1);font-size:12.5px;cursor:pointer}
 .chip.on{background:var(--fg);color:#fff;border-color:var(--fg)}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
 .g{position:relative;border:1px solid var(--edge);border-radius:7px;overflow:hidden;background:#fff}
 .g img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
 .g .meta{padding:6px 8px;display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut)}
@@ -98,6 +98,15 @@ a.chip{text-decoration:none}
 .toast{pointer-events:auto;z-index:20;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:#fafafa;border-radius:6px;padding:8px 14px;font-size:13px;opacity:0;transition:opacity .2s}
 .toast.on{opacity:1}
 .note{position:fixed;left:16px;bottom:14px;background:var(--fg);color:#fafafa;border-radius:6px;padding:6px 10px;font-size:12px;opacity:.9}
+.tanda{margin-bottom:26px}
+.th{display:flex;gap:10px;align-items:baseline;margin-bottom:8px}
+.th p{font-size:14px;color:var(--fg);flex:1}
+.th .mono{color:var(--faint);white-space:nowrap}
+.pick{position:absolute;left:6px;right:6px;bottom:34px;background:var(--s1);border:1px solid var(--edge);border-radius:6px;padding:7px;z-index:3}
+.pick small{display:block;color:var(--mut);font-size:11.5px;margin-bottom:5px}
+.pick div{display:flex;flex-wrap:wrap;gap:4px}.pick button{border:1px solid var(--edge);border-radius:4px;padding:2px 7px;background:#fff;font-size:12px}.pick button:hover{background:var(--fg);color:#fff}
+.sent{position:absolute;left:6px;bottom:34px;background:#131416;color:#fff;border-radius:4px;padding:1px 6px}
+.toast a{color:#9dbccd}
 </style></head>
 <body>
 <div class="top">
@@ -107,58 +116,41 @@ a.chip{text-decoration:none}
 <div class="lay">
   <aside class="lab">
     <a class="back" href="campana.html">← Campaña otoño</a>
-    <div><h2>Saco verde</h2><div class="who">Clip 2 · cuadros #4–#6</div><div class="who"><span class="av" style="background:#131416">G</span><span class="av" style="background:#5f8aa2;margin-left:-8px">K</span>Gonzalo, Keyla y Claude</div></div>
-    <div class="tabs2"><b class="on" onclick="tab(0)">Con Claude</b><b onclick="tab(1)">A mano</b></div>
-    <div id="t0" style="display:flex;flex-direction:column;gap:16px">
-    <div class="log">
-      <div class="lg you"><span class="mono">GONZALO · 11:02</span>El saco tiene que tapar el bolsillo del jean. Tres opciones del #5.</div>
-      <div class="lg ai"><span class="mono">CLAUDE · 11:04</span>Leí la memoria de Koxis y usé la foto de catálogo del saco (68 cm). Generé 3 con Nano Banana 2 y descarté una porque cortaba la cara. Dejé 2 en <a href="#c5">#5</a>.</div>
-      <div class="lg you"><span class="mono">KEYLA · 11:30</span>Del #6, una con la mano afuera del bolsillo.</div>
-      <div class="lg ai"><span class="mono">CLAUDE · 11:32</span>Listo, en <a href="#c6">#6</a>. Misma luz que el #5.</div>
-    </div>
-    <div><label>RECETAS</label><div class="rec"><b>Opciones de un cuadro</b><b>Variar la luz</b><b>Mismo plano en 9:16 y 4:5</b><b>Revisar contra la marca</b><b>Animar el cuadro</b></div></div>
-    <p class="hint">Lo hace el Claude de cada uno con el conector de Studio. Acá queda el registro de todos: es la memoria de la mesa.</p>
-    </div>
-    <div id="t1" style="display:none;flex-direction:column;gap:14px">
-      <div><label>REFERENCIAS · DE LA MARCA Y DE LA CAMPAÑA</label><div class="refs"><div><img src="img/m5.jpg"><span>saco</span></div><div><img src="img/3.jpg"><span>cara ★</span></div><div><img src="img/m2.jpg"><span>luz ★</span></div><div class="add">＋</div></div></div>
-      <div><label>QUÉ QUERÉS</label><div class="ta">Medio caminando, gira la cabeza a cámara.</div></div>
-      <div><label>PARA EL CUADRO</label><div class="for"><b>#4</b><b class="on">#5</b><b>#6</b><b>ninguno</b></div></div>
-      <div><label>MOTOR</label><div class="motor"><b class="on">Nano Banana 2</b><b>GPT Image 2</b><b class="soon">Magnific</b><b class="soon">Higgsfield</b></div>
-        <p class="hint" style="margin-top:6px">Las claves están en Studio: nadie necesita una. Magnific y Higgsfield, a sumar.</p></div>
-      <div class="gen">Generar 3 opciones</div>
-    </div>
+    <div><h2>Saco verde</h2><div class="who"><span class="av" style="background:#131416">G</span><span class="av" style="background:#5f8aa2;margin-left:-8px">K</span>Gonzalo y Keyla · 47 imágenes</div></div>
+    <div><label>REFERENCIAS · DE LA MARCA Y DE LA CAMPAÑA</label><div class="refs"><div><img src="img/m5.jpg"><span>saco</span></div><div><img src="img/3.jpg"><span>cara ★</span></div><div><img src="img/m2.jpg"><span>luz ★</span></div><div class="add">＋</div></div></div>
+    <div><label>QUÉ QUERÉS</label><div class="ta" id="ask" contenteditable="true">Medio caminando, gira la cabeza a cámara. El saco tapa el bolsillo del jean.</div></div>
+    <div><label>MOTOR</label><div class="motor"><b class="on">Nano Banana 2</b><b>GPT Image 2</b><b class="soon">Magnific</b><b class="soon">Higgsfield</b></div></div>
+    <div class="gen" onclick="gen()" style="cursor:pointer">Generar 3 opciones</div>
+    <p class="hint">O pedíselo a tu Claude: «tres del saco verde, medio caminando». Cae acá igual, con su pedido.</p>
   </aside>
   <main class="main">
-    <div class="slots">
-      <div class="lbl">En el storyboard</div>
-      <div class="slot" data-n="4"><img src="img/4.jpg"><span class="n mono">#4</span><div class="s">✓ aprobado</div></div>
-      <div class="slot" data-n="5"><img src="img/5.jpg"><span class="n mono">#5</span><div class="s" style="color:var(--brand)">pide cambio</div></div>
-      <div class="slot" data-n="6"><img src="img/6.jpg"><span class="n mono">#6</span><div class="s">nuevo</div></div>
-      <a href="index.html">Abrir storyboard →</a>
-    </div>
-    <div class="filters"><span style="margin-right:4px">Ir a:</span><a class="chip" href="#c4">#4 · 4</a><a class="chip" href="#c5">#5 · 7</a><a class="chip" href="#c6">#6 · 4</a><a class="chip" href="#c0">Sin cuadro · 3</a><span class="chip" style="margin-left:auto">Las mías</span><span class="chip">★ Sólo elegidas</span></div>
-    <div id="groups"></div>
+    <div class="filters" style="margin:0 0 18px"><span class="chip on" data-f="all">Todas</span><span class="chip" data-f="star">★ Elegidas</span><span class="chip" data-f="mias">Las mías</span></div>
+    <div id="tandas"></div>
   </main>
 </div>
 <div class="toast" id="toast"></div>
-<div class="note">Boceto · nombres y conteos de ejemplo</div>
+<div class="note">Boceto · nombres y pedidos de ejemplo</div>
 <script>
-const groups=[[4,"Camina hacia cámara",[["4",1,"en uso · ronda 1"],["m7",0,"Gonzalo · ayer"],["m9",1,"Claude · 20/11"],["m2",0,"Claude · 20/11"]]],
- [5,"Medio caminando, gira a cámara",[["5",0,"en uso · ronda 2"],["m3",1,"Claude · hoy 11:04"],["m4",1,"Claude · hoy 11:12 · 9:16"],["m1",0,"Gonzalo · hoy"],["m8",0,"Claude · ayer"],["c1",0,"Claude · ayer"],["c2",0,"ronda 1 · descartada"]]],
- [6,"Pose, mano en el bolsillo",[["6",0,"en uso · nuevo"],["m6",1,"Gonzalo · ayer"],["m5",0,"Gonzalo · ayer"],["m9",0,"Claude · 20/11"]]],
- [0,"Sin cuadro todavía",[["m2",0,"prueba de luz"],["m10",0,"otra campera"],["m11",0,"detalle"]]]];
-const inUse={};try{for(let n=1;n<=9;n++){const v=JSON.parse(localStorage.getItem('sb-'+n)||'null');if(v)inUse[n]=v.img}}catch(e){}
-function draw(){document.getElementById('groups').innerHTML=groups.map(([n,t,l])=>`<section class="grp" id="c${n}"><h3>${n?`<img src="img/${l[0][0]}.jpg"><span>#${n}</span>`:'<span>Sin cuadro</span>'}<small>${t}</small><span class="mono">${l.length} variantes</span>${n?`<a href="cuadro.html" style="margin-left:auto;font-weight:400;font-size:13px;color:var(--fg)">abrir el cuadro ⤢</a><a href="index.html#f${n}" style="margin-left:14px;font-weight:400;font-size:13px;color:var(--warmS)">ver en el storyboard →</a>`:''}</h3>
- <div class="grid">${l.map(([im,s,w],i)=>`<div class="g ${n&&(inUse[n]?im===inUse[n]:i==0)?'inuse':''}"><img src="img/${im}.jpg">${n&&(inUse[n]?im===inUse[n]:i==0)?'<span class="use mono">EN EL STORYBOARD</span>':''}<span class="star ${s?'on':''}">★</span>
- <div class="ga">${n?`<button onclick="put('${im}',${n})">→ usar en #${n}</button>`:'<button onclick="put(\''+im+'\',4)">→ #4</button><button onclick="put(\''+im+'\',5)">→ #5</button><button onclick="put(\''+im+'\',6)">→ #6</button>'}<button>⤢</button><button>↓</button></div>
- <div class="meta"><span>${w}</span></div></div>`).join('')}</div></section>`).join('')}
-function put(im,n){const s=document.querySelector(`.slot[data-n="${n}"]`);s.querySelector('img').src=`img/${im}.jpg`;s.querySelector('.s').textContent='nuevo · recién';s.querySelector('.s').style.color='var(--warmS)';
- s.classList.add('drop');setTimeout(()=>s.classList.remove('drop'),900);
- inUse[n]=im;draw();try{localStorage.setItem('sb-'+n,JSON.stringify({img:im,mesa:'Saco verde',who:'Gonzalo'}))}catch(e){}
- const t=document.getElementById('toast');t.innerHTML=`Puesta en el <b>#${n}</b> del storyboard · la anterior queda como variante · <a href="index.html#f${n}" style="color:#9dbccd">ver en el storyboard →</a>`;t.classList.add('on');clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove('on'),6000)}
+const T=[
+ {q:"Del saco, una con la mano afuera del bolsillo.",w:"Keyla",via:"Claude",t:"hoy 11:32",m:"Nano Banana 2",im:[["m6",1],["m5",0],["6",0]]},
+ {q:"Medio caminando, gira la cabeza a cámara. El saco tapa el bolsillo del jean.",w:"Gonzalo",via:"Claude",t:"hoy 11:04",m:"Nano Banana 2",im:[["m3",1],["m4",1],["5",0]]},
+ {q:"Detalle del cuello y la solapa, luz de costado.",w:"Gonzalo",via:"a mano",t:"hoy 10:40",m:"GPT Image 2",im:[["m1",0],["m8",0],["c1",0]]},
+ {q:"Camina hacia cámara, plano general, piso de cemento.",w:"Keyla",via:"a mano",t:"ayer",m:"Nano Banana 2",im:[["4",1],["m7",0],["m9",0]]}];
+let filt='all',pick=null;const sent={};
+function draw(){document.getElementById('tandas').innerHTML=T.map((t,ti)=>{
+ if(filt==='mias'&&t.w!=='Gonzalo')return'';const ims=t.im.map((x,i)=>({x,i})).filter(({x})=>filt!=='star'||x[1]);if(!ims.length)return'';
+ return `<section class="tanda"><div class="th"><p>«${t.q}»</p><span class="mono">${t.w.toUpperCase()} · ${t.via.toUpperCase()} · ${t.m.toUpperCase()} · ${t.t.toUpperCase()}</span></div>
+ <div class="grid">${ims.map(({x,i})=>{const k=ti+'-'+i;return `<div class="g"><img src="img/${x[0]}.jpg"><button class="star ${x[1]?'on':''}" onclick="T[${ti}].im[${i}][1]=!T[${ti}].im[${i}][1];draw()">★</button>
+ ${sent[k]?`<span class="sent mono">EN EL STORYBOARD · #${sent[k]}</span>`:''}
+ ${pick===k?`<div class="pick"><small>¿A qué cuadro del storyboard?</small><div>${[1,2,3,4,5,6,7,8,9].map(n=>`<button onclick="put('${k}','${x[0]}',${n})">#${n}</button>`).join('')}<button onclick="pick=null;draw()">×</button></div></div>`
+  :`<div class="ga"><button onclick="pick='${k}';draw()">→ storyboard</button><button onclick="location.href='cuadro.html'">editar</button><button>⤢</button><button>↓</button></div>`}
+ <div class="meta"><span>${String.fromCharCode(97+i)}</span></div></div>`}).join('')}</div></section>`}).join('')}
+function put(k,im,n){sent[k]=n;pick=null;draw();try{localStorage.setItem('sb-'+n,JSON.stringify({img:im,mesa:'Saco verde',who:'Gonzalo'}))}catch(e){}
+ const t=document.getElementById('toast');t.innerHTML=`Puesta en el <b>#${n}</b> del storyboard · <a href="index.html#f${n}">ver el storyboard →</a>`;t.classList.add('on');clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove('on'),6000)}
+function gen(){const pool=["c2","m8","m1"];T.unshift({q:document.getElementById('ask').textContent.trim(),w:"Gonzalo",via:"a mano",t:"recién",m:"Nano Banana 2",im:pool.map(p=>[p,0])});filt='all';chips();draw();window.scrollTo(0,0)}
+function chips(){document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.f===filt))}
+document.querySelector('.filters').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;filt=c.dataset.f;chips();draw()};
+document.querySelectorAll('.motor b:not(.soon)').forEach(b=>b.onclick=()=>{document.querySelectorAll('.motor b').forEach(x=>x.classList.remove('on'));b.classList.add('on')});
 draw();
-function tab(i){document.querySelectorAll(".tabs2 b").forEach((b,k)=>b.classList.toggle("on",k===i));document.getElementById("t0").style.display=i?"none":"flex";document.getElementById("t1").style.display=i?"flex":"none"}
-function hl(){const g=document.querySelector(location.hash);if(g){g.scrollIntoView();g.classList.remove('hl');void g.offsetWidth;g.classList.add('hl')}}
-window.addEventListener('hashchange',hl);if(location.hash)setTimeout(hl,50);
 </script>
 </body></html>

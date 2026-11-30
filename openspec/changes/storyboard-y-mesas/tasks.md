@@ -16,15 +16,15 @@
 - [ ] 2.4 MCP: `poner_en_cuadro(entrega, numero, url | imagen_de_mesa)`
 
 ## 3 · Mesas
-- [ ] 3.1 Tablas `mesas` (id, brand_id, campaign_id, nombre, tipo: elemento · escena, cuadros, created_at; **sin dueño**: la persona va en cada imagen) y `mesa_items` (id, mesa_id, url, frame, star, author, via: claude · mano · subida, note, generation_id, created_at): modelo + alembic
+- [ ] 3.1 Tablas `mesas` (id, brand_id, campaign_id, nombre, tipo: elemento · escena, cuadros, created_at; **sin dueño**: la persona va en cada imagen) y `mesa_tandas` (id, mesa_id, pedido, author, via: claude · mano · subida, motor, created_at) y `mesa_items` (id, tanda_id, url, star, generation_id): modelo + alembic
 - [ ] 3.2 Portada de la campaña con tarjetas (Mesas · Storyboards · Entregas) y la lista a la izquierda
-- [ ] 3.3 Pantalla de la mesa: tira «En el storyboard», grupos por cuadro, ★, «→ usar en #N», ver grande, descargar
+- [ ] 3.3 Pantalla de la mesa: generar a la izquierda, tandas a la derecha (la más nueva arriba, con su pedido), ★, «→ storyboard» (elige el cuadro), ver grande, descargar; filtros Todas · ★ · Las mías
 - [ ] 3.4 «Ir a la mesa donde se generó» desde el storyboard (`/mesa/{id}#c5`)
-- [ ] 3.5 MCP: `ver_mesas(campana)`, `subir_a_mesa(mesa, archivos, para_cuadro, nota)`
+- [ ] 3.5 MCP: `ver_mesas(campana)`, `subir_a_mesa(mesa, archivos, pedido)`
 - [ ] 3.6 Prueba: Gonzalo y alguien más trabajan dos mesas de la misma campaña desde Claude Code; las imágenes caen en su cuadro
 
 ## 4 · «Con Claude» y recetas
-- [ ] 4.1 «Con Claude»: las notas de cada tanda subida (`mesa_items.note`), en orden, como lo que hizo Claude
+- [ ] 4.1 (cambió el 30/11: sin panel de chat) el pedido de cada tanda es el registro, venga de Claude o de una persona
 - [ ] 4.2 Recetas: botones que copian el pedido para pegarlo en tu Claude (lista en la mesa; cada una apunta a una skill)
 - [ ] 4.3 «A mano»: `ManualLabV2` abierto con marca, campaña y mesa; lo que genera cae en la mesa
 - [ ] 4.5 Motores con la clave en el servidor (Magnific, Higgsfield): verificar cómo cobra cada API, sumar el motor y un tope por persona

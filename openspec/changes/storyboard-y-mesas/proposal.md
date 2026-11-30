@@ -20,26 +20,22 @@ con lo que Studio ya tiene: Entregas, el Lab, la memoria de la marca y el conect
 **La campaña pasa a ser el espacio de trabajo, en tres pantallas** (boceto en `boceto/`, con las fotos del
 storyboard real de Koxis; las imágenes no van al repo, salen de `~/cov/archivos/koxis/video-modelo/storyboard/`):
 
-1. **Campaña** (Producción → Campañas → una campaña). La portada tiene tarjetas grandes en tres grupos:
-   **Mesas**, **Storyboards** y **Entregas al cliente**. La misma lista va a la izquierda. Es lo que en Piko
-   es el proyecto.
+1. **Campaña** (Producción → Campañas → una campaña). Una sola página con tarjetas grandes en tres grupos:
+   **Mesas**, **Storyboard** (en negro, para que se distinga) y **Entregas al cliente**. Sin lista al costado:
+   repetía las tarjetas. Es lo que en Piko es el proyecto.
 2. **Mesa**: lo que en Piko es un canvas. **Una por tema, no por persona** (Gonzalo, 2026-11-30): un elemento
-   («Casting», «Props», «Locación») o una escena («Clip 2 · cuadros #4–#6»). Todos trabajan en la misma; cada
-   imagen dice quién la hizo y hay un filtro «las mías». Al abrirla se ve lo generado ahí y el panel para
-   generar más: es un Lab por tema, con su galería guardada en el servidor. No hay canvas nodal.
+   («Casting», «Props», «Locación») o una escena. Todos trabajan en la misma; cada tanda dice quién la hizo y hay
+   un filtro «las mías». No hay canvas nodal.
+   - **Va de pedido a pedido, como el Lab** (Gonzalo, 2026-11-30: «el storyboard es aparte; en el canvas de Piko no
+     ves el storyboard»). A la izquierda se genera: referencias de la marca y de la campaña, el pedido, el motor.
+     A la derecha, las tandas, la más nueva arriba, cada una con su pedido, quién, cómo (a mano o Claude) y motor.
+     Ese encabezado es el registro: no hay panel de chat.
+   - **La mesa no muestra el storyboard.** Mandar una imagen es una acción opcional sobre la imagen:
+     «→ storyboard» y se elige el cuadro. También ★, editar (el cuadro por dentro), ver grande y descargar.
    - **La memoria es compartida, en tres niveles:** la marca (caras, productos, voz, reglas), la campaña (brief,
-     storyboard, elementos con ★) y la mesa (sus imágenes y el registro de qué se pidió y qué se hizo). El Claude
-     de cada uno no guarda nada: lee de ahí.
-   - **Motor a elegir** en «A mano»: los del Lab hoy; Magnific y Higgsfield se pueden sumar como motores, con la
-     clave en el servidor (nadie necesita una) y un tope por persona. Antes hay que verificar cómo cobra cada API.
-   - Lo generado se agrupa **por cuadro** (#4, #5, #6 y «Sin cuadro»). La que está en el storyboard va
-     marcada, y al lado van todas sus variantes.
-   - Cada imagen tiene ★ (elegida), «→ usar en #5», ver grande y descargar.
-   - Arriba, una tira con los cuadros de esa mesa tal como están en el storyboard.
-   - A la izquierda va **«Con Claude»**: lo que se le pidió y lo que hizo, con sus decisiones
-     («descarté una porque cortaba la cara»). Debajo, las **recetas** (opciones de un cuadro, variar la
-     luz, mismo plano en 9:16 y 4:5, revisar contra la marca, animar el cuadro). **«A mano»** es la
-     segunda pestaña: el Lab con la marca y la campaña ya cargadas.
+     storyboard, elementos con ★) y la mesa (sus tandas con su pedido). El Claude de cada uno no guarda nada.
+   - **Motor a elegir:** los del Lab hoy; Magnific y Higgsfield se pueden sumar como motores, con la clave en el
+     servidor (nadie necesita una) y un tope por persona. Antes hay que verificar cómo cobra cada API.
 3. **Storyboard**: es una **entrega** de tipo `storyboard`, con sus rondas, comentarios y aprobación.
    - Las etapas de la pieza van arriba: Guion → Storyboard → Animatic → Final.
    - Los cuadros van numerados y agrupados por clip, con su tiempo y qué pasa en cada uno.
@@ -52,8 +48,8 @@ storyboard real de Koxis; las imágenes no van al repo, salen de `~/cov/archivos
      después las ★ de todas las mesas y recién al final el resto, con buscador. La imagen anterior queda
      como variante.
 
-**El número de cuadro es el puente.** Cuando se genera algo «para el #5», en la mesa o desde el Claude de
-cualquiera, queda atado a ese cuadro. El storyboard y la mesa leen lo mismo.
+**El puente es la acción «→ storyboard».** La imagen que se manda a un cuadro recuerda de qué mesa y de qué tanda
+salió; el storyboard muestra las variantes de ese cuadro y lleva a la mesa de origen.
 
 **Claude trabaja desde el chat de cada uno** (claude.ai o Claude Code), con el conector de Studio.
 Studio no tiene chat propio: la mesa muestra lo que hizo Claude. Un chat adentro de Studio se piensa
