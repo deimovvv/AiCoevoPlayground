@@ -95,3 +95,5 @@ backups/
 # copias de seguridad del .env (tienen claves): nunca al repo
 .env.bak*
 **/.env.bak*
+backend/data/mesas/
+backend/data/_backups/
