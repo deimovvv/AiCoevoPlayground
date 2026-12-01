@@ -8,6 +8,7 @@ import { BrandAgentPanel } from "../components/workspace/BrandAgentPanel";
 import { Lightbox } from "../components/Lightbox";
 import { approveBrandBlock } from "../lib/api";
 import { MiniMarkdown, plainText } from "../components/workspace/MiniMarkdown";
+import { MarcaFicha, MarcaTablero } from "./marca/MarcaVistas";
 
 /**
  * Marca — la ficha de una marca (openspec/changes/studio-v2 §1, §7 y M.14).
@@ -175,11 +176,40 @@ export function MarcaPage({ readOnly = false }: { readOnly?: boolean }) {
     const hasRefs = !!b.workLinks?.some((l) => l.kind === "referencias") || looks.length > 0;
     const btn = "h-8 px-3 inline-flex items-center rounded-[var(--radius-md)] border border-edge text-[12.5px] text-fg bg-[var(--color-surface-1)] hover:border-[var(--color-edge-strong)] hover:bg-[var(--color-surface-2)] cursor-pointer transition-colors disabled:opacity-60";
 
+    // Dos versiones a prueba (?vista=a · ?vista=b), sólo para el equipo. Ver pages/marca/MarcaVistas.tsx.
+    const vista = readOnly ? null : params.get("vista");
+    const switcher = readOnly ? null : (
+        <div className="shrink-0 flex rounded-[var(--radius-sm)] border border-edge overflow-hidden text-[11.5px] bg-[var(--color-surface-1)]">
+            {([["", "Actual"], ["a", "A · Ficha"], ["b", "B · Tablero"]] as const).map(([v, label]) => (
+                <button key={v} onClick={() => setParams(v ? { vista: v } : {}, { replace: true })}
+                    className={`h-7 px-2.5 cursor-pointer border-r border-edge last:border-0 whitespace-nowrap ${(vista ?? "") === v ? "bg-fg text-[var(--color-canvas)]" : "text-fg-muted hover:text-fg"}`}>{label}</button>
+            ))}
+        </div>
+    );
+    if (vista === "a" || vista === "b") {
+        const Vista = vista === "a" ? MarcaFicha : MarcaTablero;
+        return (
+            <>
+                <Vista b={b} oneLine={oneLine} logo={logo} colors={colors} fontNames={fontNames} brandFont={brandFont}
+                    switcher={switcher} pending={pending} edit={setEditing}
+                    material={[
+                        { key: "catalogo", title: "Productos", urls: catalog, empty: "Para fichas y piezas de producto." },
+                        { key: "caras", title: "Personas", urls: faces.map((a) => a.imageUrl!), empty: "Caras con permiso, para video con personas.", faces: true },
+                        { key: "foto", title: "Cómo se ve", urls: looks, empty: "Referencias de luz, locación y encuadre." },
+                        { key: "plantillas", title: "Formatos aprobados", urls: formats.map((x) => x.imageUrl), empty: "Lo aprobado que se repite igual (carruseles, placas)." },
+                    ]} />
+                {agentOpen && <BrandAgentPanel brand={b} onClose={() => setAgentOpen(false)} onChanged={refreshBrands} />}
+                {editing && <BrandBlockEditor brand={b} block={editing} onClose={() => setEditing(null)} onChanged={refreshBrands} />}
+            </>
+        );
+    }
+
     return (
         <div className="md:h-full md:grid md:grid-cols-[minmax(320px,30%)_minmax(0,1fr)]">
             {/* ── La marca como portada ── */}
             <aside className="flex flex-col gap-8 p-6 md:p-10 border-b md:border-b-0 md:border-r border-edge md:min-h-0 md:overflow-y-auto">
                 <p className={`${mono} text-fg-faint`}>{readOnly ? "Así te entendemos" : `Memoria de la marca · ${plan ? "plan mensual" : "proyectos"}`}</p>
+                {switcher}
 
                 <div className="flex flex-col gap-6">
                     {logo && <img src={backendUrl(logo)} alt={`Logo de ${b.name}`} className="h-16 w-auto max-w-[240px] object-contain self-start p-2 rounded-[3px] bg-[#f4f3f0]" />}
