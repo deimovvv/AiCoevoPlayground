@@ -36,6 +36,7 @@ export function CampaignWorkspacePage() {
     const [mesas, setMesas] = useState<MesaSummary[]>([]);
     const [deliveries, setDeliveries] = useState<DeliverySummary[]>([]);
     const [error, setError] = useState<string | null>(null);
+    const [loaded, setLoaded] = useState(false);
     const [dialog, ask] = useConfirm();
 
     const load = useCallback(async () => {
@@ -46,12 +47,13 @@ export function CampaignWorkspacePage() {
             setMesas(m);
             setDeliveries(d.filter((x) => x.campaignId === campaignId));
         } catch (e) { setError((e as Error).message); }
+        setLoaded(true);
     }, [campaignId]);
     useEffect(() => { load(); }, [load]);
 
     const add = async (kind: "elemento" | "escena") => {
         const name = await ask({
-            title: kind === "elemento" ? "Nueva mesa · elemento" : "Nueva mesa · escena",
+            title: kind === "elemento" ? "Nueva mesa · casting, props o locación" : "Nueva mesa · una escena del video",
             input: "Nombre", placeholder: kind === "elemento" ? "Casting, Props, Locación…" : "Escena 2, Saco verde…", confirm: "Crear",
         });
         if (typeof name !== "string") return;
@@ -59,6 +61,7 @@ export function CampaignWorkspacePage() {
         catch (e) { setError((e as Error).message); }
     };
 
+    const empty = mesas.length === 0 && deliveries.length === 0;
     const storyboards = deliveries.filter((d) => d.kind === "storyboard");
     const others = deliveries.filter((d) => d.kind !== "storyboard");
 
@@ -70,12 +73,43 @@ export function CampaignWorkspacePage() {
                     <div className="min-w-0">
                         <Link to="/dashboard/campanas" className={`${mono} text-fg-muted no-underline hover:text-fg inline-flex items-center gap-1`}><ArrowLeft size={11} /> Campañas</Link>
                         <h1 className="text-[28px] text-fg mt-1 truncate">{campaign?.name ?? "…"}</h1>
-                        {campaign?.brief && <p className="text-[13px] text-fg-muted mt-1 line-clamp-1 max-w-[720px]">{campaign.brief}</p>}
+                        {campaign?.brief && campaign.brief.trim() !== campaign.name.trim() && <p className="text-[13px] text-fg-muted mt-1 line-clamp-1 max-w-[720px]">{campaign.brief}</p>}
                     </div>
                     <Link to={`/dashboard/campaigns/${campaignId}`} className="shrink-0 h-8 px-3 flex items-center rounded-[var(--radius-sm)] border border-edge text-[12px] text-fg hover:border-fg no-underline">Brief y piezas</Link>
                 </div>
                 {error && <p className="mt-4 text-[12px] text-[var(--color-error)] flex items-center gap-2">{error} <button onClick={() => setError(null)} className="cursor-pointer"><X size={12} /></button></p>}
 
+                {/* ── Campaña recién creada: en vez de tres títulos en cero, los tres pasos y por dónde empezar ── */}
+                {loaded && empty && (
+                    <div className="mt-8">
+                        <p className="text-[15px] text-fg-muted max-w-[640px] leading-relaxed">Esta campaña todavía está vacía. Acá se trabaja en tres pasos; se empieza por el primero.</p>
+                        <div className="mt-5 grid gap-4 md:grid-cols-3">
+                            <div className="rounded-[var(--radius-xl)] border border-fg bg-surface-1 p-5 flex flex-col gap-3 min-h-[240px]">
+                                <p className={`${mono} text-fg-muted`}>1 · Mesas</p>
+                                <p className="text-[18px] text-fg leading-snug">Generar las imágenes</p>
+                                <p className="text-[13px] text-fg-muted leading-relaxed">Una mesa por tema: ahí se piden imágenes, una tanda atrás de otra, y todo el equipo ve las de todos.</p>
+                                <div className="mt-auto flex flex-col gap-2">
+                                    <button onClick={() => add("elemento")} className="h-9 px-3 flex items-center gap-1.5 rounded-[var(--radius-sm)] bg-fg text-[var(--color-canvas)] text-[13px] cursor-pointer"><Plus size={13} /> Mesa de casting, props o locación</button>
+                                    <button onClick={() => add("escena")} className="h-9 px-3 flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-edge text-[13px] text-fg hover:border-fg cursor-pointer"><Plus size={13} /> Mesa de una escena del video</button>
+                                </div>
+                            </div>
+                            <div className="rounded-[var(--radius-xl)] bg-[#131416] border border-[#2a2c30] p-5 flex flex-col gap-3 min-h-[240px]">
+                                <p className={`${mono} text-[#a4a8ad]`}>2 · Storyboard</p>
+                                <p className="text-[18px] text-[#f3f4f3] leading-snug flex items-center gap-2"><Clapperboard size={15} className="text-[#9dbccd]" /> Ordenar los cuadros</p>
+                                <p className="text-[13px] text-[#a4a8ad] leading-relaxed">Los cuadros del video, numerados. A cada cuadro se le manda la mejor imagen de una mesa.</p>
+                                <p className="mt-auto text-[12px] text-[#a4a8ad]">Se sube desde <Link to="/dashboard/entregas" className="text-[#f3f4f3] underline underline-offset-2">Entregas</Link>, o pidiéndole a Claude: «subí estos cuadros como storyboard de esta campaña».</p>
+                            </div>
+                            <div className="rounded-[var(--radius-xl)] border border-edge bg-surface-1 p-5 flex flex-col gap-3 min-h-[240px]">
+                                <p className={`${mono} text-fg-muted`}>3 · Entregas</p>
+                                <p className="text-[18px] text-fg leading-snug">Mandarle al cliente</p>
+                                <p className="text-[13px] text-fg-muted leading-relaxed">Lo terminado va al cliente, que aprueba o pide cambios. Cada vuelta queda guardada.</p>
+                                <Link to="/dashboard/entregas" className="mt-auto text-[12px] text-fg underline underline-offset-2">Ir a Entregas</Link>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {loaded && !empty && (<>
                 {/* ── Mesas ── */}
                 <h2 className="mt-8 mb-3 flex items-baseline gap-2 text-[20px] text-fg">Mesas <span className={`${mono} text-fg-faint`}>{mesas.length}</span></h2>
                 <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(260px,1fr))]">
@@ -94,12 +128,11 @@ export function CampaignWorkspacePage() {
                         </Link>
                     ))}
                     <div className="rounded-[var(--radius-xl)] border border-dashed border-[var(--color-edge-strong)] p-5 flex flex-col justify-center gap-3 min-h-[220px]">
-                        <p className="text-[13px] text-fg-muted leading-relaxed">Una mesa por tema. Todos trabajan en la misma; cada tanda dice quién la hizo.</p>
+                        <p className="text-[13px] text-fg-muted leading-relaxed">Sumar otra mesa. Una por tema; todos trabajan en la misma.</p>
                         <div className="flex flex-wrap gap-2">
-                            <button onClick={() => add("elemento")} className="h-8 px-3 flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-edge bg-surface-1 text-[12px] text-fg hover:border-fg cursor-pointer"><Plus size={12} /> Elemento</button>
-                            <button onClick={() => add("escena")} className="h-8 px-3 flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-edge bg-surface-1 text-[12px] text-fg hover:border-fg cursor-pointer"><Plus size={12} /> Escena</button>
+                            <button onClick={() => add("elemento")} className="h-8 px-3 flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-edge bg-surface-1 text-[12px] text-fg hover:border-fg cursor-pointer"><Plus size={12} /> Casting, props o locación</button>
+                            <button onClick={() => add("escena")} className="h-8 px-3 flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-edge bg-surface-1 text-[12px] text-fg hover:border-fg cursor-pointer"><Plus size={12} /> Una escena del video</button>
                         </div>
-                        <p className="text-[11px] text-fg-faint">Elemento: casting, props, locación. Escena: un tramo del video.</p>
                     </div>
                 </div>
 
@@ -146,6 +179,7 @@ export function CampaignWorkspacePage() {
                         ))}
                     </div>
                 )}
+                </>)}
             </div>
         </div>
     );
