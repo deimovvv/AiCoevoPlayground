@@ -1,16 +1,12 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { backendUrl, listCampaigns, listDeliveries, type Brand, type Campaign, type DeliverySummary } from "../../lib/api";
 import type { BlockKey } from "../../components/workspace/BrandBlockEditor";
 
 /**
- * Dos versiones de la pantalla de Marca, para elegir (2026-11-30, Gonzalo: «mucho texto en bloques y
- * todo para abajo; ¿para qué sirve?»). Se ven con `?vista=a` y `?vista=b`; la actual sigue sin parámetro.
- *
- * A · Ficha: la marca en una pantalla, sin scroll. Una frase, el tono y cuatro cajas con el material.
- * B · Tablero: qué está pasando con la marca (campañas, entregas) y la memoria resumida al costado.
- *
- * No importa nada de `MarcaPage` (evita un ciclo): todo llega por props.
+ * El tablero de la marca: lo que abre «Marca» para el equipo (2026-12-01, lo eligió Gonzalo entre dos
+ * versiones). A la izquierda la memoria resumida; a la derecha qué está pasando (entregas, campañas).
+ * La ficha completa sigue en `MarcaPage` (`?vista=ficha`). No importa nada de `MarcaPage` (evita un ciclo).
  */
 
 export interface VistaProps {
@@ -22,7 +18,6 @@ export interface VistaProps {
     material: { key: BlockKey; title: string; urls: string[]; empty: string; faces?: boolean }[];
     pending: { label: string; actions: { label: string; run: () => void }[] }[];
     edit: (k: BlockKey) => void;
-    switcher: ReactNode;
     brandFont?: string;
 }
 
@@ -69,64 +64,12 @@ function Pending({ pending }: Pick<VistaProps, "pending">) {
     );
 }
 
-// ─────────────────────────────── A · Ficha ───────────────────────────────
-
-export function MarcaFicha({ b, oneLine, logo, colors, fontNames, material, pending, edit, switcher, brandFont }: VistaProps) {
-    return (
-        <div className="md:h-full flex flex-col gap-5 p-5 md:p-8 md:overflow-hidden">
-            <div className="flex items-start justify-between gap-6">
-                <div className="min-w-0">
-                    <div className="flex items-center gap-4">
-                        {logo && <img src={backendUrl(logo)} alt="" className="h-10 w-auto max-w-[140px] object-contain p-1 rounded-[3px] bg-[#f4f3f0]" />}
-                        <h1 className="text-[40px] leading-none tracking-[-0.03em] text-fg" style={{ fontFamily: brandFont }}>{b.name}</h1>
-                        <Chips b={b} />
-                    </div>
-                    <button onClick={() => edit("quien")} className="mt-3 block text-left text-[17px] leading-snug text-fg max-w-[70ch] cursor-pointer hover:text-fg-muted">
-                        {oneLine ? clip(oneLine, 150) : <span className="text-fg-faint">Todavía no sabemos quién es la marca. Tocá para escribirlo.</span>}
-                    </button>
-                </div>
-                {switcher}
-            </div>
-
-            {/* El material: cuatro cajas que llenan la pantalla. Tocar una abre su panel al costado. */}
-            <div className="flex-1 min-h-[320px] md:min-h-0 grid gap-3 md:grid-cols-4">
-                {material.map((m) => (
-                    <button key={m.title} onClick={() => edit(m.key)}
-                        className="group flex flex-col min-h-0 rounded-[var(--radius-md)] border border-edge bg-[var(--color-surface-1)] overflow-hidden text-left cursor-pointer hover:border-fg transition-colors">
-                        <span className="flex items-baseline justify-between px-4 pt-3.5 pb-3">
-                            <span className="text-[14px] font-medium text-fg">{m.title}</span>
-                            <span className="font-mono text-[12px] text-fg-muted">{m.urls.length || "—"}</span>
-                        </span>
-                        {m.urls.length ? (
-                            <span className={`flex-1 min-h-0 grid gap-0.5 ${m.urls.length > 1 ? "grid-cols-2" : ""} ${m.urls.length > 2 ? "grid-rows-2" : ""}`}>
-                                {m.urls.slice(0, 4).map((u) => <img key={u} src={backendUrl(u)} alt="" loading="lazy" className={`w-full h-full min-h-0 object-cover ${m.faces ? "object-top" : ""}`} />)}
-                            </span>
-                        ) : (
-                            <span className="flex-1 flex flex-col justify-end gap-2 px-4 pb-4">
-                                <span className="text-[13px] leading-relaxed text-fg-faint">{m.empty}</span>
-                                <span className="text-[12.5px] text-fg-muted group-hover:text-fg">+ Sumar</span>
-                            </span>
-                        )}
-                    </button>
-                ))}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-x-8 gap-y-2 pt-3 border-t border-edge">
-                <Pending pending={pending} />
-                <button onClick={() => edit("identidad")} className="cursor-pointer"><Identity colors={colors} fontNames={fontNames} logo={logo} /></button>
-                <span className="text-[12px] text-fg-muted">{b.learnedRules?.length ?? 0} reglas aprendidas</span>
-                <button onClick={() => edit("archivos")} className="text-[12px] text-fg-muted hover:text-fg cursor-pointer">{b.workLinks?.length ? `${b.workLinks.length} links` : "+ Links"}</button>
-            </div>
-        </div>
-    );
-}
-
 // ─────────────────────────────── B · Tablero ───────────────────────────────
 
 const STATE: Record<string, string> = { aprobada: "aprobada", cambios: "con cambios", en_revision: "en revisión" };
 const CAMP: Record<string, string> = { draft: "borrador", generating: "generando", review: "en revisión", approved: "aprobada" };
 
-export function MarcaTablero({ b, oneLine, logo, colors, fontNames, material, pending, edit, switcher, brandFont }: VistaProps) {
+export function MarcaTablero({ b, oneLine, logo, colors, fontNames, material, pending, edit, brandFont }: VistaProps) {
     const [campaigns, setCampaigns] = useState<Campaign[] | null>(null);
     const [deliveries, setDeliveries] = useState<DeliverySummary[] | null>(null);
     useEffect(() => {
@@ -160,7 +103,7 @@ export function MarcaTablero({ b, oneLine, logo, colors, fontNames, material, pe
                     </button>
                 </div>
                 <Chips b={b} />
-                <Link to="/dashboard/marca" className="self-start text-[12.5px] text-fg underline underline-offset-2">Ver la ficha completa →</Link>
+                <Link to="/dashboard/marca?vista=ficha" className="self-start text-[12.5px] text-fg underline underline-offset-2">Ver la ficha completa →</Link>
                 <div className="flex flex-col border-t border-edge">
                     {material.map((m) => (
                         <button key={m.title} onClick={() => edit(m.key)} className="flex items-center gap-3 py-2.5 border-b border-edge text-left cursor-pointer hover:bg-[var(--color-surface-2)]">
@@ -188,7 +131,6 @@ export function MarcaTablero({ b, oneLine, logo, colors, fontNames, material, pe
                             </Link>
                         ))}
                     </div>
-                    {switcher}
                 </div>
 
                 <h2 className="mt-9 mb-3 flex items-baseline gap-2 text-[18px] text-fg">Campañas <span className={`${mono} text-fg-faint`}>{campaigns?.length ?? ""}</span>
