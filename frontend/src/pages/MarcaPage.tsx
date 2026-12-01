@@ -176,7 +176,7 @@ export function MarcaPage({ readOnly = false }: { readOnly?: boolean }) {
     const hasRefs = !!b.workLinks?.some((l) => l.kind === "referencias") || looks.length > 0;
     const btn = "h-8 px-3 inline-flex items-center rounded-[var(--radius-md)] border border-edge text-[12.5px] text-fg bg-[var(--color-surface-1)] hover:border-[var(--color-edge-strong)] hover:bg-[var(--color-surface-2)] cursor-pointer transition-colors disabled:opacity-60";
 
-    // Para el equipo, Marca abre en el tablero (qué está pasando); la ficha completa queda en ?vista=ficha.
+    // Para el equipo, Marca abre en el tablero (qué está pasando); la ficha vieja queda en ?vista=ficha, sin link (2026-12-01).
     if (!readOnly && params.get("vista") !== "ficha") {
         return (
             <>
