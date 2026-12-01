@@ -202,3 +202,49 @@ class OAuthToken(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     last_used_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     revoked_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class Mesa(Base):
+    """Una mesa de una campaña (openspec/changes/storyboard-y-mesas, paso 3): el lugar donde se genera y se
+    prueba, **por tema** (un elemento —casting, props, locación— o una escena), no por persona. La ve todo
+    el equipo; el cliente, nunca. `campaign_id` apunta a `campaigns.json` (sin FK: todavía no es tabla)."""
+
+    __tablename__ = "mesas"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: _id("ms"))
+    brand_id: Mapped[str] = mapped_column(String(80), index=True)
+    campaign_id: Mapped[str] = mapped_column(String(40), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    kind: Mapped[str] = mapped_column(String(20), default="escena")          # elemento · escena
+    created_by: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class MesaTanda(Base):
+    """Una tanda de una mesa: un pedido y las imágenes que salieron. El pedido es el registro de la mesa
+    (quién, cómo —a mano, Claude o subida— y con qué motor); no hay chat aparte."""
+
+    __tablename__ = "mesa_tandas"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: _id("mt"))
+    mesa_id: Mapped[str] = mapped_column(String(40), ForeignKey("mesas.id", ondelete="CASCADE"), index=True)
+    prompt: Mapped[str] = mapped_column(Text, default="")
+    author: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    via: Mapped[str] = mapped_column(String(20), default="mano")             # mano · claude · subida
+    engine: Mapped[Optional[str]] = mapped_column(String(60), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class MesaItem(Base):
+    """Una imagen (o video) de una tanda. `sent` recuerda a qué cuadro de qué storyboard se mandó."""
+
+    __tablename__ = "mesa_items"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: _id("mi"))
+    tanda_id: Mapped[str] = mapped_column(String(40), ForeignKey("mesa_tandas.id", ondelete="CASCADE"), index=True)
+    mesa_id: Mapped[str] = mapped_column(String(40), ForeignKey("mesas.id", ondelete="CASCADE"), index=True)
+    url: Mapped[str] = mapped_column(String(400))
+    kind: Mapped[str] = mapped_column(String(10), default="image")           # image · video
+    star: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    sent: Mapped[Optional[dict]] = mapped_column(JSONB, nullable=True)       # {deliveryId, frame, at}
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

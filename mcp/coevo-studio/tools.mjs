@@ -12,7 +12,7 @@ import { BASE, api, download, findBrand, brandBlocks, brandSummary, filesForm } 
 
 // Paso 1 del remoto: leer. Las de escribir se suman en el paso 3 (sólo equipo); bajar_archivo no aplica
 // (en claude.ai no hay disco).
-export const REMOTE_TOOLS = new Set(["listar_marcas", "ver_marca", "ver_entregas", "ver_entrega", "ver_campanas", "ver_campana", "ver_poses"]);
+export const REMOTE_TOOLS = new Set(["listar_marcas", "ver_marca", "ver_entregas", "ver_entrega", "ver_campanas", "ver_campana", "ver_poses", "ver_mesas"]);
 
 export function registerTools(server, { remote = false } = {}) {
 
@@ -138,6 +138,56 @@ const entregaCorta = (d) => ({
     fase: d.phase ?? null, angulo: d.angle ?? null, fecha_prevista: d.scheduledAt ?? null, redes: d.channels ?? [],
     comentarios_abiertos: d.openComments, aprobada_por: d.approvedBy, actualizada: d.updatedAt,
 });
+
+tool("ver_mesas",
+    "Las mesas de una campaña: donde el equipo genera y prueba, una por tema (un elemento —casting, props, locación— o una escena). " +
+    "Con `mesa`, esa mesa completa: sus tandas (cada una con su pedido, quién, cómo y con qué motor) y sus imágenes (★ = elegida).",
+    { campana_id: z.string().describe("id de la campaña (ver_campanas)"), mesa: z.string().optional().describe("id o nombre de una mesa, para verla entera") },
+    async ({ campana_id, mesa }) => {
+        const list = await api(`/api/campaigns/${encodeURIComponent(campana_id)}/mesas`);
+        const corta = (m) => ({ id: m.id, nombre: m.name, tipo: m.kind, imagenes: m.items, trabajaron: m.authors, ver_en: `${BASE}/dashboard/mesas/${m.id}` });
+        if (!mesa) return list.map(corta);
+        const hit = list.find((m) => m.id === mesa) ?? list.find((m) => m.name.toLowerCase() === mesa.toLowerCase());
+        if (!hit) throw new Error(`No hay una mesa «${mesa}» en esa campaña. Hay: ${list.map((m) => m.name).join(", ") || "ninguna"}.`);
+        const full = await api(`/api/mesas/${hit.id}`);
+        return { ...corta(full), tandas: full.tandas.map((t) => ({
+            id: t.id, pedido: t.prompt, quien: t.author, como: t.via, motor: t.engine, cuando: t.createdAt,
+            imagenes: t.items.map((i) => ({ id: i.id, url: i.url, elegida: i.star, ...(i.sent ? { en_storyboard: `#${i.sent.frame} de ${i.sent.deliveryId}` } : {}) })),
+        })) };
+    });
+
+tool("crear_mesa",
+    "Crea una mesa en una campaña. Una por TEMA, no por persona: `elemento` (casting, props, locación) o `escena` (un tramo del video). Antes, ver_mesas: si ya hay una del tema, usar ésa.",
+    { campana_id: z.string(), nombre: z.string().max(120), tipo: z.enum(["elemento", "escena"]) },
+    async ({ campana_id, nombre, tipo }) => {
+        const m = await api(`/api/campaigns/${encodeURIComponent(campana_id)}/mesas`, { method: "POST", body: { name: nombre, kind: tipo } });
+        return { id: m.id, nombre: m.name, tipo: m.kind, ver_en: `${BASE}/dashboard/mesas/${m.id}` };
+    });
+
+tool("subir_a_mesa",
+    "Sube a una mesa las imágenes que generaste, como UNA tanda con su pedido. El pedido es el registro de la mesa: escribir qué se pidió y, en una frase, qué decidiste " +
+    "(ej. «Medio caminando, gira a cámara. Usé la foto de catálogo del saco; descarté una que cortaba la cara»). Lo ve todo el equipo; el cliente no.",
+    {
+        mesa_id: z.string(),
+        archivos: z.array(z.string()).min(1).max(24).describe("rutas locales (png/jpg/webp/mp4)"),
+        pedido: z.string().max(1200).describe("qué se pidió y qué decidiste, corto"),
+        motor: z.string().max(60).optional().describe("con qué se generó, ej. 'Nano Banana 2'"),
+    },
+    async ({ mesa_id, archivos, pedido, motor }) => {
+        const form = filesForm({ prompt: pedido, via: "claude", engine: motor }, archivos);
+        const m = await api(`/api/mesas/${encodeURIComponent(mesa_id)}/tandas`, { method: "POST", form });
+        const t = m.tandas[0];
+        return { mesa: m.name, tanda: t.id, imagenes: t.items.map((i) => ({ id: i.id, url: i.url })), ver_en: `${BASE}/dashboard/mesas/${m.id}` };
+    });
+
+tool("poner_en_cuadro",
+    "Pone una imagen de una mesa en un cuadro de un storyboard (una entrega de tipo storyboard). La que estaba queda guardada como anterior de ese cuadro; " +
+    "el cuadro conserva su número, texto y comentarios y vuelve a «sin revisar». Hacerlo sólo con el OK de la persona.",
+    { imagen_id: z.string().describe("id de la imagen en la mesa (ver_mesas con `mesa`)"), entrega_id: z.string(), cuadro: z.number().int().min(1) },
+    async ({ imagen_id, entrega_id, cuadro }) => {
+        await api(`/api/mesa-items/${encodeURIComponent(imagen_id)}/storyboard`, { method: "POST", body: { deliveryId: entrega_id, frame: cuadro } });
+        return { ok: true, cuadro, ver_en: `${BASE}/dashboard/entregas?id=${entrega_id}` };
+    });
 
 tool("ver_entregas",
     "Las entregas de una marca (carruseles, videos, imágenes) con su estado (en_revision, cambios, aprobada), su fase en el circuito, su ángulo y cuántos comentarios abiertos tiene cada una.",

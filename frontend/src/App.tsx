@@ -10,6 +10,8 @@ import { GeneratePage } from "./pages/GeneratePage";
 import { ToolRunPage } from "./pages/ToolRunPage";
 import { NewCampaignPage } from "./pages/NewCampaignPage";
 import { CampaignDetailPage } from "./pages/CampaignDetailPage";
+import { CampaignWorkspacePage } from "./pages/CampaignWorkspacePage";
+import { MesaPage } from "./pages/MesaPage";
 import { ReviewPage } from "./pages/ReviewPage";
 import { PortalPage } from "./pages/PortalPage";
 import { BrandProvider } from "./lib/BrandContext";
@@ -125,6 +127,8 @@ function App() {
         <Route path="campaigns" element={<Navigate to="/dashboard/campanas" replace />} />
         <Route path="campaigns/new" element={<NewCampaignPage />} />
         <Route path="campaigns/:campaignId" element={<CampaignDetailPage />} />
+        <Route path="campaigns/:campaignId/mesas" element={<ErrorBoundary><CampaignWorkspacePage /></ErrorBoundary>} />
+        <Route path="mesas/:mesaId" element={<ErrorBoundary><MesaPage /></ErrorBoundary>} />
         <Route path="generate" element={<GeneratePage />} />
         <Route path="generate/:toolId" element={<ErrorBoundary><ToolRunPage /></ErrorBoundary>} />
         {/* /dashboard/lab ahora es v2 (el "Manual Lab" único). /dashboard/lab-v2 queda

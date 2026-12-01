@@ -24,6 +24,7 @@ const FULL_BLEED_ROUTES: string[] = [
 const FULL_BLEED_PREFIXES: string[] = [
     "/dashboard/generate/",   // ToolRunPage layout split por tool
     "/dashboard/campaigns/",  // detalle de campaña: panel + canvas (ruta dinámica)
+    "/dashboard/mesas/",      // una mesa: generar a la izquierda, tandas a la derecha
 ];
 
 export function AppLayout() {

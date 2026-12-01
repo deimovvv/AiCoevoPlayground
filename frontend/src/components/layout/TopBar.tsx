@@ -22,7 +22,7 @@ const SECTIONS: Section[] = [
         label: "Producción", href: "/dashboard/produccion",
         match: ["/dashboard/produccion", "/dashboard/generate", "/dashboard/campanas", "/dashboard/campaigns",
             "/dashboard/content", "/dashboard/lab", "/dashboard/editor", "/dashboard/ecommerce-batch", "/dashboard/voice-lab",
-            "/dashboard/chat", "/dashboard/tools", "/dashboard/pipeline"],
+            "/dashboard/chat", "/dashboard/tools", "/dashboard/pipeline", "/dashboard/mesas"],
     },
     { label: "Entregas", href: "/dashboard/entregas", match: ["/dashboard/entregas"] },
     { label: "Bandeja", href: "/dashboard/bandeja", match: ["/dashboard/bandeja"] },
