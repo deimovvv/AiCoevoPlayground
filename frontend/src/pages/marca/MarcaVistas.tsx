@@ -160,6 +160,7 @@ export function MarcaTablero({ b, oneLine, logo, colors, fontNames, material, pe
                     </button>
                 </div>
                 <Chips b={b} />
+                <Link to="/dashboard/marca" className="self-start text-[12.5px] text-fg underline underline-offset-2">Ver la ficha completa →</Link>
                 <div className="flex flex-col border-t border-edge">
                     {material.map((m) => (
                         <button key={m.title} onClick={() => edit(m.key)} className="flex items-center gap-3 py-2.5 border-b border-edge text-left cursor-pointer hover:bg-[var(--color-surface-2)]">
