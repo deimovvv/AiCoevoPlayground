@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import { Check, Download, Maximize2, MessageSquare, RotateCcw, Upload } from "lucide-react";
 import { backendUrl, type Delivery, type DeliveryItem } from "../../lib/api";
 
@@ -107,6 +108,13 @@ export function StoryboardView({ d, client, mayApprove, busy, openComments, onOp
                                         <div className="flex-1 min-w-0">
                                             <p className="text-[13px] text-fg leading-snug">{it.caption || <span className="text-fg-faint">Sin descripción</span>}</p>
                                             {it.time && <p className="mt-0.5 font-mono text-[10px] text-fg-faint">{it.time}</p>}
+                                            {!client && (it.from || (it.variants?.length ?? 0) > 0) && (
+                                                <p className="mt-1 text-[11px] text-fg-faint">
+                                                    {it.from && <Link to={`/dashboard/mesas/${it.from.mesaId}`} className="text-fg-muted hover:text-fg">de la mesa {it.from.mesa}</Link>}
+                                                    {it.from && (it.variants?.length ?? 0) > 0 && " · "}
+                                                    {(it.variants?.length ?? 0) > 0 && `${it.variants!.length} ${it.variants!.length === 1 ? "anterior" : "anteriores"}`}
+                                                </p>
+                                            )}
                                         </div>
                                         <button onClick={() => onOpen(i)} title="Comentarios de este cuadro"
                                             className={`shrink-0 self-start flex items-center gap-1 text-[11px] cursor-pointer ${n ? "text-fg" : "text-fg-faint hover:text-fg"}`}>

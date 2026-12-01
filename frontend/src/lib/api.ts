@@ -3849,6 +3849,9 @@ export interface DeliveryItem {
     /** Storyboard (changes/storyboard-y-mesas): número de cuadro, clip, tiempo, qué pasa y su estado. */
     frame?: number; clip?: string | null; time?: string | null; caption?: string | null;
     state?: "ok" | "cambio";
+    /** De qué mesa vino la imagen en uso, y las que estuvieron antes en este cuadro. */
+    from?: { mesaId: string; mesa: string; itemId: string; by?: string; at?: string };
+    variants?: { url: string; kind?: string; at?: string }[];
 }
 export interface DeliveryComment {
     id: string; itemId: string | null; x: number | null; y: number | null; text: string;
@@ -4323,4 +4326,54 @@ export interface InicioBrand {
 export interface Inicio { today: InicioTask[]; todayTotal: number; brands: InicioBrand[] }
 export async function getInicio(): Promise<Inicio> {
     return editorJson(await fetch(`${API_BASE}/api/inicio`), "No se pudo cargar el inicio");
+}
+
+
+// ── Mesas de una campaña (backend/routers/mesas.py · openspec/changes/storyboard-y-mesas, paso 3) ──
+
+export interface MesaItem { id: string; url: string; kind: "image" | "video"; star: boolean; sent: { deliveryId: string; title?: string; frame: number; at?: string } | null }
+export interface MesaTanda { id: string; prompt: string; author: string | null; via: "mano" | "claude" | "subida"; engine: string | null; createdAt: string | null; items: MesaItem[] }
+export interface MesaSummary {
+    id: string; brandId: string; campaignId: string; name: string; kind: "elemento" | "escena";
+    items: number; covers: string[]; authors: string[]; updatedAt: string | null; createdAt: string | null;
+}
+export interface Mesa extends MesaSummary { campaignName: string | null; tandas: MesaTanda[] }
+
+export async function listMesas(campaignId: string): Promise<MesaSummary[]> {
+    return editorJson(await fetch(`${API_BASE}/api/campaigns/${encodeURIComponent(campaignId)}/mesas`), "No se pudieron cargar las mesas");
+}
+export async function createMesa(campaignId: string, name: string, kind: "elemento" | "escena"): Promise<Mesa> {
+    return editorJson(await fetch(`${API_BASE}/api/campaigns/${encodeURIComponent(campaignId)}/mesas`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, kind }),
+    }), "No se pudo crear la mesa");
+}
+export async function getMesa(id: string): Promise<Mesa> {
+    return editorJson(await fetch(`${API_BASE}/api/mesas/${encodeURIComponent(id)}`), "No se pudo cargar la mesa");
+}
+export async function deleteMesa(id: string): Promise<void> {
+    await editorJson(await fetch(`${API_BASE}/api/mesas/${encodeURIComponent(id)}`, { method: "DELETE" }), "No se pudo borrar la mesa");
+}
+/** Una tanda: el pedido y sus imágenes. `files` para subir; `urls` para lo que ya generó Studio. */
+export async function addMesaTanda(id: string, t: { prompt: string; via: MesaTanda["via"]; engine?: string | null; files?: File[]; urls?: string[] },
+    onProgress?: (p: number) => void): Promise<Mesa> {
+    const big = tooBig(t.files ?? []);
+    if (big) throw new Error(`«${big.name}» pesa más de ${MAX_UPLOAD_MB} MB.`);
+    const form = new FormData();
+    form.append("prompt", t.prompt); form.append("via", t.via);
+    if (t.engine) form.append("engine", t.engine);
+    if (t.urls?.length) form.append("urls", t.urls.join("\n"));
+    (t.files ?? []).forEach((f) => form.append("files", f));
+    return uploadWithProgress(`${API_BASE}/api/mesas/${encodeURIComponent(id)}/tandas`, form, "No se pudo guardar la tanda", onProgress);
+}
+export async function deleteMesaTanda(tandaId: string): Promise<Mesa> {
+    return editorJson(await fetch(`${API_BASE}/api/mesa-tandas/${encodeURIComponent(tandaId)}`, { method: "DELETE" }), "No se pudo borrar la tanda");
+}
+export async function toggleMesaStar(itemId: string): Promise<Mesa> {
+    return editorJson(await fetch(`${API_BASE}/api/mesa-items/${encodeURIComponent(itemId)}/star`, { method: "POST" }), "No se pudo marcar");
+}
+/** Pone la imagen en un cuadro del storyboard; la que estaba queda como variante de ese cuadro. */
+export async function sendMesaItemToStoryboard(itemId: string, deliveryId: string, frame: number): Promise<{ ok: boolean; mesa: Mesa }> {
+    return editorJson(await fetch(`${API_BASE}/api/mesa-items/${encodeURIComponent(itemId)}/storyboard`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deliveryId, frame }),
+    }), "No se pudo mandar al storyboard");
 }

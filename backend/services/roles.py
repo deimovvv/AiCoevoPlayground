@@ -41,6 +41,7 @@ CLIENT_ALLOWED = [
     ("DELETE", re.compile(r"^/api/deliveries/[^/]+/comments/[^/]+$")),
     ("POST", re.compile(r"^/api/deliveries/[^/]+/status$")),
     ("POST", re.compile(r"^/api/deliveries/[^/]+/items/[^/]+/toggle$")),
+    ("POST", re.compile(r"^/api/deliveries/[^/]+/items/[^/]+/state$")),   # storyboard: aprobar o pedir cambio por cuadro
     ("GET", re.compile(r"^/api/brands/(?P<brand>[^/]+)/inbox$")),
     ("POST", re.compile(r"^/api/brands/(?P<brand>[^/]+)/inbox$")),
     ("GET", re.compile(r"^/api/brands/(?P<brand>[^/]+)/people$")),
@@ -137,6 +138,9 @@ class RoleGuard:
                 return await JSONResponse({"detail": "Tu mail no tiene acceso a Coevo Studio. Pedíselo a Coevo."}, status_code=403)(scope, receive, send)
             return await self.app(scope, receive, send)
         scope.setdefault("state", {})["user"] = user
+        if user["role"] == "cliente" and path.startswith("/static/mesas/"):
+            # Las mesas son del equipo: el cliente ve sólo lo que llega a Entregas.
+            return await JSONResponse({"detail": "No tenés acceso a esto."}, status_code=403)(scope, receive, send)
         if user["role"] == "cliente" and path.startswith("/api/"):
             ok = False
             for m, rx in CLIENT_ALLOWED:

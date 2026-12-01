@@ -5270,6 +5270,9 @@ app.include_router(inicio_router.router)
 app.include_router(importar_router.router)
 app.include_router(reportes_router.router)
 # Conectar Claude (openspec/changes/studio-en-claude): login OAuth y el MCP en /mcp.
+from routers import mesas as mesas_router
+app.include_router(mesas_router.router)
+app.mount("/static/mesas", StaticFiles(directory=str(mesas_router.FILES_DIR)), name="mesas")
 app.include_router(oauth_router.router)
 app.include_router(mcp_remote_router.router)
 

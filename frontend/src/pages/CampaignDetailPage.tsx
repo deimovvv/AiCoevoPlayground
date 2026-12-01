@@ -345,6 +345,8 @@ export function CampaignDetailPage() {
           <span className={cn("text-[10px] px-2 py-0.5 rounded-full font-medium", st.cls)}>{st.label}</span>
         </div>
         <div className="flex items-center gap-3 text-[11px] text-fg-muted">
+          <Link to={`/dashboard/campaigns/${campaign.id}/mesas`} title="Mesas, storyboard y entregas de esta campaña"
+                className="h-7 px-2.5 flex items-center rounded-md border border-edge text-[11px] text-fg hover:border-fg no-underline">Mesas y storyboard</Link>
           <span className="uppercase tracking-[.09em]">{activeBrand?.name}</span>
           <button onClick={handleDelete} title="Borrar campaña"
                   className="w-7 h-7 flex items-center justify-center rounded-md text-fg-faint hover:text-red-400 hover:bg-[var(--color-surface-2)] transition-colors cursor-pointer">
