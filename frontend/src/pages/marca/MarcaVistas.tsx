@@ -99,11 +99,19 @@ export function MarcaTablero({ b, oneLine, logo, colors, fontNames, material, pe
                     {logo && <img src={backendUrl(logo)} alt="" className="h-9 w-auto max-w-[140px] object-contain p-1 mb-3 rounded-[3px] bg-[#f4f3f0]" />}
                     <h1 className="text-[30px] leading-none tracking-[-0.03em] text-fg" style={{ fontFamily: brandFont }}>{b.name}</h1>
                     <button onClick={() => edit("quien")} className="mt-3 block text-left text-[13.5px] leading-snug text-fg-muted cursor-pointer hover:text-fg">
-                        {oneLine ? clip(oneLine, 110) : "Sin descripción. Tocá para escribirla."}
+                        {oneLine ? clip(oneLine, 220) : "Sin descripción. Tocá para escribirla."}
                     </button>
                 </div>
                 <Chips b={b} />
-                <Link to="/dashboard/marca?vista=ficha" className="self-start text-[12.5px] text-fg underline underline-offset-2">Ver la ficha completa →</Link>
+                {/* Los links de la marca (Informe, Estrategia Creativa, Aplicaciones, design system). */}
+                <div className="flex flex-col gap-1.5">
+                    <p className={`${mono} text-fg-faint`}>Links</p>
+                    {b.designSystemUrl && <a href={b.designSystemUrl} target="_blank" rel="noreferrer" className="text-[13px] text-fg underline underline-offset-2 truncate">Design system ↗</a>}
+                    {(b.workLinks || []).filter((l) => l.kind !== "design-system").map((l) => (
+                        <a key={l.id || l.url} href={l.url} target="_blank" rel="noreferrer" className="text-[13px] text-fg underline underline-offset-2 truncate">{l.title} ↗</a>
+                    ))}
+                    <button onClick={() => edit("archivos")} className="self-start text-[12px] text-fg-muted hover:text-fg cursor-pointer">{b.workLinks?.length ? "Editar links" : "+ Sumar links"}</button>
+                </div>
                 <div className="flex flex-col border-t border-edge">
                     {material.map((m) => (
                         <button key={m.title} onClick={() => edit(m.key)} className="flex items-center gap-3 py-2.5 border-b border-edge text-left cursor-pointer hover:bg-[var(--color-surface-2)]">
@@ -172,6 +180,19 @@ export function MarcaTablero({ b, oneLine, logo, colors, fontNames, material, pe
                         </Link>
                     ))}
                 </div>
+
+                {b.strategy?.claim && (
+                    <>
+                        <h2 className="mt-9 mb-3 text-[18px] text-fg">Estrategia</h2>
+                        <p className="text-[20px] leading-tight tracking-[-0.02em] text-fg max-w-[60ch]">{b.strategy.claim}{b.strategy.hashtag && <span className="text-fg-muted"> {b.strategy.hashtag}</span>}</p>
+                        {b.strategy.enemy && <p className="mt-2 text-[13px] text-fg-muted max-w-[70ch]">Contra: {clip(b.strategy.enemy, 160)}</p>}
+                        {!!b.strategy.angles?.length && (
+                            <div className="mt-3 flex flex-wrap gap-1.5">
+                                {b.strategy.angles.map((a) => <span key={a.name} title={a.purpose} className="h-6 px-2 inline-flex items-center rounded-full border border-edge text-[11.5px] text-fg-muted">{a.name}</span>)}
+                            </div>
+                        )}
+                    </>
+                )}
 
                 {!!b.learnedRules?.length && (
                     <>
