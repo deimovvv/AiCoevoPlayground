@@ -8,6 +8,7 @@
 - [x] 1.5 (2026-11-28; el mismo componente, en modo cliente) Vista del cliente: los mismos cuadros, sin mesas ni variantes; puede aprobar y comentar por cuadro
 - [x] 1.6 (2026-11-28) MCP: `subir_entrega` acepta `tipo: "storyboard"` con `cuadros: [{numero, clip, tiempo, texto}]`; `ver_entrega` devuelve el estado y los comentarios de cada cuadro
 - [ ] 1.7 (2026-11-28, local: subido el de Koxis por la API, estados, comentario y reemplazo del #6 andan; falta la vista del cliente; **en producción desde el 2026-11-28**, backup `~/backups/pre-storyboard-20261128-1627.sql.gz`: falta la prueba con una entrega real) Prueba: subir el storyboard del video con modelo de Koxis (9 cuadros) y aprobar y comentar desde la vista del cliente
+- [x] 1.8 (2026-12-01, rama `nuevo-storyboard`; probado en local creando uno de 3 cuadros) Crear un storyboard desde la pantalla: botón «Nuevo storyboard» en la campaña (`components/workspace/NuevoStoryboardPanel.tsx`, `createStoryboard` en `api.ts`): subir los cuadros, ordenarlos y ponerles escena, tiempo y qué pasa. Nace interno. Antes sólo se podía por MCP y la pantalla decía «se sube desde Entregas», que no era cierto
 
 ## 2 · Reemplazar un cuadro y sus variantes
 - [x] 2.1 (2026-11-30, rama `mesas`; al mandar desde una mesa. `item.variants` y `item.from`) `item.variants: [{url, source, author, at, mesaItemId?}]`: al reemplazar, la imagen en uso pasa a variantes y no sube la ronda de toda la entrega

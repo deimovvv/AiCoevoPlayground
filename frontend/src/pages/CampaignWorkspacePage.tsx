@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { ArrowLeft, Clapperboard, Plus, X } from "lucide-react";
 import { useConfirm } from "../lib/useConfirm";
+import { NuevoStoryboardPanel } from "../components/workspace/NuevoStoryboardPanel";
 import {
     backendUrl, createMesa, getCampaign, listDeliveries, listMesas,
     type Campaign, type DeliverySummary, type MesaSummary,
@@ -38,6 +39,7 @@ export function CampaignWorkspacePage() {
     const [error, setError] = useState<string | null>(null);
     const [loaded, setLoaded] = useState(false);
     const [dialog, ask] = useConfirm();
+    const [newBoard, setNewBoard] = useState(false);
 
     const load = useCallback(async () => {
         try {
@@ -68,6 +70,8 @@ export function CampaignWorkspacePage() {
     return (
         <div className="h-full overflow-y-auto">
             {dialog}
+            {newBoard && campaign && <NuevoStoryboardPanel brandId={campaign.brandId} campaignId={campaignId} campaignName={campaign.name}
+                onClose={() => setNewBoard(false)} onCreated={(id) => navigate(`/dashboard/entregas?id=${id}`)} />}
             <div className="max-w-[1500px] mx-auto px-5 md:px-7 py-6">
                 <div className="flex items-end justify-between gap-4">
                     <div className="min-w-0">
@@ -97,7 +101,10 @@ export function CampaignWorkspacePage() {
                                 <p className={`${mono} text-[#a4a8ad]`}>2 · Storyboard</p>
                                 <p className="text-[18px] text-[#f3f4f3] leading-snug flex items-center gap-2"><Clapperboard size={15} className="text-[#9dbccd]" /> Ordenar los cuadros</p>
                                 <p className="text-[13px] text-[#a4a8ad] leading-relaxed">Los cuadros del video, numerados. A cada cuadro se le manda la mejor imagen de una mesa.</p>
-                                <p className="mt-auto text-[12px] text-[#a4a8ad]">Se sube desde <Link to="/dashboard/entregas" className="text-[#f3f4f3] underline underline-offset-2">Entregas</Link>, o pidiéndole a Claude: «subí estos cuadros como storyboard de esta campaña».</p>
+                                <div className="mt-auto flex flex-col gap-2">
+                                    <button onClick={() => setNewBoard(true)} className="h-9 px-3 flex items-center gap-1.5 rounded-[var(--radius-sm)] bg-[#f3f4f3] text-[#131416] text-[13px] cursor-pointer"><Plus size={13} /> Nuevo storyboard</button>
+                                    <p className="text-[12px] text-[#a4a8ad]">O pedíselo a Claude: «subí estos cuadros como storyboard de esta campaña».</p>
+                                </div>
                             </div>
                             <div className="rounded-[var(--radius-xl)] border border-edge bg-surface-1 p-5 flex flex-col gap-3 min-h-[240px]">
                                 <p className={`${mono} text-fg-muted`}>3 · Entregas</p>
@@ -137,9 +144,10 @@ export function CampaignWorkspacePage() {
                 </div>
 
                 {/* ── Storyboard: en negro, es otra cosa ── */}
-                <h2 className="mt-9 mb-3 flex items-baseline gap-2 text-[20px] text-fg">Storyboard <span className={`${mono} text-fg-faint`}>{storyboards.length}</span></h2>
+                <h2 className="mt-9 mb-3 flex items-center gap-2 text-[20px] text-fg">Storyboard <span className={`${mono} text-fg-faint`}>{storyboards.length}</span>
+                    <button onClick={() => setNewBoard(true)} className="ml-2 h-8 px-3 flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-edge bg-surface-1 text-[12px] text-fg hover:border-fg cursor-pointer"><Plus size={12} /> Nuevo storyboard</button></h2>
                 {storyboards.length === 0 ? (
-                    <p className="text-[12px] text-fg-faint max-w-[560px] leading-relaxed">Todavía no hay. Se sube desde Entregas o pidiéndole a Claude: «subí estos cuadros como storyboard de esta campaña».</p>
+                    <p className="text-[12px] text-fg-faint max-w-[560px] leading-relaxed">Todavía no hay. Subí los cuadros con «Nuevo storyboard», o pedíselo a Claude: «subí estos cuadros como storyboard de esta campaña».</p>
                 ) : (
                     <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(260px,1fr))]">
                         {storyboards.map((d) => (

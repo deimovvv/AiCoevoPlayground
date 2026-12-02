@@ -28,8 +28,9 @@ Sobre cada imagen: **★** para marcar las buenas, **referencia** para usarla en
 También se puede desde Claude, sin abrir Studio: «subí estas imágenes a la mesa Casting de la campaña X».
 
 ## 4 · Armá el storyboard
-El storyboard son los cuadros del video, numerados y en orden. Se sube desde Entregas o pidiéndoselo a
-Claude («subí estos cuadros como storyboard de esta campaña»). Después, desde una mesa, **→ storyboard**
+El storyboard son los cuadros del video, numerados y en orden. En la campaña, **Nuevo storyboard**: arrastrás
+las imágenes, las ordenás y a cada cuadro le escribís qué pasa. También se puede pidiéndoselo a Claude («subí
+estos cuadros como storyboard de esta campaña»). Queda interno hasta que lo mandás. Después, desde una mesa, **→ storyboard**
 reemplaza la imagen de un cuadro; la anterior queda guardada.
 
 En el storyboard cada cuadro se aprueba o se le pide un cambio por separado.

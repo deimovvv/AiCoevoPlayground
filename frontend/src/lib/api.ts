@@ -3964,6 +3964,21 @@ export async function createDelivery(brandId: string, title: string, files: File
     return uploadWithProgress(`${API_BASE}/api/brands/${encodeURIComponent(brandId)}/deliveries`, form, "No se pudo subir la entrega", onProgress);
 }
 
+/** Un cuadro de storyboard al crearlo: la imagen y, opcionales, a qué clip pertenece, el tiempo y qué pasa. */
+export interface StoryboardFrameIn { file: File; clip?: string; time?: string; caption?: string }
+/** Storyboard nuevo de una campaña (equipo): los cuadros EN ORDEN. Nace interno; el cliente lo ve recién cuando se manda. */
+export async function createStoryboard(brandId: string, campaignId: string, title: string, frames: StoryboardFrameIn[], onProgress?: (p: number) => void): Promise<Delivery> {
+    const big = tooBig(frames.map((f) => f.file));
+    if (big) throw new Error(`«${big.name}» pesa más de ${MAX_UPLOAD_MB} MB: subilo comprimido.`);
+    const form = new FormData();
+    form.append("title", title);
+    form.append("kind", "storyboard");
+    form.append("campaignId", campaignId);
+    form.append("frames", JSON.stringify(frames.map((f) => ({ clip: f.clip?.trim() || "", time: f.time?.trim() || "", caption: f.caption?.trim() || "" }))));
+    frames.forEach((f) => form.append("files", f.file));
+    return uploadWithProgress(`${API_BASE}/api/brands/${encodeURIComponent(brandId)}/deliveries`, form, "No se pudo crear el storyboard", onProgress);
+}
+
 /** Nueva versión (equipo): reemplaza las láminas; la anterior queda para comparar. `note` = qué cambiamos (lo ve el cliente). */
 /** `replace`: ids de las láminas que cambian (una por archivo); el resto pasa igual a la versión nueva. */
 export async function newDeliveryRound(id: string, files: File[], note: string, onProgress?: (p: number) => void, replace?: string[]): Promise<Delivery> {
