@@ -549,6 +549,8 @@ export interface Campaign {
     cost?: CostSummary;
     /** Quién lo pidió: nosotros o el cliente desde su portal. */
     source?: "agency" | "portal";
+    /** Los dos links fijos de la campaña: su página (cuelga de Estrategia Creativa) y su página en Aplicaciones. */
+    links?: { pagina?: string; aplicaciones?: string };
     requestedBy?: string | null;
     createdAt: string;
     updatedAt: string;
@@ -605,7 +607,10 @@ export async function updateCampaign(id: string, patch: Partial<Campaign>): Prom
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(patch),
     });
-    if (!res.ok) throw new Error("No se pudo actualizar la campaña");
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: "" }));
+        throw new Error((typeof err.detail === "string" && err.detail) || "No se pudo actualizar la campaña");
+    }
     return res.json();
 }
 

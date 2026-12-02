@@ -113,6 +113,17 @@ def apply_update(campaign: dict, patch: dict) -> dict:
     for k, v in patch.items():
         if k in _EDITABLE:
             campaign[k] = v
+    if "links" in patch:
+        # Los dos links fijos de la campaña (2026-12-02): su página y su página en Aplicaciones. Siempre https.
+        raw = patch.get("links") or {}
+        links = {}
+        for key in ("pagina", "aplicaciones"):
+            url = str(raw.get(key) or "").strip()
+            if url and not url.startswith("https://"):
+                raise ValueError("El link tiene que empezar con https://")
+            if url:
+                links[key] = url[:500]
+        campaign["links"] = links
     if "variationsPerShot" in patch:
         campaign["variationsPerShot"] = max(1, min(4, int(patch.get("variationsPerShot") or 1)))
     if patch.get("status") and patch["status"] not in STATUSES:
