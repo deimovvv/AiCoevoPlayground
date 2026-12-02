@@ -359,7 +359,8 @@ tool("ver_campana",
         const c = await api(`/api/campaigns/${encodeURIComponent(id)}`);
         const tablero = {};
         for (const i of c.inputs || []) (tablero[TIPO[i.type] || "otras"] ||= []).push({ nombre: i.name, url: i.url });
-        return { id: c.id, nombre: c.name, marca: c.brandId, idea: c.brief, tablero };
+        return { id: c.id, nombre: c.name, marca: c.brandId, idea: c.brief,
+            links: { pagina_de_la_campana: c.links?.pagina || null, aplicaciones: c.links?.aplicaciones || null }, tablero };
     });
 
 // ── Costo de lo que se genera desde las skills (fuera de las tools de Studio) ──

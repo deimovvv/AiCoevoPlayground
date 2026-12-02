@@ -4,7 +4,7 @@ import { ArrowLeft, Clapperboard, Plus, X } from "lucide-react";
 import { useConfirm } from "../lib/useConfirm";
 import { NuevoStoryboardPanel } from "../components/workspace/NuevoStoryboardPanel";
 import {
-    backendUrl, createMesa, getCampaign, listDeliveries, listMesas,
+    backendUrl, createMesa, getCampaign, listDeliveries, listMesas, updateCampaign,
     type Campaign, type DeliverySummary, type MesaSummary,
 } from "../lib/api";
 
@@ -40,6 +40,15 @@ export function CampaignWorkspacePage() {
     const [loaded, setLoaded] = useState(false);
     const [dialog, ask] = useConfirm();
     const [newBoard, setNewBoard] = useState(false);
+    const [editLinks, setEditLinks] = useState<{ pagina: string; aplicaciones: string } | null>(null);
+    const [savingLinks, setSavingLinks] = useState(false);
+    const saveLinks = async () => {
+        if (!editLinks) return;
+        setSavingLinks(true);
+        try { setCampaign(await updateCampaign(campaignId, { links: { pagina: editLinks.pagina.trim(), aplicaciones: editLinks.aplicaciones.trim() } })); setEditLinks(null); }
+        catch (e) { setError((e as Error).message); }
+        setSavingLinks(false);
+    };
 
     const load = useCallback(async () => {
         try {
@@ -70,6 +79,30 @@ export function CampaignWorkspacePage() {
     return (
         <div className="h-full overflow-y-auto">
             {dialog}
+            {editLinks && (
+                <aside className="fixed top-0 right-0 z-40 h-full w-full sm:w-[420px] bg-[var(--color-canvas)] border-l border-edge shadow-[-12px_0_32px_rgba(0,0,0,0.08)] flex flex-col">
+                    <div className="h-12 shrink-0 px-4 flex items-center justify-between border-b border-edge">
+                        <p className="text-[14px] text-fg">Links de la campaña</p>
+                        <button onClick={() => setEditLinks(null)} aria-label="Cerrar" className="h-7 w-7 flex items-center justify-center text-fg-muted hover:text-fg cursor-pointer"><X size={15} /></button>
+                    </div>
+                    <div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-4">
+                        <p className="text-[12px] text-fg-muted leading-relaxed">Son siempre los mismos dos. Una versión nueva se publica encima, en el mismo link.</p>
+                        <label className="flex flex-col gap-1.5 text-[12px] text-fg-muted">Página de la campaña
+                            <input value={editLinks.pagina} onChange={(e) => setEditLinks({ ...editLinks, pagina: e.target.value })} placeholder="https://claude.ai/artifact/…"
+                                className="h-9 px-3 rounded-[var(--radius-sm)] border border-edge bg-surface-1 text-[13px] text-fg outline-none focus:border-fg" />
+                            <span className="text-[11px] text-fg-faint">La idea, el calendario y las piezas. Cuelga de Estrategia Creativa.</span>
+                        </label>
+                        <label className="flex flex-col gap-1.5 text-[12px] text-fg-muted">Aplicaciones de esta campaña
+                            <input value={editLinks.aplicaciones} onChange={(e) => setEditLinks({ ...editLinks, aplicaciones: e.target.value })} placeholder="https://claude.ai/artifact/…"
+                                className="h-9 px-3 rounded-[var(--radius-sm)] border border-edge bg-surface-1 text-[13px] text-fg outline-none focus:border-fg" />
+                            <span className="text-[11px] text-fg-faint">La página de la campaña dentro del canvas de Aplicaciones de la marca.</span>
+                        </label>
+                    </div>
+                    <div className="shrink-0 px-4 py-3 border-t border-edge">
+                        <button onClick={saveLinks} disabled={savingLinks} className="w-full h-9 rounded-[var(--radius-sm)] bg-fg text-[var(--color-canvas)] text-[13px] cursor-pointer disabled:opacity-40">{savingLinks ? "Guardando…" : "Guardar"}</button>
+                    </div>
+                </aside>
+            )}
             {newBoard && campaign && <NuevoStoryboardPanel brandId={campaign.brandId} campaignId={campaignId} campaignName={campaign.name}
                 onClose={() => setNewBoard(false)} onCreated={(id) => navigate(`/dashboard/entregas?id=${id}`)} />}
             <div className="max-w-[1500px] mx-auto px-5 md:px-7 py-6">
@@ -81,6 +114,18 @@ export function CampaignWorkspacePage() {
                     </div>
                     <Link to={`/dashboard/campaigns/${campaignId}`} className="shrink-0 h-8 px-3 flex items-center rounded-[var(--radius-sm)] border border-edge text-[12px] text-fg hover:border-fg no-underline">Brief y piezas</Link>
                 </div>
+                {/* Los dos links fijos de la campaña: dónde se pensó y dónde se define cómo se ve. */}
+                {campaign && (
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                        <span className={`${mono} text-fg-faint mr-1`}>Links</span>
+                        {campaign.links?.pagina && <a href={campaign.links.pagina} target="_blank" rel="noopener noreferrer" className="h-7 px-2.5 flex items-center rounded-[var(--radius-sm)] border border-edge bg-surface-1 text-[12px] text-fg hover:border-fg no-underline">Página de la campaña ↗</a>}
+                        {campaign.links?.aplicaciones && <a href={campaign.links.aplicaciones} target="_blank" rel="noopener noreferrer" className="h-7 px-2.5 flex items-center rounded-[var(--radius-sm)] border border-edge bg-surface-1 text-[12px] text-fg hover:border-fg no-underline">Aplicaciones ↗</a>}
+                        <button onClick={() => setEditLinks({ pagina: campaign.links?.pagina ?? "", aplicaciones: campaign.links?.aplicaciones ?? "" })}
+                            className="h-7 px-2 text-[12px] text-fg-muted hover:text-fg underline underline-offset-2 cursor-pointer">
+                            {campaign.links?.pagina || campaign.links?.aplicaciones ? "Editar" : "+ Sumar la página de la campaña y sus Aplicaciones"}
+                        </button>
+                    </div>
+                )}
                 {error && <p className="mt-4 text-[12px] text-[var(--color-error)] flex items-center gap-2">{error} <button onClick={() => setError(null)} className="cursor-pointer"><X size={12} /></button></p>}
 
                 {/* ── Campaña recién creada: en vez de tres títulos en cero, los tres pasos y por dónde empezar ── */}

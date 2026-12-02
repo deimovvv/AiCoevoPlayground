@@ -727,7 +727,10 @@ def update_campaign(campaign_id: str, patch: dict = Body(...)):
     campaign = campaigns_service.find_campaign(items, campaign_id)
     if not campaign:
         raise HTTPException(status_code=404, detail="Campaña no encontrada")
-    campaigns_service.apply_update(campaign, patch)
+    try:
+        campaigns_service.apply_update(campaign, patch)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     campaigns_service.save_campaigns(items)
     return campaign
 
