@@ -281,7 +281,7 @@ export function MesaPage() {
                                                 <button onClick={() => setPicking(null)} aria-label="Cancelar" className="text-fg-faint hover:text-fg cursor-pointer"><X size={12} /></button>
                                             </div>
                                             {!boards ? <Loader2 size={12} className="animate-spin text-fg-faint" />
-                                                : boards.length === 0 ? <p className="text-[11px] text-fg-faint leading-relaxed">Esta campaña todavía no tiene storyboard. Se sube desde Entregas.</p>
+                                                : boards.length === 0 ? <p className="text-[11px] text-fg-faint leading-relaxed">Esta campaña todavía no tiene storyboard. Se crea en la campaña, con «Nuevo storyboard».</p>
                                                 : boards.map((b) => (
                                                     <div key={b.id} className="mb-1.5 last:mb-0">
                                                         {boards.length > 1 && <p className="text-[11px] text-fg truncate mb-1">{b.title}</p>}
