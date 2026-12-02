@@ -28,6 +28,8 @@ url: https://claude.ai/artifact/5hKZbU2L4BL5Ja5ySgSPFn
 - Metrics System | falta |  |  | 
 
 ## Decisiones
+- 2026-12-02 · Gonzalo · Tope de gasto por persona en Accesos: se registra quién generó cada cosa; los admin no tienen tope (`openspec/changes/tope-por-persona`). En producción.
+- 2026-12-02 · Gonzalo · El storyboard se crea desde la campaña («Nuevo storyboard»); la marca abre en el tablero, con sus links y su estrategia. En producción.
 <!-- AAAA-MM-DD · quién · qué se decidió · (reemplaza: …) — la más nueva arriba -->
 - 2026-11-24 · Gonzalo · Studio se usa desde cualquier Claude (claude.ai y Claude Code) con el login de cada uno: `openspec/changes/studio-en-claude`, por pasos. La nota de versión de una entrega es una frase (la ve el cliente); lo interno va en la ficha.
 - 2026-11-09 · Gonzalo · Aprobado el change `modulos`. Fase 1 hecha: lo producido va a Entregas desde Producción y las reglas aprendidas entran al prompt de las tools.
