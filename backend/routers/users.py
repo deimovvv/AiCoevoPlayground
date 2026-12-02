@@ -18,8 +18,8 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from db import get_session
-from db.models import Membership, User
-from services import brands as brands_service, mailer
+from db.models import Membership, Spend, User
+from services import brands as brands_service, mailer, spend as spend_service
 from services.roles import ROLES, admin_emails, can_invite, can_see_brand, invalidate, user_of
 
 router = APIRouter(tags=["users"])
@@ -31,23 +31,48 @@ def _require_admin(request: Request) -> None:
 
 
 @router.get("/api/me")
-async def me(request: Request):
+async def me(request: Request, s: AsyncSession = Depends(get_session)):
     u = user_of(request)
+    st = await spend_service.status(s, u.get("email") or "local")
     names = {b["id"]: b["name"] for b in brands_service.load_brands()}
     brands = u.get("brands")
     return {
         "email": u.get("email"), "name": u.get("name"), "role": u.get("role"),
         "brands": None if brands is None else [{"id": b, "name": names.get(b, b), "canApprove": b in (u.get("approve") or []),
                                          "canInvite": b in (u.get("invite") or [])} for b in brands],
+        # Lo gastado este mes y el tope (null = sin tope; a un admin no se le aplica).
+        "spend": {"spent": st["spent"], "cap": None if u.get("role") == "admin" else st["cap"]},
     }
 
 
-async def _out(s: AsyncSession, u: User) -> dict:
+class SpendIn(BaseModel):
+    usd: float
+    kind: str = "image"
+    model: str = ""
+    brandId: Optional[str] = None
+
+
+@router.post("/api/spend")
+async def add_spend(req: SpendIn, request: Request, s: AsyncSession = Depends(get_session)):
+    """La pantalla avisa cada operación paga apenas la manda (lib/costLedger.ts). Se le anota a quien está logueado."""
+    email = user_of(request).get("email") or "local"
+    if req.usd > 0:
+        row = Spend(email=email, brand_id=(req.brandId or "")[:80] or None, kind=req.kind[:10], model=req.model[:80],
+                    usd=round(min(req.usd, 500.0), 4))
+        row.id = f"sp_{uuid.uuid4().hex[:12]}"
+        s.add(row)
+        await s.commit()
+    return await spend_service.status(s, email)
+
+
+async def _out(s: AsyncSession, u: User, spent: Optional[dict] = None) -> dict:
     ms = (await s.execute(select(Membership).where(Membership.user_id == u.id))).scalars().all()
     return {
         "id": u.id, "email": u.email, "name": u.name, "role": u.role,
         "disabled": u.disabled_at is not None, "fromEnv": u.email in admin_emails(),
         "brands": [{"id": m.brand_id, "canApprove": m.can_approve, "canInvite": m.can_invite} for m in ms],
+        "spendCap": u.spend_cap_usd,
+        "spentMonth": (spent if spent is not None else await spend_service.spent_by_email(s)).get(u.email, 0),
     }
 
 
@@ -55,7 +80,8 @@ async def _out(s: AsyncSession, u: User) -> dict:
 async def list_users(request: Request, s: AsyncSession = Depends(get_session)):
     _require_admin(request)
     rows = (await s.execute(select(User).order_by(User.role, User.email))).scalars().all()
-    return [await _out(s, u) for u in rows]
+    spent = await spend_service.spent_by_email(s)
+    return [await _out(s, u, spent) for u in rows]
 
 
 class BrandAccess(BaseModel):
@@ -70,6 +96,7 @@ class UserIn(BaseModel):
     role: str = "cliente"
     brands: List[BrandAccess] = []
     disabled: bool = False
+    spendCap: Optional[float] = None   # tope del mes en USD; None = sin tope
 
 
 async def _save(s: AsyncSession, u: User, req: UserIn) -> None:
@@ -81,7 +108,10 @@ async def _save(s: AsyncSession, u: User, req: UserIn) -> None:
         raise HTTPException(status_code=400, detail=f"No existen estas marcas: {', '.join(bad)}")
     if req.role == "cliente" and not req.brands:
         raise HTTPException(status_code=400, detail="Un cliente necesita al menos una marca.")
+    if req.spendCap is not None and req.spendCap < 0:
+        raise HTTPException(status_code=400, detail="El tope no puede ser negativo.")
     u.name, u.role = (req.name or None), req.role
+    u.spend_cap_usd = req.spendCap
     u.disabled_at = datetime.now(timezone.utc) if req.disabled else None
     await s.execute(delete(Membership).where(Membership.user_id == u.id))
     if req.role == "cliente":

@@ -5,7 +5,7 @@
 // y no en las tools a propósito — así una tool nueva queda medida sola. Ver
 // docs/negocio/pricing-credits.md.
 
-import { recordImage, recordKling, recordSeedance, claimFor, pendingSummary } from "./costLedger";
+import { recordImage, recordKling, recordSeedance, claimFor, pendingSummary, onSpend } from "./costLedger";
 import type { ImageCostMeta } from "./costLedger";
 import { imageModelInfo } from "./imageModels";
 import type { ImageChoice, ImageModel, ImageQuality } from "./imageModels";
@@ -4119,12 +4119,23 @@ export interface Me {
     email: string | null; name?: string | null; role: Role | null;
     /** null = todas (equipo/admin). */
     brands: Array<{ id: string; name: string; canApprove: boolean; canInvite: boolean }> | null;
+    /** Lo gastado este mes en generación y el tope (null = sin tope). */
+    spend?: { spent: number; cap: number | null };
 }
 export interface StudioUser {
     id: string; email: string; name: string | null; role: Role; disabled: boolean; fromEnv: boolean;
     brands: Array<{ id: string; canApprove: boolean; canInvite?: boolean }>;
+    /** Tope del mes en USD (null = sin tope) y lo gastado este mes. */
+    spendCap: number | null; spentMonth: number;
 }
-export interface StudioUserIn { email: string; name?: string | null; role: Role; brands: Array<{ id: string; canApprove: boolean; canInvite?: boolean }>; disabled?: boolean }
+export interface StudioUserIn { email: string; name?: string | null; role: Role; brands: Array<{ id: string; canApprove: boolean; canInvite?: boolean }>; disabled?: boolean; spendCap?: number | null }
+
+// Gasto por persona: cada operación paga se le anota a quien está logueado (services/spend.py).
+onSpend((op) => {
+    let brandId: string | null = null;
+    try { brandId = localStorage.getItem("coevo-active-brand-id"); } catch { /* sin storage */ }
+    fetch(`${API_BASE}/api/spend`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...op, brandId }) }).catch(() => {});
+});
 
 export async function fetchMe(): Promise<Me> {
     return editorJson(await fetch(`${API_BASE}/api/me`), "No se pudo leer tu usuario");
