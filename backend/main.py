@@ -21,6 +21,7 @@ from fastapi import FastAPI, HTTPException, UploadFile, File, Form, Body, Query
 from fastapi.middleware.cors import CORSMiddleware
 from services.access_guard import AccessGuard
 from services.roles import RoleGuard, can_see_brand, is_client
+from services.spend import SpendGuard
 from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -94,6 +95,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+# Tope de gasto por persona (services/spend.py): adentro de RoleGuard, que le deja el usuario.
+app.add_middleware(SpendGuard)
 # Roles (services/roles.py): va adentro de AccessGuard (se agrega antes = queda más adentro).
 app.add_middleware(RoleGuard)
 # Producción: sin el login de Cloudflare Access no pasa nada (services/access_guard.py).

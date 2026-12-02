@@ -71,8 +71,14 @@ function summarize(ops: CostOp[]): CostSummary {
   return s;
 }
 
+/** Quien quiera enterarse de cada operación paga (api.ts la manda al servidor para el gasto por persona).
+ *  Es un aviso y no un import para no armar un ciclo: api.ts ya importa este archivo. */
+let spendListener: ((op: { kind: OpKind; model: string; usd: number }) => void) | null = null;
+export function onSpend(cb: typeof spendListener) { spendListener = cb; }
+
 function push(kind: OpKind, model: string, usd: number, units: number, verified?: boolean) {
   if (!(usd > 0) && kind !== "tts") return;
+  if (usd > 0) { try { spendListener?.({ kind, model, usd }); } catch { /* el aviso nunca frena una generación */ } }
   pending.push({
     kind, model, usd, units,
     verified: verified ?? VERIFIED_MODELS.has(model),

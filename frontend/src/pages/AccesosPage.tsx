@@ -11,7 +11,8 @@ import { createUser, listUsers, updateUser, type Role, type StudioUser, type Stu
 const mono = "font-mono text-[10px] uppercase tracking-[0.09em]";
 const ROLE_LABEL: Record<Role, string> = { admin: "Admin", equipo: "Equipo", cliente: "Cliente" };
 
-const empty = (): StudioUserIn => ({ email: "", name: "", role: "cliente", brands: [] });
+const empty = (): StudioUserIn => ({ email: "", name: "", role: "cliente", brands: [], spendCap: null });
+const usd = (n: number) => `USD ${n.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export function AccesosPage() {
     const { brands } = useBrand();
@@ -46,7 +47,7 @@ export function AccesosPage() {
     };
     const edit = (u: StudioUser) => {
         setEditing(u.id);
-        setForm({ email: u.email, name: u.name, role: u.role, brands: u.brands, disabled: u.disabled });
+        setForm({ email: u.email, name: u.name, role: u.role, brands: u.brands, disabled: u.disabled, spendCap: u.spendCap });
     };
 
     return (
@@ -56,13 +57,14 @@ export function AccesosPage() {
                 <h1 className="mt-3 text-[40px] leading-none tracking-[-0.035em] text-fg">Quién entra a Studio</h1>
                 <p className="mt-4 max-w-[560px] text-[13px] leading-relaxed text-fg-muted">
                     El equipo ve todas las marcas. Un cliente ve sólo las suyas: sus entregas y su marca, nada más.
+                    A la derecha, lo que cada uno generó este mes.
                     Al darle acceso le llega un mail. Con «suma gente», ese cliente invita a su propio equipo desde su espacio.
                 </p>
                 <div className="mt-8 border-t border-edge">
                     {users === null && <p className="py-5 text-[13px] text-fg-faint">Cargando…</p>}
                     {users?.map((u) => (
                         <button key={u.id} onClick={() => edit(u)}
-                            className={`w-full grid grid-cols-[minmax(0,1fr)_90px_minmax(0,1.2fr)] gap-4 items-baseline py-4 border-b border-edge text-left cursor-pointer hover:bg-[var(--color-surface-1)] px-2 ${u.disabled ? "opacity-45" : ""} ${editing === u.id ? "bg-[var(--color-surface-1)]" : ""}`}>
+                            className={`w-full grid grid-cols-[minmax(0,1fr)_90px_minmax(0,1fr)_150px] gap-4 items-baseline py-4 border-b border-edge text-left cursor-pointer hover:bg-[var(--color-surface-1)] px-2 ${u.disabled ? "opacity-45" : ""} ${editing === u.id ? "bg-[var(--color-surface-1)]" : ""}`}>
                             <span className="min-w-0">
                                 <span className="block text-[14px] text-fg truncate">{u.name || u.email}</span>
                                 {u.name && <span className="block text-[12px] text-fg-faint truncate">{u.email}</span>}
@@ -72,6 +74,9 @@ export function AccesosPage() {
                                 {u.role === "cliente"
                                     ? u.brands.map((b) => `${nameOf(b.id)}${b.canInvite ? " · principal" : ""}${b.canApprove ? "" : " (sólo comenta)"}`).join(", ")
                                     : "Todas las marcas"}
+                            </span>
+                            <span className={`text-[12px] text-right whitespace-nowrap ${u.spendCap != null && u.role !== "admin" && u.spentMonth >= u.spendCap ? "text-[var(--color-error)]" : "text-fg-muted"}`}>
+                                {usd(u.spentMonth)}{u.role === "admin" || u.spendCap == null ? " · sin tope" : ` de ${u.spendCap}`}
                             </span>
                         </button>
                     ))}
@@ -126,6 +131,16 @@ export function AccesosPage() {
                             })}
                         </div>
                     </fieldset>
+                )}
+                {form.role === "admin" ? (
+                    <p className="text-[12px] text-fg-faint leading-relaxed">Un admin genera sin tope.</p>
+                ) : (
+                    <label className="flex flex-col gap-1.5 text-[12px] text-fg-muted">Tope de gasto por mes, en dólares
+                        <input type="number" min={0} step={5} value={form.spendCap ?? ""} placeholder="Vacío = sin tope"
+                            onChange={(e) => setForm({ ...form, spendCap: e.target.value === "" ? null : Math.max(0, Number(e.target.value)) })}
+                            className="h-9 px-3 rounded-[4px] border border-edge bg-[var(--color-surface-1)] text-[13px] text-fg outline-none focus:border-fg/40" />
+                        <span className="text-[11px] text-fg-faint leading-relaxed">Cuenta imágenes, video y voz generados desde Studio. Al llegar, no puede generar más hasta el mes que viene o hasta que lo subas.</span>
+                    </label>
                 )}
                 {editing && (
                     <label className="flex items-center gap-2 text-[12px] text-fg-muted cursor-pointer">

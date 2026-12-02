@@ -122,6 +122,23 @@ class User(Base):
     role: Mapped[str] = mapped_column(String(10), default="cliente")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     disabled_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Tope de gasto del mes en dólares (changes/tope-por-persona). NULL = sin tope. Un admin nunca se bloquea.
+    spend_cap_usd: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+
+
+class Spend(Base):
+    """Cada operación paga (imagen, video, voz) que alguien dispara desde Studio, con su costo estimado
+    (los precios de `frontend/src/lib/pricing.ts`). Sirve para el gasto por persona y su tope del mes."""
+
+    __tablename__ = "spend"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: _id("sp"))
+    email: Mapped[str] = mapped_column(String(200), index=True)
+    brand_id: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
+    kind: Mapped[str] = mapped_column(String(10))
+    model: Mapped[str] = mapped_column(String(80))
+    usd: Mapped[float] = mapped_column(Float)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
 
 
 class Membership(Base):
