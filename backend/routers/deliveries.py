@@ -564,7 +564,9 @@ async def set_plan(delivery_id: str, req: PlanIn, request: Request, s: AsyncSess
 
 
 @router.post("/api/deliveries/{delivery_id}/items")
-async def add_items(delivery_id: str, request: Request, files: List[UploadFile] = File(...), s: AsyncSession = Depends(get_session)):
+async def add_items(delivery_id: str, request: Request, files: List[UploadFile] = File(...),
+                    frames: Optional[str] = Form(None, description='storyboard: JSON [{clip, time, caption}], uno por archivo y en orden'),
+                    s: AsyncSession = Depends(get_session)):
     """Sumar láminas a la ronda actual (equipo): otra imagen al lado, o la versión corregida de una
     para que el cliente compare. Si ya estaba aprobada, vuelve a «en revisión»."""
     if is_client(request):
@@ -572,8 +574,17 @@ async def add_items(delivery_id: str, request: Request, files: List[UploadFile] 
     d = await _get(s, delivery_id)
     start = len(d.items or [])
     new = await _store_items(d.id, d.round, files, [])
-    for i, it in enumerate(new):
-        it["label"] = f"{start + i + 1:02d}"
+    if d.kind == "storyboard":
+        # Cuadros nuevos al final: siguen la numeración (#n) y llevan su escena, tiempo y texto.
+        fr = _parse_frames(frames)
+        for i, it in enumerate(new):
+            f = fr[i] if i < len(fr) else {}
+            n = start + i + 1
+            it.update({"frame": n, "label": f"#{n}", "clip": str(f.get("clip") or "")[:80] or None,
+                       "time": str(f.get("time") or "")[:30] or None, "caption": str(f.get("caption") or "")[:300] or None})
+    else:
+        for i, it in enumerate(new):
+            it["label"] = f"{start + i + 1:02d}"
     d.items = [*(d.items or []), *new]
     if d.status == "aprobada":
         d.status, d.approved_by, d.approved_at = "en_revision", None, None

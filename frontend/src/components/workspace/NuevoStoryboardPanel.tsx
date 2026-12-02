@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
-import { createStoryboard } from "../../lib/api";
+import { addStoryboardFrames, createStoryboard } from "../../lib/api";
 
 /**
  * Nuevo storyboard de una campaña: se suben los cuadros, se ordenan y a cada uno se le pone qué pasa.
@@ -12,9 +12,12 @@ const mono = "font-mono text-[10px] uppercase tracking-[0.06em]";
 const base = "h-8 px-2 rounded-[var(--radius-sm)] border border-edge bg-[var(--color-canvas)] text-[12px] text-fg outline-none focus:border-fg";
 const field = "w-full h-8 px-2 rounded-[var(--radius-sm)] border border-edge bg-surface-1 text-[12px] text-fg outline-none focus:border-fg";
 
-export function NuevoStoryboardPanel({ brandId, campaignId, campaignName, onClose, onCreated }: {
+export function NuevoStoryboardPanel({ brandId, campaignId, campaignName, existing, onClose, onCreated }: {
     brandId: string; campaignId: string; campaignName: string; onClose: () => void; onCreated: (deliveryId: string) => void;
+    /** Si viene, no se crea otro: los cuadros se suman al final de ese storyboard. */
+    existing?: { id: string; title: string; frames: number };
 }) {
+    const offset = existing?.frames ?? 0;
     const [title, setTitle] = useState(`Storyboard · ${campaignName}`);
     const [rows, setRows] = useState<Row[]>([]);
     const [busy, setBusy] = useState(false);
@@ -56,7 +59,8 @@ export function NuevoStoryboardPanel({ brandId, campaignId, campaignName, onClos
         if (!ready) return;
         setBusy(true); setError(null); setProgress(0);
         try {
-            const d = await createStoryboard(brandId, campaignId, title.trim(), rows.map((r) => ({ file: r.file, clip: r.clip, time: r.time, caption: r.caption })), setProgress);
+            const fr = rows.map((r) => ({ file: r.file, clip: r.clip, time: r.time, caption: r.caption }));
+            const d = existing ? await addStoryboardFrames(existing.id, fr, setProgress) : await createStoryboard(brandId, campaignId, title.trim(), fr, setProgress);
             onCreated(d.id);
         } catch (e) { setError((e as Error).message); setBusy(false); }
     };
@@ -64,15 +68,21 @@ export function NuevoStoryboardPanel({ brandId, campaignId, campaignName, onClos
     return (
         <aside className="fixed top-0 right-0 z-40 h-full w-full sm:w-[460px] bg-[var(--color-canvas)] border-l border-edge shadow-[-12px_0_32px_rgba(0,0,0,0.08)] flex flex-col">
             <div className="h-12 shrink-0 px-4 flex items-center justify-between border-b border-edge">
-                <p className="text-[14px] text-fg">Nuevo storyboard</p>
+                <p className="text-[14px] text-fg truncate">{existing ? `Sumar cuadros a «${existing.title}»` : "Nuevo storyboard"}</p>
                 <button onClick={onClose} disabled={busy} aria-label="Cerrar" className="h-7 w-7 flex items-center justify-center rounded-[var(--radius-sm)] text-fg-muted hover:text-fg cursor-pointer disabled:opacity-40"><X size={15} /></button>
             </div>
 
             <div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-4">
-                <label className="flex flex-col gap-1">
-                    <span className={`${mono} text-fg-muted`}>Nombre</span>
-                    <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} className={field} />
-                </label>
+                {!existing && (
+                    <label className="flex flex-col gap-1">
+                        <span className={`${mono} text-fg-muted`}>Nombre</span>
+                        <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} className={field} />
+                    </label>
+                )}
+                <p className="text-[12px] text-fg-muted leading-relaxed">
+                    {existing ? `Ya tiene ${existing.frames} ${existing.frames === 1 ? "cuadro" : "cuadros"}. Los nuevos van al final.`
+                        : "Un storyboard es un video: todos sus cuadros van juntos acá y se ven en grilla. Cada imagen que subís es un cuadro."}
+                </p>
 
                 <div
                     onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
@@ -92,7 +102,7 @@ export function NuevoStoryboardPanel({ brandId, campaignId, campaignName, onClos
                                 <div className="shrink-0 w-[92px]">
                                     <div className="relative">
                                         <img src={r.url} alt="" className="w-[92px] h-[92px] object-cover rounded-[var(--radius-sm)] bg-[var(--color-surface-2)]" />
-                                        <span className={`${mono} absolute top-1 left-1 px-1.5 py-0.5 rounded-[3px] bg-[#131416] text-[#f3f4f3]`}>#{i + 1}</span>
+                                        <span className={`${mono} absolute top-1 left-1 px-1.5 py-0.5 rounded-[3px] bg-[#131416] text-[#f3f4f3]`}>#{offset + i + 1}</span>
                                     </div>
                                     <div className="mt-1.5 flex items-center gap-1">
                                         <button onClick={() => move(i, -1)} disabled={i === 0 || busy} aria-label="Subir" className="h-6 w-6 flex items-center justify-center rounded-[var(--radius-sm)] border border-edge text-fg-muted hover:text-fg cursor-pointer disabled:opacity-30"><ArrowUp size={12} /></button>
@@ -116,9 +126,9 @@ export function NuevoStoryboardPanel({ brandId, campaignId, campaignName, onClos
 
             <div className="shrink-0 px-4 py-3 border-t border-edge flex flex-col gap-2">
                 {error && <p className="text-[12px] text-[var(--color-error)]">{error}</p>}
-                <p className="text-[11px] text-fg-faint leading-relaxed">Queda interno: el cliente lo ve recién cuando lo mandás desde Entregas.</p>
+                {!existing && <p className="text-[11px] text-fg-faint leading-relaxed">Queda interno: el cliente lo ve recién cuando lo mandás desde Entregas.</p>}
                 <button onClick={submit} disabled={!ready} className="h-9 px-3 flex items-center justify-center rounded-[var(--radius-sm)] bg-fg text-[var(--color-canvas)] text-[13px] cursor-pointer disabled:opacity-40 disabled:cursor-default">
-                    {busy ? `Subiendo… ${Math.round(progress * 100)}%` : rows.length ? `Crear storyboard con ${rows.length} ${rows.length === 1 ? "cuadro" : "cuadros"}` : "Crear storyboard"}
+                    {busy ? `Subiendo… ${Math.round(progress * 100)}%` : existing ? `Sumar ${rows.length || ""} ${rows.length === 1 ? "cuadro" : "cuadros"}`.replace("  ", " ") : rows.length ? `Crear storyboard con ${rows.length} ${rows.length === 1 ? "cuadro" : "cuadros"}` : "Crear storyboard"}
                 </button>
             </div>
         </aside>

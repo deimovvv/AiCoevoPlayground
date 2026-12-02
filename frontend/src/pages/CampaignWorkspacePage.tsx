@@ -40,6 +40,7 @@ export function CampaignWorkspacePage() {
     const [loaded, setLoaded] = useState(false);
     const [dialog, ask] = useConfirm();
     const [newBoard, setNewBoard] = useState(false);
+    const [addTo, setAddTo] = useState<{ id: string; title: string; frames: number } | null>(null);
     const [editLinks, setEditLinks] = useState<{ pagina: string; aplicaciones: string } | null>(null);
     const [savingLinks, setSavingLinks] = useState(false);
     const saveLinks = async () => {
@@ -103,8 +104,8 @@ export function CampaignWorkspacePage() {
                     </div>
                 </aside>
             )}
-            {newBoard && campaign && <NuevoStoryboardPanel brandId={campaign.brandId} campaignId={campaignId} campaignName={campaign.name}
-                onClose={() => setNewBoard(false)} onCreated={(id) => navigate(`/dashboard/entregas?id=${id}`)} />}
+            {(newBoard || addTo) && campaign && <NuevoStoryboardPanel key={addTo?.id ?? "nuevo"} brandId={campaign.brandId} campaignId={campaignId} campaignName={campaign.name}
+                existing={addTo ?? undefined} onClose={() => { setNewBoard(false); setAddTo(null); }} onCreated={(id) => navigate(`/dashboard/entregas?id=${id}`)} />}
             <div className="max-w-[1500px] mx-auto px-5 md:px-7 py-6">
                 <div className="flex items-end justify-between gap-4">
                     <div className="min-w-0">
@@ -190,23 +191,27 @@ export function CampaignWorkspacePage() {
 
                 {/* ── Storyboard: en negro, es otra cosa ── */}
                 <h2 className="mt-9 mb-3 flex items-center gap-2 text-[20px] text-fg">Storyboard <span className={`${mono} text-fg-faint`}>{storyboards.length}</span>
-                    <button onClick={() => setNewBoard(true)} className="ml-2 h-8 px-3 flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-edge bg-surface-1 text-[12px] text-fg hover:border-fg cursor-pointer"><Plus size={12} /> Nuevo storyboard</button></h2>
+                    <button onClick={() => setNewBoard(true)} className="ml-2 h-8 px-3 flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-edge bg-surface-1 text-[12px] text-fg hover:border-fg cursor-pointer"><Plus size={12} /> {storyboards.length ? "Otro storyboard (otro video)" : "Nuevo storyboard"}</button></h2>
                 {storyboards.length === 0 ? (
                     <p className="text-[12px] text-fg-faint max-w-[560px] leading-relaxed">Todavía no hay. Subí los cuadros con «Nuevo storyboard», o pedíselo a Claude: «subí estos cuadros como storyboard de esta campaña».</p>
                 ) : (
                     <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(260px,1fr))]">
                         {storyboards.map((d) => (
-                            <Link key={d.id} to={`/dashboard/entregas?id=${d.id}`}
+                            <div key={d.id} className="flex flex-col gap-2">
+                            <Link to={`/dashboard/entregas?id=${d.id}`}
                                 className="block rounded-[var(--radius-xl)] overflow-hidden border border-[#131416] bg-[#131416] no-underline hover:-translate-y-0.5 transition-transform">
                                 <Collage urls={d.cover ? [d.cover] : []} dark />
                                 <div className="px-3.5 pt-3 pb-3.5">
                                     <p className="text-[15px] font-medium text-[#f3f4f3] truncate flex items-center gap-1.5"><Clapperboard size={13} className="text-[#9dbccd] shrink-0" /> {d.title}</p>
                                     <p className="mt-1 flex items-center gap-1.5 text-[12px] text-[#a4a8ad]">
                                         <span>{STATE[d.status] ?? d.status}</span>
-                                        <span className={`${mono} ml-auto whitespace-nowrap`}>{d.items} cuadros · ronda {d.round}</span>
+                                        <span className={`${mono} ml-auto whitespace-nowrap`}>{d.items} {d.items === 1 ? "cuadro" : "cuadros"} · ronda {d.round}</span>
                                     </p>
                                 </div>
                             </Link>
+                            <button onClick={() => setAddTo({ id: d.id, title: d.title, frames: d.items })}
+                                className="self-start h-8 px-3 flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-edge bg-surface-1 text-[12px] text-fg hover:border-fg cursor-pointer"><Plus size={12} /> Sumar cuadros a este</button>
+                            </div>
                         ))}
                     </div>
                 )}

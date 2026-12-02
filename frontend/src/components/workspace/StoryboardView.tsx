@@ -73,7 +73,7 @@ export function StoryboardView({ d, client, mayApprove, busy, openComments, onOp
             {groupsOf(items).map((g, k) => (
                 <section key={k} className="mt-6">
                     {g.clip && <h3 className="text-[13px] font-medium text-fg mb-2.5">{g.clip}</h3>}
-                    <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(260px,1fr))]">
+                    <div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(260px,1fr))]">
                         {g.list.map(({ it, i }) => {
                             const isNew = d.round > 1 && it.changed === d.round;
                             const n = openComments[it.id] ?? 0;
@@ -82,8 +82,8 @@ export function StoryboardView({ d, client, mayApprove, busy, openComments, onOp
                                     <div className="relative aspect-video bg-[var(--color-surface-2)]">
                                         <button onClick={() => onOpen(i)} aria-label={`Abrir el cuadro ${it.label}`} className="absolute inset-0 cursor-zoom-in">
                                             {it.kind === "video"
-                                                ? <video src={backendUrl(it.preview || it.url)} poster={it.poster ? backendUrl(it.poster) : undefined} muted preload="none" className="w-full h-full object-cover" />
-                                                : <img src={backendUrl(it.url)} alt={it.label} loading="lazy" className="w-full h-full object-cover" />}
+                                                ? <video src={backendUrl(it.preview || it.url)} poster={it.poster ? backendUrl(it.poster) : undefined} muted preload="none" className="w-full h-full object-contain" />
+                                                : <img src={backendUrl(it.url)} alt={it.label} loading="lazy" className="w-full h-full object-contain" />}
                                         </button>
                                         {guide && (
                                             <span aria-hidden className="pointer-events-none absolute inset-y-0 border-[1.5px]"
