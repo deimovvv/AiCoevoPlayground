@@ -1,7 +1,8 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { backendUrl, listCampaigns, listDeliveries, type Brand, type Campaign, type DeliverySummary } from "../../lib/api";
 import type { BlockKey } from "../../components/workspace/BrandBlockEditor";
+import { Bloque, Vacio, accionChica, botonPrincipal } from "../../components/workspace/Bloque";
 
 /**
  * El tablero de la marca: lo que abre «Marca» para el equipo (2026-12-01, lo eligió Gonzalo entre dos
@@ -21,7 +22,6 @@ export interface VistaProps {
     brandFont?: string;
 }
 
-const mono = "font-mono text-[10px] uppercase tracking-[0.09em]";
 const clip = (t: string, max: number) => {
     const s = t.replace(/\s+/g, " ").trim();
     if (s.length <= max) return s;
@@ -59,21 +59,7 @@ function Pending({ pending }: Pick<VistaProps, "pending">) {
 const STATE: Record<string, string> = { aprobada: "aprobada", cambios: "con cambios", en_revision: "en revisión" };
 const CAMP: Record<string, string> = { draft: "borrador", generating: "generando", review: "en revisión", approved: "aprobada" };
 
-/** Título de bloque: etiqueta, cantidad (si hay) y una acción a la derecha, con la línea arriba que separa. */
-function Block({ title, count, action, children, first }: { title: string; count?: number; action?: ReactNode; children: ReactNode; first?: boolean }) {
-    return (
-        <section className={first ? "" : "pt-5 border-t border-edge"}>
-            <div className="mb-3 flex items-baseline gap-2">
-                <h2 className={`${mono} text-fg-muted`}>{title}</h2>
-                {!!count && <span className="font-mono text-[10px] text-fg-faint">{count}</span>}
-                {action && <span className="ml-auto">{action}</span>}
-            </div>
-            {children}
-        </section>
-    );
-}
-
-const small = "text-[12px] text-fg-muted hover:text-fg cursor-pointer no-underline";
+const small = accionChica;
 // «ALGÜNA · Informe» → «Informe»: la marca ya está arriba.
 const shortTitle = (t: string, brand: string) => t.replace(new RegExp(`^${brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}( y [^·]+)?\\s*·\\s*`, "i"), "");
 
@@ -118,7 +104,7 @@ export function MarcaTablero({ b, oneLine, logo, colors, fontNames, material, pe
                     {!!tone.length && <p className="mt-2 text-[12px] text-fg-faint">{tone.join(" · ")}</p>}
                 </div>
 
-                <Block title="Links" action={<button onClick={() => edit("archivos")} className={small}>{links.length ? "Editar" : "+ Sumar"}</button>}>
+                <Bloque title="Links" action={<button onClick={() => edit("archivos")} className={small}>{links.length ? "Editar" : "+ Sumar"}</button>}>
                     <div className="flex flex-col gap-1.5">
                         {b.designSystemUrl && <a href={b.designSystemUrl} target="_blank" rel="noreferrer" className="text-[13px] text-fg no-underline hover:underline truncate">Design system ↗</a>}
                         {links.map((l) => (
@@ -126,9 +112,9 @@ export function MarcaTablero({ b, oneLine, logo, colors, fontNames, material, pe
                         ))}
                         {!links.length && !b.designSystemUrl && <p className="text-[12px] text-fg-faint">Informe, Estrategia Creativa y Aplicaciones.</p>}
                     </div>
-                </Block>
+                </Bloque>
 
-                <Block title="Material">
+                <Bloque title="Material">
                     <div className="flex flex-col">
                         {material.map((m) => (
                             <button key={m.title} onClick={() => edit(m.key)} className="flex items-center gap-3 h-10 text-left cursor-pointer hover:text-fg group">
@@ -144,18 +130,18 @@ export function MarcaTablero({ b, oneLine, logo, colors, fontNames, material, pe
                             </button>
                         ))}
                     </div>
-                </Block>
+                </Bloque>
 
-                <Block title="Identidad" action={<button onClick={() => edit("identidad")} className={small}>Editar</button>}>
+                <Bloque title="Identidad" action={<button onClick={() => edit("identidad")} className={small}>Editar</button>}>
                     <Identity colors={colors} fontNames={fontNames} />
-                </Block>
+                </Bloque>
             </aside>
 
             {/* Qué está pasando con la marca: primero lo que hay que hacer. */}
             <div className="p-5 md:p-7 md:min-h-0 md:overflow-y-auto">
                 <div className="max-w-[1100px] flex flex-col gap-7">
                     {(pending.length > 0 || changes > 0) && (
-                        <Block title="Para hacer" first>
+                        <Bloque title="Para hacer" first>
                             <div className="flex flex-col gap-2">
                                 {changes > 0 && (
                                     <Link to="/dashboard/entregas" className="text-[14px] text-[var(--color-brand)] no-underline hover:underline">
@@ -164,24 +150,22 @@ export function MarcaTablero({ b, oneLine, logo, colors, fontNames, material, pe
                                 )}
                                 {pending.length > 0 && <Pending pending={pending} />}
                             </div>
-                        </Block>
+                        </Bloque>
                     )}
 
                     {!loaded && <p className="text-[13px] text-fg-faint">Cargando…</p>}
 
                     {/* Sin campañas ni entregas: un solo aviso, con la acción. */}
                     {loaded && !camps.length && !ds.length && (
-                        <Block title="Campañas" first={!pending.length}>
-                            <div className="py-8 flex flex-col items-start gap-3">
-                                <p className="text-[15px] text-fg">{b.name} todavía no tiene campañas.</p>
-                                <p className="text-[13px] text-fg-muted max-w-[52ch]">Las piezas arrancan en una campaña: ahí se suben las referencias, se arman las mesas y salen las entregas.</p>
-                                <Link to="/dashboard/campaigns/new" className="mt-1 h-9 px-4 inline-flex items-center rounded-[var(--radius-md)] border border-fg text-[13px] text-fg no-underline hover:bg-[var(--color-surface-2)]">+ Nueva campaña</Link>
-                            </div>
-                        </Block>
+                        <Bloque title="Campañas" first={!pending.length}>
+                            <Vacio titulo={`${b.name} todavía no tiene campañas.`} texto="Las piezas arrancan en una campaña: ahí se suben las referencias, se arman las mesas y salen las entregas.">
+                                <Link to="/dashboard/campaigns/new" className={botonPrincipal}>+ Nueva campaña</Link>
+                            </Vacio>
+                        </Bloque>
                     )}
 
                     {loaded && camps.length > 0 && (
-                        <Block title="Campañas" count={camps.length} action={newCampaign}>
+                        <Bloque title="Campañas" count={camps.length} action={newCampaign}>
                             <div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
                                 {camps.slice(0, 6).map((c) => {
                                     const own = ds.filter((d) => d.campaignId === c.id);
@@ -200,11 +184,11 @@ export function MarcaTablero({ b, oneLine, logo, colors, fontNames, material, pe
                                 })}
                             </div>
                             {camps.length > 6 && <Link to="/dashboard/campaigns" className={`mt-3 inline-block ${small}`}>Ver las {camps.length}</Link>}
-                        </Block>
+                        </Bloque>
                     )}
 
                     {loaded && ds.length > 0 && (
-                        <Block title="Últimas entregas" count={ds.length} action={<Link to="/dashboard/entregas" className={small}>Ver todas</Link>}>
+                        <Bloque title="Últimas entregas" count={ds.length} action={<Link to="/dashboard/entregas" className={small}>Ver todas</Link>}>
                             {stats.length > 0 && (
                                 <p className="-mt-1 mb-3 text-[13px] text-fg-muted">
                                     {stats.map((s, i) => <span key={s.label}>{i > 0 && " · "}<span className={s.hot ? "text-[var(--color-brand)]" : "text-fg"}>{s.n}</span> {s.label}</span>)}
@@ -225,22 +209,22 @@ export function MarcaTablero({ b, oneLine, logo, colors, fontNames, material, pe
                                     </Link>
                                 ))}
                             </div>
-                        </Block>
+                        </Bloque>
                     )}
 
                     {b.strategy?.claim && (
-                        <Block title="Estrategia">
+                        <Bloque title="Estrategia">
                             <p className="text-[20px] leading-tight tracking-[-0.02em] text-fg max-w-[60ch]">{b.strategy.claim}{b.strategy.hashtag && <span className="text-fg-muted"> {b.strategy.hashtag}</span>}</p>
                             {b.strategy.enemy && <p className="mt-2 text-[13px] text-fg-muted max-w-[70ch]">Contra: {clip(b.strategy.enemy, 160)}</p>}
-                        </Block>
+                        </Bloque>
                     )}
 
                     {!!b.learnedRules?.length && (
-                        <Block title="Lo que ya aprendimos" count={b.learnedRules.length}>
+                        <Bloque title="Lo que ya aprendimos" count={b.learnedRules.length}>
                             <ul className="flex flex-col gap-1.5 max-w-[70ch]">
                                 {b.learnedRules.slice(0, 5).map((r, i) => <li key={i} className="text-[13px] text-fg leading-snug">— {r.text}</li>)}
                             </ul>
-                        </Block>
+                        </Bloque>
                     )}
                 </div>
             </div>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Trash2 } from "lucide-react";
 import { useConfirm } from "../lib/useConfirm";
+import { Bloque, Vacio, accionChica, botonPrincipal } from "../components/workspace/Bloque";
 import { useBrand } from "../lib/BrandContext";
 import { backendUrl, deleteProject, deliverGeneration, fetchGenerations, fetchToolPreviews, listCampaigns, listDeliveries, listInbox, type Brand, type Campaign, type DeliverySummary, type Generation, type InboxItem, type ToolPreview } from "../lib/api";
 
@@ -11,27 +12,29 @@ import { backendUrl, deleteProject, deliverGeneration, fetchGenerations, fetchTo
  * con Claude (skills) y llegan a Entregas.
  */
 
-const mono = "font-mono text-[10px] uppercase tracking-[0.08em]";
 
 const ACTIONS = [
-    { id: "fashion_reel", title: "Reel de un look", tool: "Fashion Reel", to: "/dashboard/generate/fashion_reel" },
-    { id: "ecommerce_pack", title: "Fichas de catálogo", tool: "Ecommerce Pack", to: "/dashboard/generate/ecommerce_pack" },
-    { id: "ugc_creator", title: "Persona a cámara", tool: "UGC", to: "/dashboard/generate/ugc_creator" },
-    { id: "video_ad_creator", title: "Aviso con guion", tool: "Video Ad Creator", to: "/dashboard/generate/video_ad_creator" },
-    { id: "manual_lab", title: "Probar suelto", tool: "Lab · sin marca", to: "/dashboard/lab" },
+    // «tool» dice qué sale, en palabras comunes (no el nombre interno de la tool).
+    { id: "fashion_reel", title: "Reel de un look", tool: "Video de una prenda puesta", to: "/dashboard/generate/fashion_reel" },
+    { id: "ecommerce_pack", title: "Fichas de catálogo", tool: "Fotos de producto para la tienda", to: "/dashboard/generate/ecommerce_pack" },
+    { id: "ugc_creator", title: "Persona a cámara", tool: "Alguien que habla del producto", to: "/dashboard/generate/ugc_creator" },
+    { id: "video_ad_creator", title: "Aviso con guion", tool: "Video publicitario por escenas", to: "/dashboard/generate/video_ad_creator" },
+    { id: "manual_lab", title: "Probar suelto", tool: "Generar sin la marca", to: "/dashboard/lab" },
 ];
-// En las listas, una corrida del Lab con marca no es «sin marca»: se nombra sólo «Lab».
-const TOOL_NAME: Record<string, string> = { ...Object.fromEntries(ACTIONS.map((a) => [a.id, a.tool])), manual_lab: "Lab", skill: "Claude (skill)" };
+// En las listas, cada corrida se nombra por lo que es («Reel de un look»), no por la tool.
+const TOOL_NAME: Record<string, string> = { ...Object.fromEntries(ACTIONS.map((a) => [a.id, a.title])), manual_lab: "Lab", skill: "Claude (skill)" };
 
 /** «Campaña» (changes/modulos): la pieza editorial con el tablero de la marca. La tarjeta muestra
  *  ese tablero —las imágenes de Pinterest que trajo la marca— y no una pieza generada. */
 function CampaignCard({ brand }: { brand: Brand }) {
     const pins = (brand.moodboards || []).filter((m) => m.source);
     const board = pins[0]?.board;
-    const imgs = (board ? pins.filter((m) => m.board === board) : brand.moodboards || []).slice(0, 4);
+    const all = board ? pins.filter((m) => m.board === board) : brand.moodboards || [];
+    // Cuatro en grilla o una sola entera: con dos o tres, la grilla queda medio vacía.
+    const imgs = all.length >= 4 ? all.slice(0, 4) : all.slice(0, 1);
     return (
-        <Link to="/dashboard/campaigns/new" className="group flex flex-col gap-2.5 no-underline w-[62vw] max-w-[260px] md:w-auto md:max-w-none shrink-0 snap-start md:min-h-0">
-            <div className="relative aspect-[4/5] md:aspect-auto md:flex-1 md:min-h-0 overflow-hidden rounded-[3px] bg-[var(--color-surface-2)] grid grid-cols-2 grid-rows-2 gap-[2px]">
+        <Link to="/dashboard/campaigns/new" className="group flex flex-col gap-2.5 no-underline w-[42vw] max-w-[200px] md:w-auto md:max-w-none shrink-0 snap-start">
+            <div className={`relative aspect-[4/5] overflow-hidden rounded-[3px] bg-[var(--color-surface-2)] grid gap-[2px] ${imgs.length === 4 ? "grid-cols-2 grid-rows-2" : ""}`}>
                 {imgs.map((m) => (
                     <img key={m.id} src={backendUrl(m.imageUrl)} alt="" loading="lazy" className="w-full h-full min-h-0 object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
                 ))}
@@ -43,7 +46,7 @@ function CampaignCard({ brand }: { brand: Brand }) {
             </div>
             <span className="flex flex-col gap-0.5">
                 <span className="text-[14px] text-fg group-hover:underline underline-offset-4 decoration-1">Campaña</span>
-                <span className="text-[12px] text-fg-faint">Fotos editoriales con el tablero</span>
+                <span className="text-[12px] text-fg-faint">Fotos editoriales con su tablero</span>
             </span>
         </Link>
     );
@@ -69,9 +72,9 @@ function ToolCard({ a, preview, brandName }: { a: typeof ACTIONS[number]; previe
     const still = own ? backendUrl(preview!.kind === "video" ? (preview!.poster ?? "") : preview!.url) : cover;
     const playing = own && hover && preview!.kind === "video";
     return (
-        <Link to={a.to} className="group flex flex-col gap-2.5 no-underline w-[62vw] max-w-[260px] md:w-auto md:max-w-none shrink-0 snap-start md:min-h-0"
+        <Link to={a.to} className="group flex flex-col gap-2.5 no-underline w-[42vw] max-w-[200px] md:w-auto md:max-w-none shrink-0 snap-start"
             onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
-            <div className="relative aspect-[4/5] md:aspect-auto md:flex-1 md:min-h-0 overflow-hidden rounded-[3px] bg-[var(--color-surface-2)]">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[3px] bg-[var(--color-surface-2)]">
                 {still
                     ? <img src={still} alt="" loading="lazy" onError={() => setBroken(true)} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
                     // Video propio sin portada (los del Lab, en Fal): el cuadro sale del video.
@@ -97,8 +100,8 @@ const WAVE = [6, 12, 9, 16, 11, 7, 14, 18, 10, 6, 13, 17, 9, 12, 7, 15, 10, 8, 1
 function EditorCard() {
     const clips = ["fashion_reel", "ugc_creator", "ecommerce_pack", "video_ad_creator"].map((k) => COEVO_COVER[k]);
     return (
-        <Link to="/dashboard/editor" className="group flex flex-col gap-2.5 no-underline w-[62vw] max-w-[260px] md:w-auto md:max-w-none shrink-0 snap-start md:min-h-0">
-            <div className="relative aspect-[4/5] md:aspect-auto md:flex-1 md:min-h-0 rounded-[3px] bg-[#141414] overflow-hidden flex flex-col p-3 gap-2.5">
+        <Link to="/dashboard/editor" className="group flex flex-col gap-2.5 no-underline w-[42vw] max-w-[200px] md:w-auto md:max-w-none shrink-0 snap-start">
+            <div className="relative aspect-[4/5] rounded-[3px] bg-[#141414] overflow-hidden flex flex-col p-3 gap-2.5">
                 {/* el cuadro */}
                 <div className="relative flex-1 min-h-0 rounded-[2px] overflow-hidden bg-black">
                     <img src={clips[1]} alt="" className="absolute inset-0 w-full h-full object-cover opacity-90 transition-transform duration-700 group-hover:scale-[1.03]" />
@@ -128,7 +131,7 @@ function EditorCard() {
             </div>
             <span className="flex flex-col gap-0.5">
                 <span className="text-[14px] text-fg group-hover:underline underline-offset-4 decoration-1">Montar un video</span>
-                <span className="text-[12px] text-fg-faint">Editor · clips, textos y música</span>
+                <span className="text-[12px] text-fg-faint">Clips, textos y música</span>
             </span>
         </Link>
     );
@@ -189,7 +192,7 @@ export function ProduccionPage() {
         return () => { alive = false; };
     }, [brandId]);
 
-    const { open = [], ready = [], monthCost = 0, monthCount = 0 } = summary ?? {};
+    const { open = [], ready = [], monthCost = 0 } = summary ?? {};
     const [sending, setSending] = useState<string | null>(null);
     const [sendError, setSendError] = useState<string | null>(null);
     const deliver = async (g: Generation) => {
@@ -205,154 +208,123 @@ export function ProduccionPage() {
 
     if (!activeBrand) return <p className="p-8 text-[14px] text-fg-muted">Elegí una marca arriba.</p>;
 
+    const row = "flex items-center gap-4 py-3 border-b border-[var(--color-edge-subtle)] no-underline";
+    const thumb = "w-10 h-[50px] shrink-0 rounded-[var(--radius-xs)] bg-[var(--color-surface-2)] overflow-hidden";
+    const todo = inbox.length + waiting.length + ready.length + open.length;
+
     return (
-        // Pantalla entera: las tools llenan la parte de arriba (≈60 %), las listas abajo.
-        <div className="md:h-full flex flex-col gap-8 px-4 py-6 md:px-10 md:py-8 md:min-h-0">
+        // Arriba lo que hay que hacer, después las campañas, abajo hacer algo nuevo (regla 2026-12-05).
+        <div className="px-4 py-6 md:px-10 md:py-8 md:h-full md:overflow-y-auto">
             {dialog}
-            <section className="flex flex-col gap-3.5 md:flex-[1.5] md:min-h-0">
-                <p className={`${mono} text-fg-faint`}>Hacer algo nuevo para {activeBrand.name}</p>
-                <div className="flex md:grid gap-4 md:grid-cols-7 overflow-x-auto md:overflow-visible snap-x -mx-4 px-4 md:mx-0 md:px-0 md:flex-1 md:min-h-0">
-                    <CampaignCard brand={activeBrand} />
-                    {ACTIONS.map((a) => <ToolCard key={a.id} a={a} preview={previews[a.id]} brandName={activeBrand.name} />)}
-                    <EditorCard />
-                </div>
-                <p className="text-[12px] text-fg-muted">
-                    Carruseles y piezas gráficas se hacen con Claude (skills) y llegan a <Link to="/dashboard/entregas" className="text-fg">Entregas</Link>.
-                </p>
-            </section>
-
-            <div className="grid gap-10 grid-cols-1 lg:grid-cols-3 md:flex-1 md:min-h-0">
-                <section className="flex flex-col md:min-h-0 md:overflow-y-auto">
-                    <div className="flex items-baseline gap-2.5 pb-2.5 border-b border-edge">
-                        <h2 className="text-[20px] text-fg">Campañas</h2>
-                        <span className="font-mono text-[11px] text-fg-faint">{campaigns.length || ""}</span>
-                        <span className="flex-1" />
-                        {/* Una sola pantalla (modulos C.4): la campaña se arma y se genera en el mismo lugar. */}
-                        <button onClick={() => navigate("/dashboard/campaigns/new")} className="text-[12px] text-fg hover:underline cursor-pointer">+ Nueva</button>
-                    </div>
-                    {campaigns.length === 0 && <p className="py-4 text-[13px] text-fg-faint">Una campaña junta la idea y su tablero: moodboard, luz, locación, planos.</p>}
-                    {campaigns.map((c) => {
-                        const cover = (c.inputs || []).find((i) => i.type === "moodboard" || i.type === "lookfeel")?.url || (c.inputs || [])[0]?.url;
-                        return (
-                            <div key={c.id} className="group flex items-center border-b border-[var(--color-edge-subtle)]">
-                            <Link to={`/dashboard/campaigns/new?id=${encodeURIComponent(c.id)}`} className="flex-1 min-w-0 flex items-center gap-4 py-3 no-underline">
-                                {/* Sin referencias no hay portada: un recuadro vacío no dice nada. */}
-                                {cover && (
-                                    <span className="w-12 h-[60px] shrink-0 rounded-[var(--radius-xs)] bg-[var(--color-surface-2)] overflow-hidden">
-                                        <img src={backendUrl(cover)} alt="" className="w-full h-full object-cover" />
+            <div className="max-w-[1200px] flex flex-col gap-8">
+                {todo > 0 && (
+                    <Bloque title="Para hacer" count={todo} hot first
+                        action={monthCost > 0 ? <span className="font-mono text-[10px] text-fg-faint">Este mes · {usd(monthCost)}</span> : undefined}>
+                        {sendError && <p className="py-2 text-[12px] text-[var(--color-error)]">{sendError}</p>}
+                        <div className="grid gap-x-10 grid-cols-1 lg:grid-cols-2">
+                            {inbox.length > 0 && (
+                                <Link to="/dashboard/bandeja" className={row}>
+                                    <span className={thumb}>
+                                        {inbox[0].files.find((f) => f.kind === "image") && <img src={backendUrl(inbox[0].files.find((f) => f.kind === "image")!.url)} alt="" className="w-full h-full object-cover" />}
                                     </span>
-                                )}
-                                <span className="flex-1 min-w-0 flex flex-col gap-0.5">
-                                    <span className="text-[14px] text-fg truncate">{c.name}</span>
-                                    <span className="text-[12px] text-fg-faint">{(c.inputs || []).length ? `${c.inputs!.length} referencias` : "Sin referencias todavía"} · {c.createdAt ? ago(c.createdAt) : ""}</span>
-                                </span>
-                                <span className="text-[12px] text-fg">Abrir →</span>
-                            </Link>
-                            {/* Borrar: el proyecto y su tablero; las entregas que tenía quedan sin proyecto. */}
-                            <button title="Borrar el proyecto" aria-label={`Borrar el proyecto ${c.name}`}
-                                onClick={async () => {
-                                    if (!(await ask({ title: `¿Borrar el proyecto «${c.name || "sin nombre"}»?`, body: "Se borra su tablero de referencias. Las entregas que tenía no se borran: quedan sin proyecto.", confirm: "Borrar", danger: true }))) return;
-                                    await deleteProject(c.id);
-                                    setCampaigns((l) => l.filter((x) => x.id !== c.id));
-                                }}
-                                className="ml-2 w-8 h-8 shrink-0 flex items-center justify-center rounded-full text-fg-faint hover:text-[var(--color-error)] md:opacity-0 md:group-hover:opacity-100 focus:opacity-100 cursor-pointer"><Trash2 size={13} /></button>
-                            </div>
-                        );
-                    })}
-                </section>
-                <section className="flex flex-col md:min-h-0 md:overflow-y-auto">
-                    <div className="flex items-baseline gap-2.5 pb-2.5 border-b border-edge">
-                        <h2 className="text-[20px] text-fg">Espera una respuesta</h2>
-                        <span className="font-mono text-[11px] text-[var(--color-brand)]">{waiting.length + inbox.length || ""}</span>
-                    </div>
-                    {inbox.length > 0 && (
-                        <Link to="/dashboard/bandeja" className="flex items-center gap-4 py-3 border-b border-[var(--color-edge-subtle)] no-underline">
-                            <span className="w-12 h-[60px] shrink-0 rounded-[var(--radius-xs)] bg-[var(--color-surface-2)] overflow-hidden">
-                                {inbox[0].files.find((f) => f.kind === "image") && <img src={backendUrl(inbox[0].files.find((f) => f.kind === "image")!.url)} alt="" className="w-full h-full object-cover" />}
-                            </span>
-                            <span className="flex-1 min-w-0 flex flex-col gap-0.5">
-                                <span className="text-[14px] text-fg truncate">Material nuevo del cliente</span>
-                                <span className="text-[12px] text-fg-faint">{inbox.length === 1 ? "1 envío" : `${inbox.length} envíos`} · {inbox.reduce((n, i) => n + i.files.length, 0)} archivos</span>
-                            </span>
-                            <span className="text-[12px] text-fg">Ordenar →</span>
-                        </Link>
-                    )}
-                    {waiting.length === 0 && inbox.length === 0 && <p className="py-4 text-[13px] text-fg-faint">Nada pendiente.</p>}
-                    {waiting.map((d) => (
-                        <Link key={d.id} to={`/dashboard/entregas?id=${d.id}`}
-                            className="flex items-center gap-4 py-3 border-b border-[var(--color-edge-subtle)] no-underline">
-                            <span className="w-12 h-[60px] shrink-0 rounded-[var(--radius-xs)] bg-[var(--color-surface-2)] overflow-hidden">
-                                {d.cover && <img src={backendUrl(d.cover)} alt="" className="w-full h-full object-cover" />}
-                            </span>
-                            <span className="flex-1 min-w-0 flex flex-col gap-0.5">
-                                <span className="text-[14px] text-fg truncate">{d.title}</span>
-                                <span className="text-[12px] text-fg-faint">
-                                    {d.status === "cambios" ? "Pidieron cambios" : "Para revisar"}
-                                    {d.openComments ? ` · ${d.openComments} comentarios` : ""} · {d.updatedAt ? ago(d.updatedAt) : ""}
-                                </span>
-                            </span>
-                            <span className="text-[12px] text-fg">Revisar →</span>
-                        </Link>
-                    ))}
-                </section>
-
-                <section className="flex flex-col md:min-h-0 md:overflow-y-auto">
-                    {ready.length > 0 && (
-                        <>
-                            <div className="flex items-baseline gap-2.5 pb-2.5 border-b border-edge">
-                                <h2 className="text-[20px] text-fg">Listo para Entregas</h2>
-                                <span className="font-mono text-[11px] text-fg-faint">{ready.length}</span>
-                            </div>
-                            {sendError && <p className="py-2 text-[12px] text-[var(--color-error)]">{sendError}</p>}
+                                    <span className="flex-1 min-w-0 flex flex-col gap-0.5">
+                                        <span className="text-[14px] text-fg truncate">Material nuevo del cliente</span>
+                                        <span className="text-[12px] text-fg-faint">{inbox.length === 1 ? "1 envío" : `${inbox.length} envíos`} · {inbox.reduce((n, i) => n + i.files.length, 0)} archivos</span>
+                                    </span>
+                                    <span className="text-[12px] text-fg">Ordenar →</span>
+                                </Link>
+                            )}
+                            {waiting.map((d) => (
+                                <Link key={d.id} to={`/dashboard/entregas?id=${d.id}`} className={row}>
+                                    <span className={thumb}>{d.cover && <img src={backendUrl(d.cover)} alt="" className="w-full h-full object-cover" />}</span>
+                                    <span className="flex-1 min-w-0 flex flex-col gap-0.5">
+                                        <span className="text-[14px] text-fg truncate">{d.title}</span>
+                                        <span className={`text-[12px] ${d.status === "cambios" ? "text-[var(--color-brand)]" : "text-fg-faint"}`}>
+                                            {d.status === "cambios" ? "Pidieron cambios" : "Para revisar"}{d.openComments ? ` · ${d.openComments} ${d.openComments === 1 ? "comentario" : "comentarios"}` : ""}{d.updatedAt ? ` · ${ago(d.updatedAt)}` : ""}
+                                        </span>
+                                    </span>
+                                    <span className="text-[12px] text-fg">Revisar →</span>
+                                </Link>
+                            ))}
                             {ready.map((g) => {
                                 const cover = genCover(g);
                                 return (
-                                    <div key={g.id} className="flex items-center gap-4 py-3 border-b border-[var(--color-edge-subtle)]">
-                                        <Link to={`/dashboard/generate/${g.toolId}?gen=${g.id}`} className="w-12 h-[60px] shrink-0 rounded-[var(--radius-xs)] bg-[var(--color-surface-2)] overflow-hidden">
-                                            {cover && <img src={backendUrl(cover)} alt="" className="w-full h-full object-cover" />}
-                                        </Link>
+                                    <div key={g.id} className={row}>
+                                        <Link to={`/dashboard/generate/${g.toolId}?gen=${g.id}`} className={thumb}>{cover && <img src={backendUrl(cover)} alt="" className="w-full h-full object-cover" />}</Link>
                                         <span className="flex-1 min-w-0 flex flex-col gap-0.5">
                                             <span className="text-[14px] text-fg truncate">{g.title}</span>
-                                            <span className="text-[12px] text-fg-faint">{TOOL_NAME[g.toolId] ?? g.toolId} · {ago(g.createdAt)}</span>
+                                            <span className="text-[12px] text-fg-faint">Listo · {TOOL_NAME[g.toolId] ?? g.toolId} · {ago(g.createdAt)}</span>
                                         </span>
-                                        <button onClick={() => deliver(g)} disabled={sending !== null}
-                                            className="text-[12px] text-fg hover:underline cursor-pointer disabled:opacity-40">
+                                        <button onClick={() => deliver(g)} disabled={sending !== null} className="text-[12px] text-fg hover:underline cursor-pointer disabled:opacity-40">
                                             {sending === g.id ? "Mandando…" : "Mandar a Entregas →"}
                                         </button>
                                     </div>
                                 );
                             })}
-                            <div className="h-8 shrink-0" />
-                        </>
-                    )}
-                    <div className="flex flex-wrap items-baseline gap-2.5 pb-2.5 border-b border-edge">
-                        <h2 className="text-[20px] text-fg">Sin terminar</h2>
-                        <span className="font-mono text-[11px] text-fg-faint">{open.length || ""}</span>
-                        <span className="flex-1" />
-                        <span className={`${mono} text-fg-faint`}>Este mes · {monthCount} corridas · {usd(monthCost)}</span>
-                    </div>
-                    {summary === null && <p className="py-4 text-[13px] text-fg-faint">Cargando…</p>}
-                    {summary !== null && open.length === 0 && <p className="py-4 text-[13px] text-fg-faint">No hay corridas abiertas en los últimos {RECENT_DAYS} días.</p>}
-                    {open.map((g) => (
-                        <Link key={g.id} to={`/dashboard/generate/${g.toolId}?gen=${g.id}`}
-                            className="flex items-center gap-4 py-3 border-b border-[var(--color-edge-subtle)] no-underline">
-                            <span className="flex-1 min-w-0 flex flex-col gap-0.5">
-                                <span className="text-[14px] text-fg truncate">{g.title}</span>
-                                <span className="text-[12px] text-fg-faint">{TOOL_NAME[g.toolId] ?? g.toolId} · {ago(g.createdAt)}</span>
-                            </span>
-                            {g.cost?.usd ? <span className="font-mono text-[11px] text-fg-muted">{usd(g.cost.usd)}</span> : null}
-                            <span className="text-[12px] text-fg">Seguir →</span>
-                        </Link>
-                    ))}
-                </section>
-            </div>
+                            {open.map((g) => (
+                                <Link key={g.id} to={`/dashboard/generate/${g.toolId}?gen=${g.id}`} className={row}>
+                                    <span className={thumb} />
+                                    <span className="flex-1 min-w-0 flex flex-col gap-0.5">
+                                        <span className="text-[14px] text-fg truncate">{g.title}</span>
+                                        <span className="text-[12px] text-fg-faint">Sin terminar · {TOOL_NAME[g.toolId] ?? g.toolId} · {ago(g.createdAt)}</span>
+                                    </span>
+                                    <span className="text-[12px] text-fg">Seguir →</span>
+                                </Link>
+                            ))}
+                        </div>
+                    </Bloque>
+                )}
 
-            <p className="shrink-0 text-[12px] text-fg-muted flex flex-wrap gap-x-4 gap-y-1">
-                <span className="text-fg-faint">También:</span>
-                <Link to="/dashboard/campanas" className="text-fg-muted hover:text-fg">Campañas (vista completa)</Link>
-                <Link to="/dashboard/content" className="text-fg-muted hover:text-fg">Todo lo producido</Link>
-                <Link to="/dashboard/generate" className="text-fg-muted hover:text-fg">Todas las tools</Link>
-            </p>
+                <Bloque title="Campañas" count={campaigns.length} first={todo === 0}
+                    action={campaigns.length > 0 ? <Link to="/dashboard/campaigns/new" className={accionChica}>+ Nueva campaña</Link> : undefined}>
+                    {campaigns.length === 0 ? (
+                        <Vacio titulo={`${activeBrand.name} todavía no tiene campañas.`} texto="Una campaña junta la idea y su tablero (moodboard, luz, locación, planos) y de ahí salen las piezas.">
+                            <Link to="/dashboard/campaigns/new" className={botonPrincipal}>+ Nueva campaña</Link>
+                        </Vacio>
+                    ) : (
+                        <div className="grid gap-x-10 grid-cols-1 lg:grid-cols-2">
+                            {campaigns.map((c) => {
+                                const cover = (c.inputs || []).find((i) => i.type === "moodboard" || i.type === "lookfeel")?.url || (c.inputs || [])[0]?.url;
+                                return (
+                                    <div key={c.id} className="group flex items-center border-b border-[var(--color-edge-subtle)]">
+                                        <Link to={`/dashboard/campaigns/new?id=${encodeURIComponent(c.id)}`} className="flex-1 min-w-0 flex items-center gap-4 py-3 no-underline">
+                                            <span className={thumb}>{cover && <img src={backendUrl(cover)} alt="" className="w-full h-full object-cover" />}</span>
+                                            <span className="flex-1 min-w-0 flex flex-col gap-0.5">
+                                                <span className="text-[14px] text-fg truncate">{c.name}</span>
+                                                <span className="text-[12px] text-fg-faint">{(c.inputs || []).length ? `${c.inputs!.length} referencias` : "Sin referencias"}{c.createdAt ? ` · ${ago(c.createdAt)}` : ""}</span>
+                                            </span>
+                                            <span className="text-[12px] text-fg">Abrir →</span>
+                                        </Link>
+                                        {/* Borrar: el proyecto y su tablero; las entregas que tenía quedan sin proyecto. */}
+                                        <button title="Borrar la campaña" aria-label={`Borrar la campaña ${c.name}`}
+                                            onClick={async () => {
+                                                if (!(await ask({ title: `¿Borrar la campaña «${c.name || "sin nombre"}»?`, body: "Se borra su tablero de referencias. Las entregas que tenía no se borran: quedan sin campaña.", confirm: "Borrar", danger: true }))) return;
+                                                await deleteProject(c.id);
+                                                setCampaigns((l) => l.filter((x) => x.id !== c.id));
+                                            }}
+                                            className="ml-2 w-8 h-8 shrink-0 flex items-center justify-center rounded-full text-fg-faint hover:text-[var(--color-error)] md:opacity-0 md:group-hover:opacity-100 focus:opacity-100 cursor-pointer"><Trash2 size={13} /></button>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+                </Bloque>
+
+                <Bloque title={`Hacer algo nuevo para ${activeBrand.name}`}
+                    action={<Link to="/dashboard/generate" className={accionChica}>Todas las herramientas</Link>}>
+                    <div className="flex md:grid gap-4 md:grid-cols-7 overflow-x-auto md:overflow-visible snap-x -mx-4 px-4 md:mx-0 md:px-0">
+                        <CampaignCard brand={activeBrand} />
+                        {ACTIONS.map((a) => <ToolCard key={a.id} a={a} preview={previews[a.id]} brandName={activeBrand.name} />)}
+                        <EditorCard />
+                    </div>
+                </Bloque>
+
+                <p className="pt-5 border-t border-edge text-[12px] flex flex-wrap gap-x-4 gap-y-1">
+                    <span className="text-fg-faint">También:</span>
+                    <Link to="/dashboard/campanas" className="text-fg-muted hover:text-fg">Campañas, vista completa</Link>
+                    <Link to="/dashboard/content" className="text-fg-muted hover:text-fg">Todo lo producido</Link>
+                </p>
+            </div>
         </div>
     );
 }
