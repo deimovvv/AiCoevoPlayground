@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { backendUrl, listCampaigns, listDeliveries, type Brand, type Campaign, type DeliverySummary } from "../../lib/api";
 import type { BlockKey } from "../../components/workspace/BrandBlockEditor";
@@ -29,34 +29,22 @@ const clip = (t: string, max: number) => {
     return cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:.\s]+$/, "") + "…";
 };
 
-function Chips({ b }: { b: Brand }) {
-    const tone = b.dna?.tone || [];
-    if (!tone.length) return null;
-    return (
-        <div className="flex flex-wrap gap-1.5">
-            {tone.slice(0, 5).map((t) => <span key={t} className="h-6 px-2.5 inline-flex items-center rounded-full border border-edge text-[12px] text-fg">{t.toLowerCase()}</span>)}
-        </div>
-    );
-}
-
-function Identity({ colors, fontNames, logo }: Pick<VistaProps, "colors" | "fontNames" | "logo">) {
+function Identity({ colors, fontNames }: Pick<VistaProps, "colors" | "fontNames">) {
     return (
         <span className="inline-flex flex-wrap items-center gap-2 text-[12px] text-fg-muted whitespace-nowrap">
             {colors.slice(0, 6).map((c) => <span key={c.hex + c.name} title={`${c.name} ${c.hex}`} style={{ background: c.hex }} className="h-3.5 w-3.5 rounded-full border border-edge" />)}
             <span>{fontNames.length ? fontNames.join(" / ") : "sin letras"}</span>
-            {!logo && <span className="text-[var(--color-brand)]">· sin logo</span>}
         </span>
     );
 }
 
 function Pending({ pending }: Pick<VistaProps, "pending">) {
-    if (!pending.length) return <span className="text-[12px] text-fg-muted">Claude tiene lo que necesita para producir.</span>;
     return (
         <span className="inline-flex flex-wrap items-center gap-1.5">
-            <span className={`${mono} text-[var(--color-brand)]`}>Falta</span>
+            <span className="text-[13px] text-fg-muted mr-1">Falta cargar:</span>
             {pending.map((t) => (
                 <button key={t.label} onClick={t.actions[0]?.run} disabled={!t.actions.length}
-                    className="h-7 px-2.5 rounded-[var(--radius-sm)] border border-edge text-[12px] text-fg hover:border-fg cursor-pointer disabled:cursor-default disabled:text-fg-muted">
+                    className="h-7 px-2.5 rounded-[var(--radius-sm)] border border-edge text-[12.5px] text-fg hover:border-fg cursor-pointer disabled:cursor-default disabled:text-fg-muted">
                     {t.label}
                 </button>
             ))}
@@ -65,9 +53,29 @@ function Pending({ pending }: Pick<VistaProps, "pending">) {
 }
 
 // ─────────────────────────────── B · Tablero ───────────────────────────────
+// Reglas de pantalla (2026-12-05, Gonzalo): cada bloque con su título y una línea arriba; nada en cero ni
+// vacío repetido (un solo aviso con la acción); arriba, lo que hay que hacer; textos cortos.
 
 const STATE: Record<string, string> = { aprobada: "aprobada", cambios: "con cambios", en_revision: "en revisión" };
 const CAMP: Record<string, string> = { draft: "borrador", generating: "generando", review: "en revisión", approved: "aprobada" };
+
+/** Título de bloque: etiqueta, cantidad (si hay) y una acción a la derecha, con la línea arriba que separa. */
+function Block({ title, count, action, children, first }: { title: string; count?: number; action?: ReactNode; children: ReactNode; first?: boolean }) {
+    return (
+        <section className={first ? "" : "pt-5 border-t border-edge"}>
+            <div className="mb-3 flex items-baseline gap-2">
+                <h2 className={`${mono} text-fg-muted`}>{title}</h2>
+                {!!count && <span className="font-mono text-[10px] text-fg-faint">{count}</span>}
+                {action && <span className="ml-auto">{action}</span>}
+            </div>
+            {children}
+        </section>
+    );
+}
+
+const small = "text-[12px] text-fg-muted hover:text-fg cursor-pointer no-underline";
+// «ALGÜNA · Informe» → «Informe»: la marca ya está arriba.
+const shortTitle = (t: string, brand: string) => t.replace(new RegExp(`^${brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}( y [^·]+)?\\s*·\\s*`, "i"), "");
 
 export function MarcaTablero({ b, oneLine, logo, colors, fontNames, material, pending, edit, brandFont }: VistaProps) {
     const [campaigns, setCampaigns] = useState<Campaign[] | null>(null);
@@ -80,16 +88,22 @@ export function MarcaTablero({ b, oneLine, logo, colors, fontNames, material, pe
         return () => { on = false; };
     }, [b.id]);
 
+    const loaded = campaigns !== null && deliveries !== null;
     const ds = deliveries || [];
+    const camps = campaigns || [];
     const waiting = ds.filter((d) => d.visibility === "cliente" && d.status === "en_revision").length;
     const changes = ds.filter((d) => d.status === "cambios").length;
     const internal = ds.filter((d) => d.visibility === "interna" && d.status !== "aprobada").length;
+    // Sólo lo que no está en cero: cuatro ceros no dicen nada.
     const stats = [
-        { n: changes, label: "con cambios pedidos", hot: changes > 0 },
+        { n: changes, label: "con cambios pedidos", hot: true },
         { n: waiting, label: "esperan al cliente" },
-        { n: internal, label: "sin mandar todavía" },
-        { n: ds.filter((d) => d.status === "aprobada").length, label: "aprobadas" },
-    ];
+        { n: internal, label: "sin mandar" },
+        { n: ds.filter((d) => d.status === "aprobada").length, label: ds.filter((d) => d.status === "aprobada").length === 1 ? "aprobada" : "aprobadas" },
+    ].filter((s) => s.n > 0);
+    const links = (b.workLinks || []).filter((l) => l.kind !== "design-system");
+    const tone = (b.dna?.tone || []).slice(0, 5).map((t) => t.toLowerCase());
+    const newCampaign = <Link to="/dashboard/campaigns/new" className={small}>+ Nueva campaña</Link>;
 
     return (
         <div className="md:h-full md:grid md:grid-cols-[300px_minmax(0,1fr)]">
@@ -99,109 +113,136 @@ export function MarcaTablero({ b, oneLine, logo, colors, fontNames, material, pe
                     {logo && <img src={backendUrl(logo)} alt="" className="h-9 w-auto max-w-[140px] object-contain p-1 mb-3 rounded-[3px] bg-[#f4f3f0]" />}
                     <h1 className="text-[30px] leading-none tracking-[-0.03em] text-fg" style={{ fontFamily: brandFont }}>{b.name}</h1>
                     <button onClick={() => edit("quien")} className="mt-3 block text-left text-[13.5px] leading-snug text-fg-muted cursor-pointer hover:text-fg">
-                        {oneLine ? clip(oneLine, 220) : "Sin descripción. Tocá para escribirla."}
+                        {oneLine ? clip(oneLine, 140) : "Sin descripción. Tocá para escribirla."}
                     </button>
+                    {!!tone.length && <p className="mt-2 text-[12px] text-fg-faint">{tone.join(" · ")}</p>}
                 </div>
-                <Chips b={b} />
-                {/* Los links de la marca (Informe, Estrategia Creativa, Aplicaciones, design system). */}
-                <div className="flex flex-col gap-1.5">
-                    <p className={`${mono} text-fg-faint`}>Links</p>
-                    {b.designSystemUrl && <a href={b.designSystemUrl} target="_blank" rel="noreferrer" className="text-[13px] text-fg underline underline-offset-2 truncate">Design system ↗</a>}
-                    {(b.workLinks || []).filter((l) => l.kind !== "design-system").map((l) => (
-                        <a key={l.id || l.url} href={l.url} target="_blank" rel="noreferrer" className="text-[13px] text-fg underline underline-offset-2 truncate">{l.title} ↗</a>
-                    ))}
-                    <button onClick={() => edit("archivos")} className="self-start text-[12px] text-fg-muted hover:text-fg cursor-pointer">{b.workLinks?.length ? "Editar links" : "+ Sumar links"}</button>
-                </div>
-                <div className="flex flex-col border-t border-edge">
-                    {material.map((m) => (
-                        <button key={m.title} onClick={() => edit(m.key)} className="flex items-center gap-3 py-2.5 border-b border-edge text-left cursor-pointer hover:bg-[var(--color-surface-2)]">
-                            <span className="flex -space-x-2 w-[84px] shrink-0">
-                                {m.urls.slice(0, 3).map((u) => <img key={u} src={backendUrl(u)} alt="" loading="lazy" className={`h-8 w-8 rounded-[3px] object-cover border border-[var(--color-canvas)] ${m.faces ? "object-top" : ""}`} />)}
-                                {!m.urls.length && <span className="h-8 w-8 rounded-[3px] border border-dashed border-edge" />}
-                            </span>
-                            <span className="flex-1 text-[13px] text-fg">{m.title}</span>
-                            <span className="font-mono text-[11px] text-fg-muted">{m.urls.length || "+"}</span>
-                        </button>
-                    ))}
-                </div>
-                <button onClick={() => edit("identidad")} className="self-start cursor-pointer"><Identity colors={colors} fontNames={fontNames} logo={logo} /></button>
-                <Pending pending={pending} />
-            </aside>
 
-            {/* Qué está pasando con la marca. */}
-            <div className="p-5 md:p-7 md:min-h-0 md:overflow-y-auto">
-                <div className="flex items-start justify-between gap-6">
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-x-10 gap-y-4">
-                        {stats.map((s) => (
-                            <Link key={s.label} to="/dashboard/entregas" className="no-underline">
-                                <p className={`text-[34px] leading-none tabular-nums ${s.hot ? "text-[var(--color-brand)]" : s.n ? "text-fg" : "text-fg-faint"}`}>{deliveries ? s.n : "·"}</p>
-                                <p className="mt-1.5 text-[12px] text-fg-muted">{s.label}</p>
-                            </Link>
+                <Block title="Links" action={<button onClick={() => edit("archivos")} className={small}>{links.length ? "Editar" : "+ Sumar"}</button>}>
+                    <div className="flex flex-col gap-1.5">
+                        {b.designSystemUrl && <a href={b.designSystemUrl} target="_blank" rel="noreferrer" className="text-[13px] text-fg no-underline hover:underline truncate">Design system ↗</a>}
+                        {links.map((l) => (
+                            <a key={l.id || l.url} href={l.url} target="_blank" rel="noreferrer" title={l.title} className="text-[13px] text-fg no-underline hover:underline truncate">{shortTitle(l.title, b.name)} ↗</a>
+                        ))}
+                        {!links.length && !b.designSystemUrl && <p className="text-[12px] text-fg-faint">Informe, Estrategia Creativa y Aplicaciones.</p>}
+                    </div>
+                </Block>
+
+                <Block title="Material">
+                    <div className="flex flex-col">
+                        {material.map((m) => (
+                            <button key={m.title} onClick={() => edit(m.key)} className="flex items-center gap-3 h-10 text-left cursor-pointer hover:text-fg group">
+                                <span className="flex-1 text-[13px] text-fg">{m.title}</span>
+                                {m.urls.length ? (
+                                    <span className="flex items-center gap-2">
+                                        <span className="flex -space-x-2">
+                                            {m.urls.slice(0, 3).map((u) => <img key={u} src={backendUrl(u)} alt="" loading="lazy" className={`h-7 w-7 rounded-[3px] object-cover border border-[var(--color-canvas)] ${m.faces ? "object-top" : ""}`} />)}
+                                        </span>
+                                        <span className="w-5 text-right font-mono text-[11px] text-fg-muted">{m.urls.length}</span>
+                                    </span>
+                                ) : <span className="text-[12px] text-fg-faint group-hover:text-fg">+ sumar</span>}
+                            </button>
                         ))}
                     </div>
-                </div>
+                </Block>
 
-                <h2 className="mt-9 mb-3 flex items-baseline gap-2 text-[18px] text-fg">Campañas <span className={`${mono} text-fg-faint`}>{campaigns?.length ?? ""}</span>
-                    <Link to="/dashboard/campaigns/new" className="ml-auto text-[12px] text-fg-muted hover:text-fg no-underline">+ Nueva</Link></h2>
-                {campaigns?.length === 0 && <p className="text-[13px] text-fg-faint">Todavía no hay campañas.</p>}
-                <div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
-                    {(campaigns || []).slice(0, 6).map((c) => {
-                        const own = ds.filter((d) => d.campaignId === c.id);
-                        const cover = own.find((d) => d.cover)?.cover;
-                        return (
-                            <Link key={c.id} to={`/dashboard/campaigns/${c.id}/mesas`}
-                                className="flex gap-3 p-3 rounded-[var(--radius-md)] border border-edge bg-[var(--color-surface-1)] no-underline hover:border-fg transition-colors">
-                                {cover ? <img src={backendUrl(cover)} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-[3px] object-cover" />
-                                    : <span className="h-14 w-14 shrink-0 rounded-[3px] bg-[var(--color-surface-2)]" />}
-                                <span className="min-w-0 flex flex-col justify-center">
-                                    <span className="text-[14px] font-medium text-fg truncate">{c.name}</span>
-                                    <span className="mt-0.5 text-[12px] text-fg-muted">{CAMP[c.status] ?? c.status}{own.length ? ` · ${own.length} ${own.length === 1 ? "entrega" : "entregas"}` : ""}</span>
-                                </span>
-                            </Link>
-                        );
-                    })}
-                </div>
+                <Block title="Identidad" action={<button onClick={() => edit("identidad")} className={small}>Editar</button>}>
+                    <Identity colors={colors} fontNames={fontNames} />
+                </Block>
+            </aside>
 
-                <h2 className="mt-9 mb-3 flex items-baseline gap-2 text-[18px] text-fg">Últimas entregas <span className={`${mono} text-fg-faint`}>{deliveries?.length ?? ""}</span>
-                    <Link to="/dashboard/entregas" className="ml-auto text-[12px] text-fg-muted hover:text-fg no-underline">Ver todas</Link></h2>
-                {deliveries?.length === 0 && <p className="text-[13px] text-fg-faint">Todavía no hay entregas.</p>}
-                <div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(180px,1fr))]">
-                    {ds.slice(0, 8).map((d) => (
-                        <Link key={d.id} to={`/dashboard/entregas?id=${d.id}`}
-                            className="block rounded-[var(--radius-md)] overflow-hidden border border-edge bg-[var(--color-surface-1)] no-underline hover:border-fg transition-colors">
-                            {d.cover ? <img src={backendUrl(d.cover)} alt="" loading="lazy" className="w-full aspect-[4/3] object-cover" />
-                                : <span className="block w-full aspect-[4/3] bg-[var(--color-surface-2)]" />}
-                            <span className="block px-3 py-2.5">
-                                <span className="block text-[13px] text-fg truncate">{d.title}</span>
-                                <span className={`block mt-0.5 text-[11.5px] ${d.status === "cambios" ? "text-[var(--color-brand)]" : "text-fg-muted"}`}>
-                                    {d.visibility === "interna" && d.status !== "aprobada" ? "interna" : STATE[d.status] ?? d.status}{d.openComments ? ` · ${d.openComments} ${d.openComments === 1 ? "comentario" : "comentarios"}` : ""}
-                                </span>
-                            </span>
-                        </Link>
-                    ))}
-                </div>
-
-                {b.strategy?.claim && (
-                    <>
-                        <h2 className="mt-9 mb-3 text-[18px] text-fg">Estrategia</h2>
-                        <p className="text-[20px] leading-tight tracking-[-0.02em] text-fg max-w-[60ch]">{b.strategy.claim}{b.strategy.hashtag && <span className="text-fg-muted"> {b.strategy.hashtag}</span>}</p>
-                        {b.strategy.enemy && <p className="mt-2 text-[13px] text-fg-muted max-w-[70ch]">Contra: {clip(b.strategy.enemy, 160)}</p>}
-                        {!!b.strategy.angles?.length && (
-                            <div className="mt-3 flex flex-wrap gap-1.5">
-                                {b.strategy.angles.map((a) => <span key={a.name} title={a.purpose} className="h-6 px-2 inline-flex items-center rounded-full border border-edge text-[11.5px] text-fg-muted">{a.name}</span>)}
+            {/* Qué está pasando con la marca: primero lo que hay que hacer. */}
+            <div className="p-5 md:p-7 md:min-h-0 md:overflow-y-auto">
+                <div className="max-w-[1100px] flex flex-col gap-7">
+                    {(pending.length > 0 || changes > 0) && (
+                        <Block title="Para hacer" first>
+                            <div className="flex flex-col gap-2">
+                                {changes > 0 && (
+                                    <Link to="/dashboard/entregas" className="text-[14px] text-[var(--color-brand)] no-underline hover:underline">
+                                        {changes} {changes === 1 ? "entrega con cambios pedidos" : "entregas con cambios pedidos"} →
+                                    </Link>
+                                )}
+                                {pending.length > 0 && <Pending pending={pending} />}
                             </div>
-                        )}
-                    </>
-                )}
+                        </Block>
+                    )}
 
-                {!!b.learnedRules?.length && (
-                    <>
-                        <h2 className="mt-9 mb-3 text-[18px] text-fg">Lo que ya aprendimos</h2>
-                        <ul className="flex flex-col gap-1.5 max-w-[70ch]">
-                            {b.learnedRules.slice(0, 5).map((r, i) => <li key={i} className="text-[13px] text-fg leading-snug">— {r.text}</li>)}
-                        </ul>
-                    </>
-                )}
+                    {!loaded && <p className="text-[13px] text-fg-faint">Cargando…</p>}
+
+                    {/* Sin campañas ni entregas: un solo aviso, con la acción. */}
+                    {loaded && !camps.length && !ds.length && (
+                        <Block title="Campañas" first={!pending.length}>
+                            <div className="py-8 flex flex-col items-start gap-3">
+                                <p className="text-[15px] text-fg">{b.name} todavía no tiene campañas.</p>
+                                <p className="text-[13px] text-fg-muted max-w-[52ch]">Las piezas arrancan en una campaña: ahí se suben las referencias, se arman las mesas y salen las entregas.</p>
+                                <Link to="/dashboard/campaigns/new" className="mt-1 h-9 px-4 inline-flex items-center rounded-[var(--radius-md)] border border-fg text-[13px] text-fg no-underline hover:bg-[var(--color-surface-2)]">+ Nueva campaña</Link>
+                            </div>
+                        </Block>
+                    )}
+
+                    {loaded && camps.length > 0 && (
+                        <Block title="Campañas" count={camps.length} action={newCampaign}>
+                            <div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
+                                {camps.slice(0, 6).map((c) => {
+                                    const own = ds.filter((d) => d.campaignId === c.id);
+                                    const cover = own.find((d) => d.cover)?.cover;
+                                    return (
+                                        <Link key={c.id} to={`/dashboard/campaigns/${c.id}/mesas`}
+                                            className="flex gap-3 p-3 rounded-[var(--radius-md)] border border-edge bg-[var(--color-surface-1)] no-underline hover:border-fg transition-colors">
+                                            {cover ? <img src={backendUrl(cover)} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-[3px] object-cover" />
+                                                : <span className="h-14 w-14 shrink-0 rounded-[3px] bg-[var(--color-surface-2)]" />}
+                                            <span className="min-w-0 flex flex-col justify-center">
+                                                <span className="text-[14px] font-medium text-fg truncate">{c.name}</span>
+                                                <span className="mt-0.5 text-[12px] text-fg-muted">{CAMP[c.status] ?? c.status}{own.length ? ` · ${own.length} ${own.length === 1 ? "entrega" : "entregas"}` : ""}</span>
+                                            </span>
+                                        </Link>
+                                    );
+                                })}
+                            </div>
+                            {camps.length > 6 && <Link to="/dashboard/campaigns" className={`mt-3 inline-block ${small}`}>Ver las {camps.length}</Link>}
+                        </Block>
+                    )}
+
+                    {loaded && ds.length > 0 && (
+                        <Block title="Últimas entregas" count={ds.length} action={<Link to="/dashboard/entregas" className={small}>Ver todas</Link>}>
+                            {stats.length > 0 && (
+                                <p className="-mt-1 mb-3 text-[13px] text-fg-muted">
+                                    {stats.map((s, i) => <span key={s.label}>{i > 0 && " · "}<span className={s.hot ? "text-[var(--color-brand)]" : "text-fg"}>{s.n}</span> {s.label}</span>)}
+                                </p>
+                            )}
+                            <div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(180px,1fr))]">
+                                {ds.slice(0, 8).map((d) => (
+                                    <Link key={d.id} to={`/dashboard/entregas?id=${d.id}`}
+                                        className="block rounded-[var(--radius-md)] overflow-hidden border border-edge bg-[var(--color-surface-1)] no-underline hover:border-fg transition-colors">
+                                        {d.cover ? <img src={backendUrl(d.cover)} alt="" loading="lazy" className="w-full aspect-[4/3] object-cover" />
+                                            : <span className="block w-full aspect-[4/3] bg-[var(--color-surface-2)]" />}
+                                        <span className="block px-3 py-2.5">
+                                            <span className="block text-[13px] text-fg truncate">{d.title}</span>
+                                            <span className={`block mt-0.5 text-[11.5px] ${d.status === "cambios" ? "text-[var(--color-brand)]" : "text-fg-muted"}`}>
+                                                {d.visibility === "interna" && d.status !== "aprobada" ? "interna" : STATE[d.status] ?? d.status}{d.openComments ? ` · ${d.openComments} ${d.openComments === 1 ? "comentario" : "comentarios"}` : ""}
+                                            </span>
+                                        </span>
+                                    </Link>
+                                ))}
+                            </div>
+                        </Block>
+                    )}
+
+                    {b.strategy?.claim && (
+                        <Block title="Estrategia">
+                            <p className="text-[20px] leading-tight tracking-[-0.02em] text-fg max-w-[60ch]">{b.strategy.claim}{b.strategy.hashtag && <span className="text-fg-muted"> {b.strategy.hashtag}</span>}</p>
+                            {b.strategy.enemy && <p className="mt-2 text-[13px] text-fg-muted max-w-[70ch]">Contra: {clip(b.strategy.enemy, 160)}</p>}
+                        </Block>
+                    )}
+
+                    {!!b.learnedRules?.length && (
+                        <Block title="Lo que ya aprendimos" count={b.learnedRules.length}>
+                            <ul className="flex flex-col gap-1.5 max-w-[70ch]">
+                                {b.learnedRules.slice(0, 5).map((r, i) => <li key={i} className="text-[13px] text-fg leading-snug">— {r.text}</li>)}
+                            </ul>
+                        </Block>
+                    )}
+                </div>
             </div>
         </div>
     );
