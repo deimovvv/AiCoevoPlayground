@@ -151,7 +151,8 @@ export function MarcaPage({ readOnly = false }: { readOnly?: boolean }) {
     // El cliente no ve alarmas ni bloques vacíos: sólo lo que ya sabemos de su marca.
     const miss = (v: true | null) => (readOnly ? null : v);
     const speaks = !!(dna.tone?.length || dna.forbidden_words?.length);
-    const showStrategy = !readOnly || !!b.strategy?.claim || !!b.learnedRules?.length;
+    // Estrategia y reglas: sólo si hay algo, o si es plan mensual y le falta (regla 2026-12-05: nada vacío).
+    const showStrategy = !!b.strategy?.claim || !!b.learnedRules?.length || (!readOnly && b.workType === "plan");
 
     // Lo que le falta para que Claude produzca bien, en orden. Sólo lo que toda marca necesita;
     // productos, personas y formatos no son obligatorios (una clínica no tiene prendas).
@@ -250,11 +251,9 @@ export function MarcaPage({ readOnly = false }: { readOnly?: boolean }) {
                 {/* ── Qué le falta: una lista con su acción, no un contador ── */}
                 {!readOnly && (
                     <section className="md:mt-auto flex flex-col">
-                        <div className="flex items-baseline justify-between pb-2 border-b border-edge">
-                            <p className={`${mono} text-fg-muted`}>{pending.length ? "Para completar" : "Completa"}</p>
-                            <span className="font-mono text-[11px] text-fg-faint">{todo.length - pending.length} de {todo.length}</span>
+                        <div className="pb-2 border-b border-edge">
+                            <p className={`${mono} text-fg-muted`}>{pending.length ? "Para completar" : "Sumar a la memoria"}</p>
                         </div>
-                        {pending.length === 0 && <p className="py-3 text-[13px] text-fg-muted">Claude tiene lo que necesita para producir. Lo que sumes mejora la próxima pieza.</p>}
                         {pending.map((t) => (
                             <div key={t.label} className="py-3 border-b border-edge flex flex-col gap-2">
                                 <p className="text-[13.5px] text-fg">{t.label} <span className="text-fg-faint">· {t.why}</span></p>
@@ -266,15 +265,11 @@ export function MarcaPage({ readOnly = false }: { readOnly?: boolean }) {
                         {!hasRefs && (
                             <div className="py-3 border-b border-edge flex flex-col gap-2">
                                 <p className="text-[13.5px] text-fg">Referencias <span className="text-fg-faint">· opcional · imágenes que les gustan</span></p>
-                                <p className="text-[12px] text-fg-faint">«Traer imágenes» las copia a Studio. «Guardar link» deja sólo el link, para Drive u otro lugar.</p>
                                 <div className="flex flex-wrap gap-1.5">
                                     <button onClick={() => setEditing("material")} className={btn}>Traer imágenes</button>
                                     <button onClick={() => setEditing("archivos")} className={btn}>Guardar link</button>
                                 </div>
                             </div>
-                        )}
-                        {todo.length - pending.length > 0 && pending.length > 0 && (
-                            <p className="pt-2.5 text-[12px] text-fg-faint">Listo: {todo.filter((t) => t.done).map((t) => t.label.toLowerCase()).join(", ")}.</p>
                         )}
                         <input ref={pdfRef} type="file" accept="application/pdf" hidden onChange={async (e) => {
                             const f = e.target.files?.[0];
@@ -338,9 +333,8 @@ export function MarcaPage({ readOnly = false }: { readOnly?: boolean }) {
 
                 {/* Estrategia y lo aprendido: qué dice la marca este mes y qué ya no hay que corregirle. */}
                 {showStrategy && <Card title="Estrategia y lo aprendido"
-                    hint={readOnly ? undefined : plan ? "Plan mensual: cada pieza responde a un ángulo y va al calendario." : "Por proyectos: la estrategia es contexto; cada proyecto es su propio ángulo."}
                     missing={miss(plan && !b.strategy?.claim ? true : null)}>
-                    <div className="grid gap-5 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+                    <div className={`grid gap-5 ${b.learnedRules?.length ? "md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]" : ""}`}>
                         <div className="min-w-0">
                             {b.strategy?.claim ? (
                                 <>
@@ -354,16 +348,16 @@ export function MarcaPage({ readOnly = false }: { readOnly?: boolean }) {
                                         </div>
                                     )}
                                 </>
-                            ) : <Empty>{plan ? "Sin estrategia: la arma Dirección (auditoría → mercado → spec de campaña) y Claude la carga." : "Sin estrategia cargada. En proyectos no hace falta: cada encargo trae su brief."}</Empty>}
+                            ) : plan ? <Empty>Sin estrategia todavía: la carga Claude cuando Dirección la aprueba.</Empty> : null}
                         </div>
-                        <div className="min-w-0">
-                            <p className={`${mono} text-fg-faint`}>Reglas aprendidas · {b.learnedRules?.length ?? 0}</p>
-                            {b.learnedRules?.length ? (
+                        {!!b.learnedRules?.length && (
+                            <div className="min-w-0">
+                                <p className={`${mono} text-fg-faint`}>Reglas aprendidas · {b.learnedRules.length}</p>
                                 <ul className="mt-2 flex flex-col gap-1.5">
                                     {b.learnedRules.slice(0, 4).map((r, i) => <li key={i} className="text-[13px] text-fg leading-snug">— {r.text}</li>)}
                                 </ul>
-                            ) : <p className="mt-2 text-[13px] text-fg-faint leading-relaxed">{readOnly ? "Todavía ninguna." : "Lo que la marca corrige tres veces se vuelve regla. Se ve en Entregas → Aprendizaje."}</p>}
-                        </div>
+                            </div>
+                        )}
                     </div>
                 </Card>}
 

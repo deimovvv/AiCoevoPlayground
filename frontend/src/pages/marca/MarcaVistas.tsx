@@ -102,6 +102,7 @@ export function MarcaTablero({ b, oneLine, logo, colors, fontNames, material, pe
                         {oneLine ? clip(oneLine, 140) : "Sin descripción. Tocá para escribirla."}
                     </button>
                     {!!tone.length && <p className="mt-2 text-[12px] text-fg-faint">{tone.join(" · ")}</p>}
+                    <Link to="?vista=ficha" className="mt-3 inline-block text-[12.5px] text-fg no-underline hover:underline">Ver la marca completa →</Link>
                 </div>
 
                 <Bloque title="Links" action={<button onClick={() => edit("archivos")} className={small}>{links.length ? "Editar" : "+ Sumar"}</button>}>
