@@ -1,4 +1,4 @@
-"""Prueba de punta a punta del conector de Claude (studio-en-claude, paso 1). Con la API local en :8001 y el MCP (http.mjs) corriendo:
+"""Prueba de punta a punta del conector de Claude (studio-en-claude, pasos 1 y 3). Con la API local en :8001 y el MCP (http.mjs) corriendo:
     cd backend && .venv/bin/python scripts/probar_conector.py
 No genera nada ni gasta: registra una app de prueba, autoriza como admin local y llama a listar_marcas."""
 import base64, hashlib, json, re, secrets, sys
@@ -46,10 +46,28 @@ init = rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "
 ok(init.status_code == 200 and init.json()["result"]["serverInfo"]["name"] == "coevo-studio", "MCP: initialize")
 names = sorted(t["name"] for t in rpc("tools/list", i=2).json()["result"]["tools"])
 print("    herramientas:", names)
-ok("listar_marcas" in names and "subir_entrega" not in names and "bajar_archivo" not in names, "remoto: sólo las de leer")
+ok("listar_marcas" in names and "subir_entrega" in names and "pedir_subida" in names and "bajar_archivo" not in names,
+   "remoto como equipo: leer + escribir (sin bajar_archivo)")
 res = rpc("tools/call", {"name": "listar_marcas", "arguments": {}}, i=3).json()["result"]
 marcas = json.loads(res["content"][0]["text"])["marcas"]
 ok(not res.get("isError") and len(marcas) > 0, f"listar_marcas como admin local: {len(marcas)} marcas")
+# Paso 3: subir desde la compu de la persona (pedir_subida → curl → subir_entrega con `subida:…`).
+call = lambda name, args, i: rpc("tools/call", {"name": name, "arguments": args}, i=i).json()["result"]
+res = call("subir_entrega", {"marca": "__sandbox__", "titulo": "x", "archivos": ["/tmp/no-esta.png"]}, 4)
+ok(res.get("isError") and "pedir_subida" in res["content"][0]["text"], "ruta local en el remoto: avisa que use pedir_subida")
+sub = json.loads(call("pedir_subida", {}, 5)["content"][0]["text"])
+ok("/subida/" in sub["link"] and "curl" in sub["comando"], "pedir_subida: link y comando")
+png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
+up = httpx.post(sub["link"].replace(urlparse(sub["link"]).netloc, urlparse(B).netloc).replace("https://", "http://"),
+                files=[("files", ("lamina 1.png", png, "image/png")), ("files", ("lamina-2.png", png, "image/png"))], timeout=60)
+refs = up.json().get("archivos", [])
+ok(up.status_code == 200 and len(refs) == 2 and refs[0].endswith("/lamina-1.png"), f"curl al link: {len(refs)} referencias")
+ok(httpx.post(B + "/subida/" + "x" * 32, files=[("files", ("a.png", png))]).status_code == 404, "ticket inventado: 404")
+res = call("subir_entrega", {"marca": "__sandbox__", "titulo": "Prueba del conector (borrar)", "archivos": refs, "tipo": "imagenes"}, 6)
+d = json.loads(res["content"][0]["text"]) if not res.get("isError") else {}
+ok(not res.get("isError") and d.get("id"), "subir_entrega con las referencias: entrega creada" + ("" if d.get("id") else f" — {res['content'][0]['text']}"))
+if d.get("id"):
+    c.delete(f"/api/deliveries/{d['id']}")
 r2 = c.post("/oauth/token", data={"grant_type": "refresh_token", "refresh_token": tok["refresh_token"], "client_id": cid})
 ok(r2.status_code == 200, "refresh → token nuevo")
 ok(c.post("/oauth/token", data={"grant_type": "refresh_token", "refresh_token": tok["refresh_token"]}).status_code == 400, "el refresh viejo ya no sirve (rota)")

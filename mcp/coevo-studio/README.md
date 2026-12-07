@@ -17,9 +17,12 @@ Por qué existe: `openspec/changes/studio-v2/design.md` §8.
 | `proyectos_video` / `ver_proyecto_video` / `guardar_proyecto_video` | timelines guardados en Studio (con versión: 409 si cambió) |
 | `ver_entregas` / `ver_entrega` | entregas de la marca y sus comentarios (lámina + punto + ronda) |
 | `subir_entrega` / `nueva_ronda` / `resolver_comentario` | subir una pieza a Entregas, subir la versión corregida, cerrar comentarios |
+| `pedir_subida` | sólo en el remoto (`/mcp`): link de 30 min para subir archivos de tu compu con curl; devuelve `subida:…` para pasar a `subir_entrega` / `nueva_ronda` / `subir_a_mesa` |
 | `registrar_costo` | anotar en Studio lo que costó una generación hecha desde una skill (suma al gasto del mes de la marca, aparece como «Claude (skill)») |
 
 El circuito completo, explicado: [docs/guias/como-funciona-studio-online.md](../../docs/guias/como-funciona-studio-online.md).
+
+En el remoto (`https://app.coevoagency.com/mcp`, cada uno con su login): leer, todos; escribir, sólo equipo; `bajar_archivo`, sólo en el local.
 
 ## Instalación (una vez por máquina)
 

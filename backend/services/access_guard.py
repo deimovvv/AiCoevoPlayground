@@ -17,6 +17,8 @@ pública), la app no muestra nada igual.
   `/oauth/token` y `/mcp` pasan sin JWT de Access (claude.ai llama desde la nube de Anthropic). `/mcp` exige
   su propio token. Un pedido con `Authorization: Bearer stk_…` válido entra como el mail de quien lo
   autorizó, y `roles.py` le aplica su rol como a cualquiera; si el token no sirve, 401.
+- `/subida/<ticket>`: recibe archivos de la compu de quien usa el conector (routers/subidas.py). La llave es
+  el ticket (30 minutos, lo pide alguien del equipo); sin ticket válido, 404.
 """
 
 import logging
@@ -32,7 +34,7 @@ from services import oauth
 
 log = logging.getLogger("access_guard")
 OPEN_PATHS = {"/api/health", "/", "/oauth/register", "/oauth/token", "/mcp"}
-OPEN_PREFIXES = ("/puerta/", "/.well-known/oauth-")
+OPEN_PREFIXES = ("/puerta/", "/.well-known/oauth-", "/subida/")
 
 
 class AccessGuard:
