@@ -10,15 +10,24 @@ import { tmpdir } from "node:os";
 import { BASE, api, download, findBrand, brandBlocks, brandSummary, filesForm } from "./studio.mjs";
 
 
-// Paso 1 del remoto: leer. Las de escribir se suman en el paso 3 (sólo equipo); bajar_archivo no aplica
-// (en claude.ai no hay disco).
+// Remoto, paso 1: leer (todos, cada uno ve lo suyo por roles.py).
 export const REMOTE_TOOLS = new Set(["listar_marcas", "ver_marca", "ver_entregas", "ver_entrega", "ver_campanas", "ver_campana", "ver_poses", "ver_mesas"]);
+// Remoto, paso 3: escribir, sólo equipo (a un cliente no se le registran; igual la API lo frena).
+// Los archivos entran por pedir_subida. bajar_archivo queda sólo en el local (el remoto no tiene el disco de nadie).
+export const REMOTE_TEAM_TOOLS = new Set(["pedir_subida", "subir_entrega", "nueva_ronda", "guardar_ficha", "renombrar_entrega",
+    "resolver_comentario", "clasificar_comentario", "planificar_entrega", "crear_mesa", "subir_a_mesa", "poner_en_cuadro",
+    "registrar_costo", "ver_notas_cliente", "marcar_nota_resuelta", "ver_generaciones", "proyectos_video", "ver_proyecto_video",
+    "guardar_proyecto_video"]);
+const REMOTE_ONLY = new Set(["pedir_subida"]);
 
-export function registerTools(server, { remote = false } = {}) {
+const ARCHIVOS = "rutas locales; en el conector remoto (app.coevoagency.com/mcp), las referencias `subida:…` que devolvió el curl de pedir_subida";
+
+export function registerTools(server, { remote = false, team = false } = {}) {
 
 const ok = (data) => ({ content: [{ type: "text", text: typeof data === "string" ? data : JSON.stringify(data, null, 2) }] });
 const tool = (name, description, schema, fn) => {
-    if (remote && !REMOTE_TOOLS.has(name)) return;
+    if (remote && !REMOTE_TOOLS.has(name) && !(team && REMOTE_TEAM_TOOLS.has(name))) return;
+    if (!remote && REMOTE_ONLY.has(name)) return;
     server.tool(name, description, schema, async (args) => {
         try { return ok(await fn(args)); } catch (e) { return { isError: true, content: [{ type: "text", text: e.message }] }; }
     });
@@ -59,6 +68,21 @@ tool("bajar_archivo",
         carpeta: z.string().optional().describe("carpeta destino; por defecto una temporal"),
     },
     async ({ url, carpeta }) => ({ ruta: await download(url, carpeta || join(tmpdir(), "coevo-studio")) }));
+
+tool("pedir_subida",
+    "Para subir archivos de la compu de la persona (este conector corre en el servidor y no ve su disco). Devuelve un link que vale 30 minutos " +
+    "y el comando curl: correrlo en la terminal con las rutas reales (un -F por archivo, hasta 95 MB cada uno). El curl responde una referencia " +
+    "`subida:…` por archivo, en el mismo orden: ésas se pasan en `archivos` y `fuente` de subir_entrega, nueva_ronda o subir_a_mesa. " +
+    "Sin terminal (claude.ai en la web) no se puede: subir la pieza desde Studio.",
+    {},
+    async () => {
+        const t = await api("/api/subidas", { method: "POST" });
+        return {
+            link: t.url, vence_en_minutos: t.vence_en_minutos, limite_mb: t.limite_mb,
+            comando: `curl -sS -F "files=@/ruta/lamina-1.png" -F "files=@/ruta/lamina-2.png" ${t.url}`,
+            despues: "Pasar las referencias `subida:…` que devuelve el curl, en orden, a subir_entrega / nueva_ronda / subir_a_mesa.",
+        };
+    });
 
 tool("ver_poses",
     "Poses curadas de Coevo (maniquí gris: se copia postura y encuadre, nunca la ropa), para todas las marcas.",
@@ -169,12 +193,12 @@ tool("subir_a_mesa",
     "(ej. «Medio caminando, gira a cámara. Usé la foto de catálogo del saco; descarté una que cortaba la cara»). Lo ve todo el equipo; el cliente no.",
     {
         mesa_id: z.string(),
-        archivos: z.array(z.string()).min(1).max(24).describe("rutas locales (png/jpg/webp/mp4)"),
+        archivos: z.array(z.string()).min(1).max(24).describe(`png/jpg/webp/mp4: ${ARCHIVOS}`),
         pedido: z.string().max(1200).describe("qué se pidió y qué decidiste, corto"),
         motor: z.string().max(60).optional().describe("con qué se generó, ej. 'Nano Banana 2'"),
     },
     async ({ mesa_id, archivos, pedido, motor }) => {
-        const form = filesForm({ prompt: pedido, via: "claude", engine: motor }, archivos);
+        const form = await filesForm({ prompt: pedido, via: "claude", engine: motor }, archivos);
         const m = await api(`/api/mesas/${encodeURIComponent(mesa_id)}/tandas`, { method: "POST", form });
         const t = m.tandas[0];
         return { mesa: m.name, tanda: t.id, imagenes: t.items.map((i) => ({ id: i.id, url: i.url })), ver_en: `${BASE}/dashboard/mesas/${m.id}` };
@@ -229,12 +253,12 @@ tool("ver_entrega",
 
 tool("subir_entrega",
     "Sube una pieza terminada a Entregas de la marca para que la vean y comenten. `archivos` son las láminas EN ORDEN " +
-    "(png/jpg/webp/mp4, rutas locales); `fuente` es el archivo editable (ej. el HTML del carrusel) para poder corregir después. " +
+    "(png/jpg/webp/mp4: rutas locales, o en el conector remoto las referencias de pedir_subida); `fuente` es el archivo editable (ej. el HTML del carrusel) para poder corregir después. " +
     "Queda INTERNA: la ve sólo el equipo; mandarla al cliente lo decide una persona desde Studio. Subir sólo con el OK de la persona.",
     {
         marca: z.string(),
         titulo: z.string(),
-        archivos: z.array(z.string()).min(1).describe("rutas locales, en el orden en que se ven"),
+        archivos: z.array(z.string()).min(1).describe(`en el orden en que se ven: ${ARCHIVOS}`),
         tipo: z.enum(["carrusel", "video", "imagenes", "storyboard"]).optional(),
         etiquetas: z.array(z.string()).optional().describe("nombre de cada lámina, mismo orden (ej. Portada). En un storyboard no hace falta: los cuadros se numeran #1, #2…"),
         cuadros: z.array(z.object({
@@ -242,7 +266,7 @@ tool("subir_entrega",
             tiempo: z.string().optional().describe("ej. '0,0–1,5 s'"),
             texto: z.string().optional().describe("qué pasa en el cuadro, una frase"),
         })).optional().describe("sólo con tipo storyboard: uno por archivo, en el mismo orden"),
-        fuente: z.string().optional().describe("ruta local de la fuente editable"),
+        fuente: z.string().optional().describe(`la fuente editable: ${ARCHIVOS}`),
         nota: z.string().optional().describe("qué es y qué hay que mirar"),
         plantilla: z.string().optional().describe("plantilla y versión usadas, ej. 'carrusel-v1'"),
         campana_id: z.string().optional().describe("id de la campaña (ver_campanas), si la pieza es parte de una"),
@@ -254,7 +278,7 @@ tool("subir_entrega",
         if (cuadros && tipo !== "storyboard") throw new Error("`cuadros` va sólo con tipo storyboard.");
         if (cuadros && cuadros.length !== archivos.length) throw new Error(`Hay ${archivos.length} archivos y ${cuadros.length} cuadros: tiene que ser uno por archivo.`);
         const frames = cuadros ? JSON.stringify(cuadros.map((c) => ({ clip: c.clip, time: c.tiempo, caption: c.texto }))) : undefined;
-        const form = filesForm({ title: titulo, kind: tipo, note: nota, template: plantilla, labels: etiquetas?.join("|"), campaignId: campana_id, stage: etapa, angle: angulo, frames }, archivos, fuente);
+        const form = await filesForm({ title: titulo, kind: tipo, note: nota, template: plantilla, labels: etiquetas?.join("|"), campaignId: campana_id, stage: etapa, angle: angulo, frames }, archivos, fuente);
         const d = await api(`/api/brands/${encodeURIComponent(b.id)}/deliveries`, { method: "POST", form });
         return { ...entregaCorta(d), ver_en: `${BASE}/dashboard/entregas?id=${d.id}` };
     });
@@ -264,13 +288,13 @@ tool("nueva_ronda",
     "Después, marcar como resueltos los comentarios aplicados con resolver_comentario.",
     {
         id: z.string(),
-        archivos: z.array(z.string()).min(1),
+        archivos: z.array(z.string()).min(1).describe(`en orden: ${ARCHIVOS}`),
         etiquetas: z.array(z.string()).optional(),
-        fuente: z.string().optional(),
+        fuente: z.string().optional().describe(ARCHIVOS),
         nota: NOTA.optional(),
     },
     async ({ id, archivos, etiquetas, fuente, nota }) => {
-        const form = filesForm({ note: nota, labels: etiquetas?.join("|") }, archivos, fuente);
+        const form = await filesForm({ note: nota, labels: etiquetas?.join("|") }, archivos, fuente);
         const d = entregaCorta(await api(`/api/deliveries/${encodeURIComponent(id)}/round`, { method: "POST", form }));
         return { ...d, aviso: "Quedó INTERNA: el cliente no la ve hasta que alguien del equipo la revise y la mande desde Entregas." };
     });

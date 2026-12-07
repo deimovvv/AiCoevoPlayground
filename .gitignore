@@ -39,6 +39,7 @@ lerna-debug.log*
 #  los assets locales de cada uno. brands.json se re-seedea solo si falta — ver
 #  brands.load_brands(). action_presets.json y system_voices.json siguen en git como
 #  seed compartido.)
+backend/data/subidas/
 backend/data/avatars/
 backend/data/products/
 backend/data/clothing/

@@ -21,6 +21,20 @@ const API = (process.env.STUDIO_API_URL || "http://127.0.0.1:8000").replace(/\/$
 
 const json = (res, status, body) => { res.writeHead(status, { "Content-Type": "application/json" }); res.end(JSON.stringify(body)); };
 
+// Rol de quien trae el token (equipo/admin → también las de escribir). Se recuerda un minuto por token.
+const roles = new Map();
+async function isTeam(token) {
+    const hit = roles.get(token);
+    if (hit && Date.now() - hit.at < 60_000) return hit.team;
+    let team = false;
+    try {
+        const r = await fetch(`${API}/api/me`, { headers: { Authorization: `Bearer ${token}` } });
+        if (r.ok) team = ["admin", "equipo"].includes((await r.json()).role);
+    } catch { /* sin rol: sólo leer */ }
+    roles.set(token, { team, at: Date.now() });
+    return team;
+}
+
 async function readBody(req) {
     const chunks = [];
     for await (const c of req) chunks.push(c);
@@ -37,9 +51,10 @@ createServer(async (req, res) => {
     if (req.method !== "POST") return json(res, 405, { jsonrpc: "2.0", error: { code: -32000, message: "Sólo POST (sin sesión)." }, id: null });
     let body;
     try { body = await readBody(req); } catch { return json(res, 400, { error: "JSON inválido" }); }
+    const team = await isTeam(m[1]);
     await requestAuth.run({ token: m[1], apiBase: API }, async () => {
-        const server = new McpServer({ name: "coevo-studio", version: "0.2.0" });
-        registerTools(server, { remote: true });
+        const server = new McpServer({ name: "coevo-studio", version: "0.3.0" });
+        registerTools(server, { remote: true, team });
         const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
         res.on("close", () => { transport.close(); server.close(); });
         try {

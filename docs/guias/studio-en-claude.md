@@ -50,13 +50,20 @@ claude mcp add --transport http coevo-studio-web https://app.coevoagency.com/mcp
 # dentro de Claude Code: /mcp → coevo-studio-web → autenticar (abre el navegador)
 ```
 
+**Subir piezas (sólo equipo, desde 2026-12-07).** El conector corre en el servidor y no ve tu disco, así que
+Claude sube en dos pasos, solo: `pedir_subida` le da un link que vale 30 minutos, corre `curl -F files=@…` con
+tus archivos (hasta 95 MB cada uno) y con lo que devuelve (`subida:…`) llama a `subir_entrega`, `nueva_ronda` o
+`subir_a_mesa`. Hace falta terminal: en claude.ai web no se puede (la pieza se sube desde Studio). A un cliente no
+le aparecen las herramientas de escribir. Pieza: `backend/routers/subidas.py` (`/subida/<ticket>` está abierto:
+la llave es el ticket).
+
 ## Probar en local
 
 ```bash
 ./dev.sh backend                                   # o uvicorn en :8001 si el 8000 está ocupado
 cd mcp/coevo-studio && MCP_PORT=3011 STUDIO_API_URL=http://127.0.0.1:8001 node http.mjs
 cd backend && MCP_UPSTREAM=http://127.0.0.1:3011 ...  # la API tiene que saber dónde está el MCP
-.venv/bin/python scripts/probar_conector.py        # 17 chequeos: registro, autorizar, PKCE, token, MCP, refresh
+.venv/bin/python scripts/probar_conector.py        # registro, autorizar, PKCE, token, MCP, subir (pedir_subida → curl → subir_entrega), refresh
 ```
 
 ## Cortar un acceso

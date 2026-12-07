@@ -48,6 +48,7 @@ from routers import importar as importar_router
 from routers import reportes as reportes_router
 from routers import oauth as oauth_router
 from routers import mcp_remote as mcp_remote_router
+from routers import subidas as subidas_router
 from fastapi import Request
 from urllib.parse import quote
 from services import llm_router
@@ -5281,6 +5282,8 @@ app.include_router(mesas_router.router)
 app.mount("/static/mesas", StaticFiles(directory=str(mesas_router.FILES_DIR)), name="mesas")
 app.include_router(oauth_router.router)
 app.include_router(mcp_remote_router.router)
+# Subidas desde la compu de quien usa el conector remoto (routers/subidas.py).
+app.include_router(subidas_router.router)
 
 
 # ── Proyectos del editor (timeline.json en una carpeta) ─────────────────────

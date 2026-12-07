@@ -18,7 +18,7 @@
 - [ ] 2.3 Pasar los 20 links de `morph-site/LINKS.md` y avisar a autopoiesis
 
 ## 3 · Escribir (sólo equipo)
-- [ ] 3.1 Herramientas de escritura en el remoto, bloqueadas para clientes
+- [x] 3.1 (2026-12-07) Herramientas de escritura en el remoto, sólo para equipo/admin (`http.mjs` lee el rol en `/api/me`; la API igual frena a un cliente). Los archivos entran por `pedir_subida` → `POST /subida/<ticket>` (curl, 30 min, 95 MB) → `subida:…` (`backend/routers/subidas.py`). Pedido por Keyla: estaba conectada y no podía subir
 - [ ] 3.2 `bajar_archivo` → en el remoto, links firmados por un rato
 
 ## 4 · Accesos

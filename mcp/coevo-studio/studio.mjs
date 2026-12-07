@@ -163,15 +163,30 @@ export function brandSummary(b) {
     };
 }
 
-/** Arma un multipart con archivos locales (láminas en orden + fuente opcional). */
-export function filesForm(fields, files, source) {
+/**
+ * Arma un multipart con las láminas en orden + fuente opcional. Cada archivo es una ruta local (MCP local)
+ * o una referencia `subida:<ticket>/<archivo>` de pedir_subida (conector remoto: no ve el disco de la persona).
+ */
+export async function filesForm(fields, files, source) {
     const form = new FormData();
     for (const [k, v] of Object.entries(fields)) if (v != null && v !== "") form.append(k, String(v));
-    const add = (field, path) => {
-        statSync(path);  // falla claro si no existe
-        form.append(field, new Blob([readFileSync(path)]), basename(path));
+    const add = async (field, ref) => {
+        if (ref.startsWith("subida:")) {
+            const rel = ref.slice("subida:".length);
+            const res = await fetch(`${apiBase()}/api/subidas/${rel.split("/").map(encodeURIComponent).join("/")}`,
+                { headers: accessHeaders(), redirect: "manual" });
+            if (!res.ok) throw new Error(`No encontré ${ref} (${res.status}). Las subidas se borran al día: pedir otro link con pedir_subida.`);
+            form.append(field, new Blob([await res.arrayBuffer()]), basename(rel));
+            return;
+        }
+        if (requestAuth.getStore()?.token) {
+            throw new Error(`«${ref}» es una ruta de tu compu y este conector corre en el servidor: primero pedir_subida, ` +
+                "subir los archivos con el curl que devuelve y pasar acá las referencias `subida:…`.");
+        }
+        statSync(ref);  // falla claro si no existe
+        form.append(field, new Blob([readFileSync(ref)]), basename(ref));
     };
-    files.forEach((p) => add("files", p));
-    if (source) add("source", source);
+    for (const p of files) await add("files", p);
+    if (source) await add("source", source);
     return form;
 }
