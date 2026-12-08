@@ -278,6 +278,8 @@ export interface Brand {
     learnedRules?: LearnedRule[];
     /** Qué le compra a Coevo: encargos (proyectos) o el sistema mensual de Coevo Studio (plan). Sin dato = proyectos. */
     workType?: WorkType;
+    /** Qué es para Coevo: cliente, una marca nuestra o un prospecto (agrupa el selector y el Inicio). Sin dato = cliente. */
+    relation?: BrandRelation;
     fonts?: BrandFonts;
     dna?: BrandDNA;
     designSystem?: DesignSystem;
@@ -704,7 +706,15 @@ export interface UpdateBrandPayload {
     /** La lista entera de reglas aprendidas; reemplaza a la anterior. */
     learnedRules?: LearnedRule[];
     workType?: WorkType;
+    relation?: BrandRelation;
 }
+
+export type BrandRelation = "cliente" | "nuestra" | "prospecto";
+/** Los grupos del selector y del Inicio, en este orden. */
+export const RELATIONS: { id: BrandRelation; label: string; one: string }[] = [
+    { id: "cliente", label: "Clientes", one: "Cliente" }, { id: "nuestra", label: "Nuestras", one: "Nuestra" },
+    { id: "prospecto", label: "Prospectos", one: "Prospecto" },
+];
 
 export async function updateBrand(brandId: string, updates: UpdateBrandPayload): Promise<Brand> {
     const res = await fetch(`${API_BASE}/api/brands/${brandId}`, {
@@ -4360,7 +4370,7 @@ export interface InicioTask {
     brandId: string; brandName: string; title: string; detail: string; href: string; cover: string | null;
 }
 export interface InicioBrand {
-    id: string; name: string; logo: string | null; group: "plan" | "proyectos" | "cargar"; covers: string[];
+    id: string; name: string; logo: string | null; group: "clientes" | "nuestras" | "prospectos"; plan?: boolean; loaded?: boolean; covers: string[];
     pieces: number; approvedThisMonth: number; waiting: number; changes: number; newMaterial: number;
     next: { title: string; at: string } | null; lastActivity: string | null;
 }

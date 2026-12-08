@@ -15,7 +15,7 @@ import { useNavigate } from "react-router";
 import { Check, ChevronsUpDown, LayoutGrid, Loader2, Search } from "lucide-react";
 import { useBrand } from "../../lib/BrandContext";
 import { cn } from "../../lib/utils";
-import type { Brand } from "../../lib/api";
+import { RELATIONS, type Brand } from "../../lib/api";
 
 
 import { API_BASE } from "../../lib/config";
@@ -32,13 +32,10 @@ function isLoaded(b: Brand): boolean {
   return assets > 0 || !!b.logo || !!b.strategy || !!b.designSystemUrl || (b.brandContext ?? "").trim().length > 40;
 }
 
-/** Grupos de la lista, en el mismo orden que el trabajo (operacion.md §1c). */
-const GROUPS: { id: "plan" | "proyectos" | "cargar"; label: string; hint: string }[] = [
-  { id: "plan", label: "Plan mensual", hint: "contenido todos los meses" },
-  { id: "proyectos", label: "Proyectos", hint: "encargos" },
-  { id: "cargar", label: "Por cargar", hint: "falta su ficha" },
-];
-const groupOf = (b: Brand) => (!isLoaded(b) ? "cargar" : b.workType === "plan" ? "plan" : "proyectos");
+/** Grupos por lo que la marca es para Coevo (2026-12-08): clientes, nuestras, prospectos. Antes se agrupaba por
+ *  tipo de contrato (plan mensual / proyectos), un dato interno que mezclaba clientes con marcas propias y
+ *  prospectos. El plan mensual queda como una marca chica en la fila; sin ficha, la fila va atenuada. */
+const relationOf = (b: Brand) => b.relation ?? "cliente";
 
 function Avatar({ brand, size = 26 }: { brand: Brand | null; size?: number }) {
   const logo = brand?.logo?.imageUrl;
@@ -89,13 +86,15 @@ export function BrandPicker({ collapsed = false, top = false, client = false }: 
     if (open) { setQ(""); setCursor(0); setTimeout(() => inputRef.current?.focus(), 40); }
   }, [open]);
 
-  // Agrupadas por tipo de trabajo; las que todavía no tienen ficha, al final y atenuadas.
+  // Agrupadas por relación; adentro, por nombre.
   const groups = useMemo(() => {
     const term = q.trim().toLowerCase();
-    const list = (term ? brands.filter((b) => b.name.toLowerCase().includes(term)) : brands)
+    // Sandbox es la caja de pruebas («Generar sin la marca»), no una marca: no va en la lista.
+    const real = brands.filter((b) => !b.isSandbox);
+    const list = (term ? real.filter((b) => b.name.toLowerCase().includes(term)) : real)
       .slice().sort((a, b) => a.name.localeCompare(b.name));
-    if (client) return [{ id: "todas", label: "", hint: "", items: list }];
-    return GROUPS.map((g) => ({ ...g, items: list.filter((b) => groupOf(b) === g.id) })).filter((g) => g.items.length);
+    if (client) return [{ id: "todas", label: "", items: list }];
+    return RELATIONS.map((g) => ({ ...g, items: list.filter((b) => relationOf(b) === g.id) })).filter((g) => g.items.length);
   }, [brands, q, client]);
   const flat = useMemo(() => groups.flatMap((g) => g.items), [groups]);
 
@@ -117,7 +116,7 @@ export function BrandPicker({ collapsed = false, top = false, client = false }: 
     else if (e.key === "Enter" && flat[cursor]) { e.preventDefault(); pick(flat[cursor].id); }
   };
 
-  const Row = ({ b, muted }: { b: Brand; muted?: boolean }) => {
+  const Row = ({ b }: { b: Brand }) => {
     const i = flat.indexOf(b);
     const on = activeBrand?.id === b.id;
     return (
@@ -129,11 +128,12 @@ export function BrandPicker({ collapsed = false, top = false, client = false }: 
         className={cn(
           "w-full h-9 flex items-center gap-2.5 px-2.5 rounded-[var(--radius-sm)] text-left transition-colors cursor-pointer",
           i === cursor ? "bg-[var(--color-surface-2)]" : "bg-transparent",
-          muted && "opacity-60"
+          !client && !isLoaded(b) && "opacity-60"
         )}
       >
         <Avatar brand={b} size={24} />
         <span className={cn("flex-1 min-w-0 text-[13.5px] truncate", on ? "text-fg font-medium" : "text-fg")}>{b.name}</span>
+        {!client && b.workType === "plan" && <span className="font-mono text-[9.5px] uppercase tracking-[0.08em] text-fg-faint">mensual</span>}
         {on && <Check size={14} className="text-[var(--color-brand)] shrink-0" />}
       </button>
     );
@@ -203,12 +203,12 @@ export function BrandPicker({ collapsed = false, top = false, client = false }: 
             {groups.map((g, gi) => (
               <div key={g.id} className={cn("flex flex-col gap-px", gi > 0 && "mt-1.5 pt-1.5 border-t border-edge")}>
                 {g.label && (
-                  <div className="flex items-baseline justify-between px-2.5 pt-1 pb-1">
+                  <div className="flex items-baseline gap-2 px-2.5 pt-1 pb-1">
                     <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-fg-muted">{g.label}</span>
-                    <span className="text-[10.5px] text-fg-faint">{g.hint}</span>
+                    <span className="font-mono text-[9.5px] text-fg-faint">{g.items.length}</span>
                   </div>
                 )}
-                {g.items.map((b) => <Row key={b.id} b={b} muted={g.id === "cargar"} />)}
+                {g.items.map((b) => <Row key={b.id} b={b} />)}
               </div>
             ))}
 

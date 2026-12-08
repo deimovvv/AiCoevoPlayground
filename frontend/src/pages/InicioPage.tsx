@@ -13,10 +13,9 @@ import { cn } from "../lib/utils";
  */
 
 const mono = "font-mono text-[10px] uppercase tracking-[0.09em]";
-const GROUPS: { id: InicioBrand["group"]; label: string; hint: string }[] = [
-    { id: "plan", label: "Plan mensual", hint: "contenido todos los meses · calendario" },
-    { id: "proyectos", label: "Proyectos", hint: "encargos y campañas" },
-    { id: "cargar", label: "Por cargar", hint: "todavía sin ficha" },
+// Los mismos grupos que el selector (2026-12-08): por lo que la marca es para Coevo.
+const GROUPS: { id: InicioBrand["group"]; label: string }[] = [
+    { id: "clientes", label: "Clientes" }, { id: "nuestras", label: "Nuestras" }, { id: "prospectos", label: "Prospectos" },
 ];
 const KIND: Record<InicioTask["kind"], string> = {
     cambios: "Le toca a Coevo", material: "Material nuevo", sin_mandar: "Sin mandar", esperando: "Espera al cliente",
@@ -124,16 +123,14 @@ export function InicioPage() {
                 {data && GROUPS.map((g) => {
                     const list = data.brands.filter((b) => b.group === g.id);
                     if (!list.length) return null;
-                    const small = g.id === "cargar";
                     return (
                         <section key={g.id} className="mt-14">
                             <div className="flex items-baseline gap-3 pb-4 border-b border-edge">
                                 <h2 className="text-[20px] text-fg">{g.label}</h2>
-                                <span className="text-[13px] text-fg-faint">{g.hint}</span>
                                 <span className={`${mono} ml-auto text-fg-faint`}>{list.length}</span>
                             </div>
-                            <div className={cn("mt-5 grid gap-5", small ? "grid-cols-[repeat(auto-fill,minmax(200px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(280px,1fr))]")}>
-                                {list.map((b) => small ? (
+                            <div className={cn("mt-5 grid gap-5", "grid-cols-[repeat(auto-fill,minmax(280px,1fr))]")}>
+                                {list.map((b) => !b.loaded ? (
                                     <button key={b.id} onClick={() => go(b.id, "/dashboard/marca")}
                                         className="h-14 px-4 flex items-center gap-3 rounded-[var(--radius-md)] border border-dashed border-[var(--color-edge-strong)] text-left cursor-pointer hover:border-fg hover:bg-[var(--color-surface-1)] transition-colors">
                                         <span className="flex-1 min-w-0 text-[14px] text-fg truncate">{b.name}</span>
@@ -153,7 +150,7 @@ export function InicioPage() {
                                             <p className="text-[12.5px] text-fg-muted truncate">{brandLine(b)}</p>
                                         </div>
                                         <div className="mt-auto flex border-t border-edge text-[12px]">
-                                            {[["Marca", "/dashboard/marca"], ["Entregas", "/dashboard/entregas"], ...(g.id === "plan" ? [["Calendario", "/dashboard/entregas/plan"]] : [])].map(([label, href]) => (
+                                            {[["Marca", "/dashboard/marca"], ["Entregas", "/dashboard/entregas"], ...(b.plan ? [["Calendario", "/dashboard/entregas/plan"]] : [])].map(([label, href]) => (
                                                 <button key={href} onClick={() => go(b.id, href)}
                                                     className="flex-1 h-9 text-fg-muted hover:text-fg hover:bg-[var(--color-surface-2)] cursor-pointer border-l border-edge first:border-l-0 transition-colors">
                                                     {label}

@@ -7,7 +7,7 @@ import {
     Search, Palette,
 } from "lucide-react";
 import { useNavigate } from "react-router";
-import { fetchBrands, createBrand, deleteBrand, type Brand } from "../lib/api";
+import { fetchBrands, createBrand, deleteBrand, updateBrand, RELATIONS, type Brand, type BrandRelation } from "../lib/api";
 import { useBrand } from "../lib/BrandContext";
 import { cn } from "../lib/utils";
 
@@ -202,6 +202,11 @@ export function Dashboard() {
                                         navigate(`/dashboard/brand`);
                                     }}
                                     onDelete={() => setDeleteTarget(brand.id)}
+                                    onRelation={async (r) => {
+                                        setBrands((list) => list.map((b) => b.id === brand.id ? { ...b, relation: r } : b));
+                                        await updateBrand(brand.id, { relation: r });
+                                        await refreshBrands();
+                                    }}
                                 />
                             ))}
                         </div>
@@ -293,7 +298,7 @@ export function Dashboard() {
     );
 }
 
-function BrandCard({ brand, onOpen, onDelete }: { brand: Brand; onOpen: () => void; onDelete: () => void }) {
+function BrandCard({ brand, onOpen, onDelete, onRelation }: { brand: Brand; onOpen: () => void; onDelete: () => void; onRelation: (r: BrandRelation) => void }) {
     const colors = brand.dna?.colors || [];
     const hasDNA = !!brand.dna;
     const hasDesignSystem = !!brand.designSystem;
@@ -369,6 +374,20 @@ function BrandCard({ brand, onOpen, onDelete }: { brand: Brand; onOpen: () => vo
                             </span>
                         ))
                         : <span className="text-fg-faint">Sin assets cargados</span>}
+                </div>
+
+                {/* Qué es para Coevo: decide en qué grupo aparece en el selector y en el Inicio. */}
+                <div className="flex mt-3.5 border border-edge rounded-[var(--radius-sm)] overflow-hidden" onClick={(e) => e.stopPropagation()}>
+                    {RELATIONS.map((r) => {
+                        const on = (brand.relation ?? "cliente") === r.id;
+                        return (
+                            <button key={r.id} onClick={() => !on && onRelation(r.id)}
+                                className={cn("flex-1 h-7 text-[11px] border-l border-edge first:border-l-0 cursor-pointer transition-colors",
+                                    on ? "bg-[var(--color-surface-2)] text-fg" : "text-fg-faint hover:text-fg")}>
+                                {r.one}
+                            </button>
+                        );
+                    })}
                 </div>
             </div>
 
