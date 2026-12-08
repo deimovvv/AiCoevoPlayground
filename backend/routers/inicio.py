@@ -87,11 +87,11 @@ async def inicio(request: Request, s: AsyncSession = Depends(get_session)):
                           key=lambda d: d.scheduled_at)
         waiting = sum(1 for d in mine if d.visibility == "cliente" and d.status == "en_revision")
         changes = sum(1 for d in mine if d.status == "cambios")
-        group = "cargar" if not _loaded(b) else "plan" if b.get("workType") == "plan" else "proyectos"
+        group = {"nuestra": "nuestras", "prospecto": "prospectos"}.get(b.get("relation") or "", "clientes")
         logo = ((b.get("logos") or [{}])[0].get("imageUrl") or (b.get("logo") or {}).get("imageUrl"))
         last = max((d.updated_at for d in mine if d.updated_at), default=None)
         rows.append({
-            "id": bid, "name": name, "logo": logo, "group": group, "covers": covers,
+            "id": bid, "name": name, "logo": logo, "group": group, "plan": b.get("workType") == "plan", "loaded": _loaded(b), "covers": covers,
             "pieces": len(live), "approvedThisMonth": sum(1 for d in approved if d.approved_at and d.approved_at >= month0),
             "waiting": waiting, "changes": changes, "newMaterial": sum(1 for i in inbox if i.brand_id == bid),
             "next": {"title": upcoming[0].title, "at": upcoming[0].scheduled_at.isoformat()} if upcoming else None,

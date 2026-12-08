@@ -282,6 +282,8 @@ class UpdateBrandRequest(BaseModel):
     # Qué le compra la marca a Coevo (2026-10-31): "proyectos" (encargos de la casa creativa: piezas y
     # campañas, sin calendario) o "plan" (el venture Coevo Studio: sistema mensual con calendario y publicación).
     workType: Optional[str] = None
+    # Qué es la marca para Coevo (selector e Inicio): cliente · nuestra · prospecto. Sin dato = cliente.
+    relation: Optional[str] = None
 
 
 class GenerateCopyRequest(BaseModel):
@@ -1079,6 +1081,10 @@ def update_brand(brand_id: str, req: UpdateBrandRequest):
         if req.workType not in ("proyectos", "plan"):
             raise HTTPException(status_code=400, detail="workType: proyectos o plan")
         brand["workType"] = req.workType
+    if req.relation is not None:
+        if req.relation not in ("cliente", "nuestra", "prospecto"):
+            raise HTTPException(status_code=400, detail="relation: cliente, nuestra o prospecto")
+        brand["relation"] = req.relation
     if req.learnedRules is not None:
         now = _dt.datetime.now(_dt.timezone.utc).isoformat()
         brand["learnedRules"] = [{**r.model_dump(exclude_none=True), "text": r.text.strip(), "createdAt": r.createdAt or now}
