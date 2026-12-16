@@ -42,21 +42,24 @@ const PHASE: Record<string, string> = {
 };
 /** Cómo se llama el estado según quién mira. */
 /** Mes › proyecto › entregas (ordenadas por etapa). El mes sale de cuándo llegó al cliente o se subió. */
+/** Mes › campaña › piezas. Las piezas sin campaña de un mes van juntas en «Sin campaña» (2026-12-16, pedido de
+ *  Keyla): antes iban una por una y llenaban la lista. */
 function groupByMonth(list: DeliverySummary[], client: boolean) {
-    const months = new Map<string, { key: string; label: string; blocks: Map<string, { key: string; campaign: string | null; items: DeliverySummary[] }> }>();
+    const months = new Map<string, { key: string; label: string; blocks: Map<string, { key: string; campaign: string | null; loose?: boolean; items: DeliverySummary[] }> }>();
     for (const d of list) {
         const date = new Date((client ? d.sentAt : null) ?? d.createdAt ?? Date.now());
         const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
         const label = date.toLocaleDateString("es-AR", { month: "long", year: "numeric" });
         if (!months.has(key)) months.set(key, { key, label, blocks: new Map() });
-        const bkey = d.campaignId ?? `_suelta_${d.id}`;
+        const bkey = d.campaignId ?? "_sin_campana";
         const blocks = months.get(key)!.blocks;
-        if (!blocks.has(bkey)) blocks.set(bkey, { key: bkey, campaign: d.campaignName, items: [] });
+        if (!blocks.has(bkey)) blocks.set(bkey, { key: bkey, campaign: d.campaignId ? d.campaignName : "Sin campaña", loose: !d.campaignId, items: [] });
         blocks.get(bkey)!.items.push(d);
     }
     return [...months.values()].sort((a, b) => b.key.localeCompare(a.key)).map((m) => ({
         ...m,
-        blocks: [...m.blocks.values()].map((b) => ({ ...b, items: b.items.sort((x, y) => (x.stage ?? "").localeCompare(y.stage ?? "", undefined, { numeric: true })) })),
+        // Las campañas primero; «Sin campaña» al final del mes.
+        blocks: [...m.blocks.values()].sort((a, b) => Number(!!a.loose) - Number(!!b.loose)).map((b) => ({ ...b, items: b.items.sort((x, y) => (x.stage ?? "").localeCompare(y.stage ?? "", undefined, { numeric: true })) })),
     }));
 }
 
@@ -147,7 +150,17 @@ export function DeliveriesPage({ mode = "equipo" }: { mode?: Mode }) {
     const [zoomSet, setZoom] = useState<number | null | undefined>(undefined);
     // Proyectos plegables en la lista: lo que elige la persona; si no eligió, abierto si tiene pocas
     // entregas (≤ 3) o la que está abierta.
-    const [fold, setFold] = useState<Record<string, boolean>>({});
+    // Qué meses y campañas dejó abiertos o cerrados cada uno, por marca (se recuerda en este navegador).
+    const foldKey = `coevo-entregas-fold:${brandId ?? ""}`;
+    const [fold, setFoldState] = useState<Record<string, boolean>>({});
+    useEffect(() => {
+        try { setFoldState(JSON.parse(localStorage.getItem(foldKey) || "{}")); } catch { setFoldState({}); }
+    }, [foldKey]);
+    const setFold = (fn: (f: Record<string, boolean>) => Record<string, boolean>) => setFoldState((f) => {
+        const next = fn(f);
+        try { localStorage.setItem(foldKey, JSON.stringify(next)); } catch { /* sin storage: sólo esta visita */ }
+        return next;
+    });
     // Zoom de la lámina grande: 1 = entra entera; más, se recorre con scroll.
     const [slideZoom, setSlideZoom] = useState(1);
     const [tab, setTab] = useState<"revisar" | "aprobadas">("revisar");   // sólo cliente
@@ -377,10 +390,22 @@ export function DeliveriesPage({ mode = "equipo" }: { mode?: Mode }) {
                                 : <>Todavía no hay entregas. Subilas acá o pedile a Claude: <span className="text-fg-muted">"subí este carrusel a Entregas de {activeBrand.name}"</span>.</>}
                         </p>
                     )}
-                    {groups.map((m) => (
-                        <div key={m.key} className="mb-3">
-                            <p className={`${mono} text-fg-faint px-2.5 pt-3 pb-1.5`}>{m.label}</p>
-                            {m.blocks.map((b) => {
+                    {groups.map((m, mi) => {
+                        const all = m.blocks.flatMap((b) => b.items);
+                        // Abierto: el mes más nuevo y el que tiene la pieza abierta; los anteriores, cerrados.
+                        const monthOpen = fold[`mes:${m.key}`] ?? (mi === 0 || all.some((d) => d.id === selectedId));
+                        const monthOk = all.filter((d) => d.status === "aprobada").length;
+                        return (
+                        <div key={m.key} className="mb-2">
+                            <button onClick={() => setFold((f) => ({ ...f, [`mes:${m.key}`]: !monthOpen }))} aria-expanded={monthOpen}
+                                className="w-full flex items-center gap-1.5 px-1.5 pt-3 pb-1.5 text-left cursor-pointer rounded-[var(--radius-sm)] hover:bg-surface-1">
+                                {monthOpen ? <ChevronDown size={12} className="text-fg-faint shrink-0" /> : <ChevronRight size={12} className="text-fg-faint shrink-0" />}
+                                <span className={`${mono} flex-1 text-fg-muted`}>{m.label}</span>
+                                <span className="shrink-0 text-[11px] text-fg-faint tabular-nums">
+                                    {all.length}{monthOk > 0 && <span className="text-[var(--color-success)]"> · {monthOk}✓</span>}
+                                </span>
+                            </button>
+                            {monthOpen && m.blocks.map((b) => {
                                 const fk = `${m.key}:${b.key}`;
                                 const isOpen = !b.campaign || (fold[fk] ?? (b.items.length <= 3 || b.items.some((d) => d.id === selectedId)));
                                 const ok = b.items.filter((d) => d.status === "aprobada").length;
@@ -400,7 +425,7 @@ export function DeliveriesPage({ mode = "equipo" }: { mode?: Mode }) {
                                                 {changes > 0 && <span className="text-[var(--color-brand)]"> · {changes}</span>}
                                             </span>
                                         </button>
-                                        {ok > 0 && (
+                                        {ok > 0 && !b.loose && (
                                             <a href={approvedZipUrl(activeBrand.id, { proyecto: b.key })} download title={`Bajar lo aprobado de «${b.campaign}» (zip)`} aria-label="Bajar lo aprobado del proyecto"
                                                 className="shrink-0 w-6 h-6 flex items-center justify-center rounded-[var(--radius-sm)] text-fg-faint hover:text-fg hover:bg-surface-2 md:opacity-0 md:group-hover/p:opacity-100 focus:opacity-100">
                                                 <Download size={12} />
@@ -429,7 +454,8 @@ export function DeliveriesPage({ mode = "equipo" }: { mode?: Mode }) {
                                 );
                             })}
                         </div>
-                    ))}
+                        );
+                    })}
                 </div>
             </aside>
 
