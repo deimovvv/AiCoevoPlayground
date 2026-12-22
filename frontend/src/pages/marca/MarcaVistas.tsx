@@ -191,7 +191,7 @@ export function MarcaTablero({ b, oneLine, logo, colors, fontNames, material, pe
                                         <span className="block px-3 py-2.5">
                                             <span className="block text-[13px] text-fg truncate">{t.name}</span>
                                             <span className="block mt-0.5 text-[11.5px] text-fg-muted">
-                                                {t.items} {t.items === 1 ? "imagen" : "imágenes"} · {t.shared.includes("equipo") ? "equipo" : t.mine ? "sólo vos" : `de ${t.owner.split("@")[0]}`}
+                                                {t.items} {t.items === 1 ? "imagen" : "imágenes"} · {t.brandId !== b.id ? "compartido" : t.shared.includes("equipo") ? "equipo" : t.mine ? "sólo vos" : `de ${t.owner.split("@")[0]}`}
                                             </span>
                                         </span>
                                     </Link>
