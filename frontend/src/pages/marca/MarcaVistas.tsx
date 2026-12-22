@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
-import { backendUrl, listCampaigns, listDeliveries, type Brand, type Campaign, type DeliverySummary } from "../../lib/api";
+import { Link, useNavigate } from "react-router";
+import { backendUrl, createTablero, listCampaigns, listDeliveries, listTableros, type Brand, type Campaign, type DeliverySummary, type TableroSummary } from "../../lib/api";
+import { useConfirm } from "../../lib/useConfirm";
 import type { BlockKey } from "../../components/workspace/BrandBlockEditor";
 import { Bloque, accionChica } from "../../components/workspace/Bloque";
 
@@ -67,9 +68,13 @@ const shortTitle = (t: string, brand: string) => t.replace(new RegExp(`^${brand.
 export function MarcaTablero({ b, oneLine, logo, colors, fontNames, material, pending, edit, brandFont }: VistaProps) {
     const [campaigns, setCampaigns] = useState<Campaign[] | null>(null);
     const [deliveries, setDeliveries] = useState<DeliverySummary[] | null>(null);
+    const [tableros, setTableros] = useState<TableroSummary[]>([]);
+    const navigate = useNavigate();
+    const [dialog, ask] = useConfirm();
     useEffect(() => {
         let on = true;
-        setCampaigns(null); setDeliveries(null);
+        setCampaigns(null); setDeliveries(null); setTableros([]);
+        listTableros(b.id).then((t) => on && setTableros(t)).catch(() => {});
         listCampaigns(b.id).then((c) => on && setCampaigns(c)).catch(() => on && setCampaigns([]));
         listDeliveries(b.id).then((d) => on && setDeliveries(d)).catch(() => on && setDeliveries([]));
         return () => { on = false; };
@@ -94,10 +99,15 @@ export function MarcaTablero({ b, oneLine, logo, colors, fontNames, material, pe
         ...links.map((l) => ({ url: l.url, title: l.title, label: shortTitle(l.title, b.name), client: l.client })),
     ];
     const tone = (b.dna?.tone || []).slice(0, 5).map((t) => t.toLowerCase());
+    const newTablero = async () => {
+        const name = await ask({ title: "Nuevo tablero", input: "Nombre", placeholder: "Láminas de algas" });
+        if (typeof name === "string") navigate(`/dashboard/tableros/${(await createTablero(b.id, name)).id}`);
+    };
     const newCampaign = <Link to="/dashboard/campaigns/new" className={small}>+ Nueva campaña</Link>;
 
     return (
         <div className="md:h-full md:grid md:grid-cols-[300px_minmax(0,1fr)]">
+            {dialog}
             {/* La memoria, resumida: lo que Claude lee antes de producir. */}
             <aside className="flex flex-col gap-5 p-6 border-b md:border-b-0 md:border-r border-edge md:min-h-0 md:overflow-y-auto">
                 <div>
@@ -164,6 +174,30 @@ export function MarcaTablero({ b, oneLine, logo, colors, fontNames, material, pe
                                 ))}
                             </div>
                         ) : <p className="text-[13px] text-fg-muted">Informe, Estrategia Creativa y Aplicaciones: sus links van acá.</p>}
+                    </Bloque>
+
+                    {/* Referencias por tema, sin campaña (change `tableros`): cada uno ve los suyos y los compartidos. */}
+                    <Bloque title="Tableros" count={tableros.length || undefined} action={<button onClick={newTablero} className={small}>+ Tablero</button>}>
+                        {tableros.length ? (
+                            <div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(200px,1fr))]">
+                                {tableros.map((t) => (
+                                    <Link key={t.id} to={`/dashboard/tableros/${t.id}`}
+                                        className="block rounded-[var(--radius-md)] overflow-hidden border border-edge bg-[var(--color-surface-1)] no-underline hover:border-fg transition-colors">
+                                        <span className="grid grid-cols-2 gap-px aspect-[4/3] bg-[var(--color-surface-2)]">
+                                            {[0, 1, 2, 3].map((n) => t.covers[n]
+                                                ? <img key={n} src={backendUrl(t.covers[n])} alt="" loading="lazy" className="w-full h-full object-cover" />
+                                                : <span key={n} className="bg-[var(--color-surface-2)]" />)}
+                                        </span>
+                                        <span className="block px-3 py-2.5">
+                                            <span className="block text-[13px] text-fg truncate">{t.name}</span>
+                                            <span className="block mt-0.5 text-[11.5px] text-fg-muted">
+                                                {t.items} {t.items === 1 ? "imagen" : "imágenes"} · {t.shared.includes("equipo") ? "equipo" : t.mine ? "sólo vos" : `de ${t.owner.split("@")[0]}`}
+                                            </span>
+                                        </span>
+                                    </Link>
+                                ))}
+                            </div>
+                        ) : <p className="text-[13px] text-fg-muted">Referencias por tema, sin campaña y sin límite. Cada uno ve los suyos.</p>}
                     </Bloque>
 
                     {!loaded && <p className="text-[13px] text-fg-faint">Cargando…</p>}

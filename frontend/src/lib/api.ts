@@ -4428,3 +4428,54 @@ export async function sendMesaItemToStoryboard(itemId: string, deliveryId: strin
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deliveryId, frame }),
     }), "No se pudo mandar al storyboard");
 }
+
+// ── Tableros de referencias (backend/routers/tableros.py · openspec/changes/tableros, paso 2) ──
+
+export interface TableroItem {
+    id: string; url: string; thumb: string; width: number | null; height: number | null;
+    what: string | null; source: string | null; link: string | null; license: string | null; why: string | null;
+    addedBy: string | null; createdAt: string | null;
+}
+export interface TableroSummary {
+    id: string; brandId: string; name: string; purpose: string | null; owner: string;
+    /** emails o "equipo" */
+    shared: string[]; brands: string[]; items: number; covers: string[];
+    mine: boolean; canEdit: boolean; updatedAt: string | null; createdAt: string | null;
+}
+export interface Tablero extends TableroSummary { itemsList: TableroItem[] }
+export type TableroFicha = Partial<Pick<TableroItem, "what" | "source" | "link" | "license" | "why">>;
+
+export async function listTableros(brandId: string): Promise<TableroSummary[]> {
+    return editorJson(await fetch(`${API_BASE}/api/brands/${encodeURIComponent(brandId)}/tableros`), "No se pudieron cargar los tableros");
+}
+export async function createTablero(brandId: string, name: string, purpose?: string): Promise<Tablero> {
+    return editorJson(await fetch(`${API_BASE}/api/brands/${encodeURIComponent(brandId)}/tableros`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, purpose }),
+    }), "No se pudo crear el tablero");
+}
+export async function getTablero(id: string): Promise<Tablero> {
+    return editorJson(await fetch(`${API_BASE}/api/tableros/${encodeURIComponent(id)}`), "No se pudo cargar el tablero");
+}
+export async function updateTablero(id: string, patch: { name?: string; purpose?: string; shared?: string[]; brands?: string[] }): Promise<Tablero> {
+    return editorJson(await fetch(`${API_BASE}/api/tableros/${encodeURIComponent(id)}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch),
+    }), "No se pudo guardar el tablero");
+}
+export async function deleteTablero(id: string): Promise<void> {
+    await editorJson(await fetch(`${API_BASE}/api/tableros/${encodeURIComponent(id)}`, { method: "DELETE" }), "No se pudo borrar el tablero");
+}
+export async function addTableroItems(id: string, files: File[], onProgress?: (p: number) => void): Promise<Tablero> {
+    const big = tooBig(files);
+    if (big) throw new Error(`«${big.name}» pesa más de ${MAX_UPLOAD_MB} MB.`);
+    const form = new FormData();
+    files.forEach((f) => form.append("files", f));
+    return uploadWithProgress(`${API_BASE}/api/tableros/${encodeURIComponent(id)}/items`, form, "No se pudieron subir las imágenes", onProgress);
+}
+export async function updateTableroItem(itemId: string, ficha: TableroFicha): Promise<TableroItem> {
+    return editorJson(await fetch(`${API_BASE}/api/tablero-items/${encodeURIComponent(itemId)}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ficha),
+    }), "No se pudo guardar la ficha");
+}
+export async function deleteTableroItem(itemId: string): Promise<void> {
+    await editorJson(await fetch(`${API_BASE}/api/tablero-items/${encodeURIComponent(itemId)}`, { method: "DELETE" }), "No se pudo sacar la imagen");
+}
