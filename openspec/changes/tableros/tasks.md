@@ -10,10 +10,11 @@ Cada paso se prueba antes del siguiente. No se empieza a construir sin el OK de 
 - [ ] 1.4 Captura con ALGÜNA (sin campañas) y con una marca llena; mirarla como alguien que entra por primera vez
 
 ## 2 · Guardar y mirar
-- [ ] 2.1 Tablas `tableros` (owner), `tablero_accesos`, `tablero_marcas`, `tablero_items`: modelo + alembic
-- [ ] 2.2 `routers/tableros.py`: crear, listar los que la persona puede ver, subir varias, editar ficha, mover, borrar, compartir
-- [ ] 2.3 Miniaturas al subir; la grilla nunca carga originales
-- [ ] 2.4 Grilla del tablero; arrastrar archivos; ficha de la imagen al costado
+- [x] 2.1 Tablas `tableros` (owner; `shared` y `brands` como listas JSON en vez de tablas aparte) y `tablero_items` (2026-12-21)
+- [x] 2.2 `routers/tableros.py`: crear, listar los que la persona puede ver, subir varias, editar ficha, borrar, compartir (2026-12-21)
+- [ ] 2.2b Pantalla para compartir con personas puntuales y con otras marcas (la API ya lo acepta; hoy la pantalla tiene «Sólo yo / Todo el equipo»)
+- [x] 2.3 Miniaturas al subir; la grilla nunca carga originales
+- [x] 2.4 Grilla del tablero; arrastrar archivos; ficha de la imagen al costado
 
 ## 3 · Fermenting y ALGÜNA, primer caso
 - [ ] 3.1 «Láminas de algas» (CENPAT) en ALGÜNA, compartido con Fermenting, con «derechos sin confirmar»

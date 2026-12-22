@@ -265,3 +265,44 @@ class MesaItem(Base):
     star: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     sent: Mapped[Optional[dict]] = mapped_column(JSONB, nullable=True)       # {deliveryId, frame, at}
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Tablero(Base):
+    """Un tablero de referencias de una marca (openspec/changes/tableros): un tema, sin campaña y sin el tope
+    del moodboard. Es de una persona (`owner`); lo ve ella, el admin y a quien se comparta: `shared` lleva
+    emails o "equipo" (todo el equipo). `brands` son otras marcas donde también se ve, sin copiarse.
+    El cliente nunca los ve."""
+
+    __tablename__ = "tableros"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: _id("tb"))
+    brand_id: Mapped[str] = mapped_column(String(80), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    purpose: Mapped[Optional[str]] = mapped_column(String(300), nullable=True)   # una línea: qué busca
+    owner: Mapped[str] = mapped_column(String(200), index=True)
+    shared: Mapped[list] = mapped_column(JSONB, default=list)
+    brands: Mapped[list] = mapped_column(JSONB, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class TableroItem(Base):
+    """Una imagen de un tablero, con su ficha: qué es, de dónde viene, su licencia y por qué se guardó.
+    Sólo la imagen es obligatoria; sin licencia se muestra «derechos sin confirmar»."""
+
+    __tablename__ = "tablero_items"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: _id("ti"))
+    tablero_id: Mapped[str] = mapped_column(String(40), ForeignKey("tableros.id", ondelete="CASCADE"), index=True)
+    url: Mapped[str] = mapped_column(String(400))
+    thumb: Mapped[Optional[str]] = mapped_column(String(400), nullable=True)
+    width: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    height: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    what: Mapped[Optional[str]] = mapped_column(String(300), nullable=True)
+    source: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)     # autor, archivo, sitio
+    link: Mapped[Optional[str]] = mapped_column(String(600), nullable=True)
+    license: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    why: Mapped[Optional[str]] = mapped_column(String(600), nullable=True)
+    added_by: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    position: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
