@@ -204,6 +204,8 @@ export function DeliveriesPage({ mode = "equipo" }: { mode?: Mode }) {
             // ?lamina=3 abre esa lámina (links a un comentario puntual).
             const n = Number(new URLSearchParams(window.location.search).get("lamina"));
             if (n >= 1 && n <= d.items.length) setSlide(n - 1);
+            // Una pieza de una sola lámina abre directo en ella: el video se reproduce sin un clic de más.
+            else if (d.items.length === 1) setSlide(0);
         }).catch((e) => alive && setError(e.message));
         return () => { alive = false; };
     }, [selectedId, setActiveBrandId, vista]);
