@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { backendUrl, listCampaigns, listDeliveries, type Brand, type Campaign, type DeliverySummary } from "../../lib/api";
 import type { BlockKey } from "../../components/workspace/BrandBlockEditor";
-import { Bloque, Vacio, accionChica, botonPrincipal } from "../../components/workspace/Bloque";
+import { Bloque, accionChica } from "../../components/workspace/Bloque";
 
 /**
  * El tablero de la marca: lo que abre «Marca» para el equipo (2026-12-01, lo eligió Gonzalo entre dos
- * versiones). A la izquierda la memoria resumida; a la derecha qué está pasando (entregas, campañas).
+ * versiones). A la izquierda la identidad; en el centro, la casa de la marca: para hacer, documentos,
+ * campañas y entregas (2026-12-21, change `tableros` paso 1: el centro no queda vacío sin campañas).
  * La ficha completa sigue en `MarcaPage` (`?vista=ficha`). No importa nada de `MarcaPage` (evita un ciclo).
  */
 
@@ -88,6 +89,10 @@ export function MarcaTablero({ b, oneLine, logo, colors, fontNames, material, pe
         { n: ds.filter((d) => d.status === "aprobada").length, label: ds.filter((d) => d.status === "aprobada").length === 1 ? "aprobada" : "aprobadas" },
     ].filter((s) => s.n > 0);
     const links = (b.workLinks || []).filter((l) => l.kind !== "design-system");
+    const docs = [
+        ...(b.designSystemUrl ? [{ url: b.designSystemUrl, title: "Design system", label: "Design system", client: false }] : []),
+        ...links.map((l) => ({ url: l.url, title: l.title, label: shortTitle(l.title, b.name), client: l.client })),
+    ];
     const tone = (b.dna?.tone || []).slice(0, 5).map((t) => t.toLowerCase());
     const newCampaign = <Link to="/dashboard/campaigns/new" className={small}>+ Nueva campaña</Link>;
 
@@ -104,16 +109,6 @@ export function MarcaTablero({ b, oneLine, logo, colors, fontNames, material, pe
                     {!!tone.length && <p className="mt-2 text-[12px] text-fg-faint">{tone.join(" · ")}</p>}
                     <Link to="?vista=ficha" className="mt-3 inline-block text-[12.5px] text-fg no-underline hover:underline">Ver la marca completa →</Link>
                 </div>
-
-                <Bloque title="Links" action={<button onClick={() => edit("archivos")} className={small}>{links.length ? "Editar" : "+ Sumar"}</button>}>
-                    <div className="flex flex-col gap-1.5">
-                        {b.designSystemUrl && <a href={b.designSystemUrl} target="_blank" rel="noreferrer" className="text-[13px] text-fg no-underline hover:underline truncate">Design system ↗</a>}
-                        {links.map((l) => (
-                            <a key={l.id || l.url} href={l.url} target="_blank" rel="noreferrer" title={l.title} className="text-[13px] text-fg no-underline hover:underline truncate">{shortTitle(l.title, b.name)} ↗</a>
-                        ))}
-                        {!links.length && !b.designSystemUrl && <p className="text-[12px] text-fg-faint">Informe, Estrategia Creativa y Aplicaciones.</p>}
-                    </div>
-                </Bloque>
 
                 <Bloque title="Material">
                     <div className="flex flex-col">
@@ -154,14 +149,29 @@ export function MarcaTablero({ b, oneLine, logo, colors, fontNames, material, pe
                         </Bloque>
                     )}
 
+                    {/* Los documentos de la marca (artifacts de claude.ai): se escriben afuera, acá se abren. */}
+                    <Bloque title="Documentos" count={docs.length || undefined} first={!(pending.length > 0 || changes > 0)}
+                        action={<button onClick={() => edit("archivos")} className={small}>{docs.length ? "Editar" : "+ Sumar link"}</button>}>
+                        {docs.length ? (
+                            <div className="grid gap-x-6 grid-cols-[repeat(auto-fill,minmax(220px,1fr))]">
+                                {docs.map((d) => (
+                                    <a key={d.url} href={d.url} target="_blank" rel="noreferrer" title={d.title}
+                                        className="flex items-baseline gap-2 py-2.5 border-b border-edge no-underline group">
+                                        <span className="flex-1 min-w-0 text-[14px] text-fg truncate group-hover:underline">{d.label}</span>
+                                        {d.client && <span className="text-[11.5px] text-fg-muted whitespace-nowrap">lo ve el cliente</span>}
+                                        <span className="text-[12px] text-fg-muted">↗</span>
+                                    </a>
+                                ))}
+                            </div>
+                        ) : <p className="text-[13px] text-fg-muted">Informe, Estrategia Creativa y Aplicaciones: sus links van acá.</p>}
+                    </Bloque>
+
                     {!loaded && <p className="text-[13px] text-fg-faint">Cargando…</p>}
 
-                    {/* Sin campañas ni entregas: un solo aviso, con la acción. */}
+                    {/* Sin campañas ni entregas: una línea con la acción, no un bloque vacío. */}
                     {loaded && !camps.length && !ds.length && (
-                        <Bloque title="Campañas" first={!pending.length}>
-                            <Vacio titulo={`${b.name} todavía no tiene campañas.`} texto="Las piezas arrancan en una campaña: ahí se suben las referencias, se arman las mesas y salen las entregas.">
-                                <Link to="/dashboard/campaigns/new" className={botonPrincipal}>+ Nueva campaña</Link>
-                            </Vacio>
+                        <Bloque title="Campañas" action={newCampaign}>
+                            <p className="text-[13px] text-fg-muted">Ninguna todavía. Las piezas arrancan en una campaña.</p>
                         </Bloque>
                     )}
 

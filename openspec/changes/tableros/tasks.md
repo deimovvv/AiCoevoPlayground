@@ -3,9 +3,10 @@
 Cada paso se prueba antes del siguiente. No se empieza a construir sin el OK de Gonzalo.
 
 ## 1 · La pantalla de Marca, dada vuelta
-- [ ] 1.1 Centro: Para hacer · Documentos · Tableros · Campañas · Entregas, bloques con línea de 1px y mismo título
-- [ ] 1.2 Documentos = links de Marca → Archivos, con la fecha en que cambiaron; se sacan de la columna izquierda
-- [ ] 1.3 Sin campañas: una línea con «+ Nueva campaña», no un bloque vacío
+- [x] 1.1 (2026-12-21; Tableros se suma cuando existan) Centro: Para hacer · Documentos · Tableros · Campañas · Entregas, bloques con línea de 1px y mismo título
+- [x] 1.2 Documentos = links de Marca → Archivos; se sacan de la columna izquierda (2026-12-21)
+- [ ] 1.2b La fecha en que cambió cada documento: Studio no la sabe; hace falta guardarla al publicar
+- [x] 1.3 Sin campañas: una línea con «+ Nueva campaña», no un bloque vacío
 - [ ] 1.4 Captura con ALGÜNA (sin campañas) y con una marca llena; mirarla como alguien que entra por primera vez
 
 ## 2 · Guardar y mirar
