@@ -12,7 +12,8 @@ Cada paso se prueba antes del siguiente. No se empieza a construir sin el OK de 
 ## 2 · Guardar y mirar
 - [x] 2.1 Tablas `tableros` (owner; `shared` y `brands` como listas JSON en vez de tablas aparte) y `tablero_items` (2026-12-21)
 - [x] 2.2 `routers/tableros.py`: crear, listar los que la persona puede ver, subir varias, editar ficha, borrar, compartir (2026-12-21)
-- [ ] 2.2b Pantalla para compartir con personas puntuales y con otras marcas (la API ya lo acepta; hoy la pantalla tiene «Sólo yo / Todo el equipo»)
+- [x] 2.2b Mostrar el tablero en otras marcas desde la pantalla («+ otra marca», 2026-12-21)
+- [ ] 2.2c Compartir con personas puntuales desde la pantalla (la API ya lo acepta)
 - [x] 2.3 Miniaturas al subir; la grilla nunca carga originales
 - [x] 2.4 Grilla del tablero; arrastrar archivos; ficha de la imagen al costado
 

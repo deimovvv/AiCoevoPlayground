@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { ArrowLeft, Download, ExternalLink, Loader2, Trash2, Upload, X } from "lucide-react";
 import { useConfirm } from "../lib/useConfirm";
+import { useBrand } from "../lib/BrandContext";
 import {
     addTableroItems, backendUrl, deleteTablero, deleteTableroItem, getTablero, updateTablero, updateTableroItem,
     type Tablero, type TableroFicha, type TableroItem,
@@ -38,6 +39,8 @@ export function TableroMarcaPage() {
     const [drag, setDrag] = useState(false);
     const fileRef = useRef<HTMLInputElement>(null);
     const [dialog, ask] = useConfirm();
+    const { brands } = useBrand();
+    const brandName = (id: string) => brands.find((x) => x.id === id)?.name ?? id;
 
     useEffect(() => {
         let on = true;
@@ -97,6 +100,27 @@ export function TableroMarcaPage() {
                         }} className="mt-2 block text-left text-[13.5px] text-fg-muted enabled:cursor-pointer enabled:hover:text-fg">
                             {t.purpose || (t.canEdit ? "Qué busca este tablero (una línea)" : "")}
                         </button>
+                        {/* Un tablero se ve en otras marcas sin copiarse (ej. las láminas de algas, de ALGÜNA y Fermenting). */}
+                        <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[12px]">
+                            <span className="text-fg-muted mr-0.5">De {brandName(t.brandId)}{t.brands.length ? ", también en:" : ""}</span>
+                            {t.brands.map((id) => (
+                                <span key={id} className="inline-flex items-center gap-1 h-6 pl-2 pr-1.5 rounded-full border border-edge text-fg">
+                                    {brandName(id)}
+                                    {t.canEdit && <button aria-label={`Sacar de ${brandName(id)}`} disabled={!!busy}
+                                        onClick={() => run("Guardando…", async () => setT(await updateTablero(t.id, { brands: t.brands.filter((x) => x !== id) })))}
+                                        className="text-fg-faint hover:text-fg cursor-pointer"><X size={11} /></button>}
+                                </span>
+                            ))}
+                            {t.canEdit && (
+                                <select value="" disabled={!!busy} aria-label="Mostrar también en otra marca"
+                                    onChange={(e) => { const id = e.target.value; if (id) run("Guardando…", async () => setT(await updateTablero(t.id, { brands: [...t.brands, id] }))); }}
+                                    className="h-6 px-1.5 rounded-full border border-dashed border-edge bg-transparent text-[12px] text-fg-muted hover:text-fg cursor-pointer">
+                                    <option value="">+ otra marca</option>
+                                    {brands.filter((x) => !x.isSandbox && x.id !== t.brandId && !t.brands.includes(x.id))
+                                        .map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+                                </select>
+                            )}
+                        </div>
                         <p className="mt-2 text-[12px] text-fg-faint">
                             {t.items} {t.items === 1 ? "imagen" : "imágenes"}{noLicense ? ` · ${noLicense} sin licencia` : ""} · de {t.mine ? "vos" : who(t.owner)}
                         </p>
