@@ -18,7 +18,8 @@ marca la hacemos a mano. La regla ya existe, «nosotros proponemos, el cliente c
    frase, colores, tipografías, logo, voz, productos o servicios, siempre y nunca. Lo dudoso queda como pregunta,
    no como hecho (la regla de «Cómo validamos al cargar una marca»).
 3. **Gonzalo dice sí, no o cambiá esto.** Nada se carga antes.
-4. **Se carga en Studio** (`guardar_ficha` por MCP) y el cliente la ve en «Perfil» para corregir.
+4. **Se carga en Studio** (`PATCH /api/brands/{id}`; falta una herramienta MCP `guardar_marca`, porque `guardar_ficha` es
+   la ficha de una pieza, no de la marca) y el cliente la ve en «Perfil» para corregir.
 5. **Primera tanda de tres piezas para corregir**, en Entregas, con los formatos de su rubro. Esto cuesta
    generación: se avisa el costo antes y se hace sólo con el arranque pagado (regla del 2026-11-01: sin pilotos gratis).
 
@@ -30,7 +31,8 @@ Reemplaza los pasos 8 y 9 del onboarding por uno, y el 10 arranca con piezas ya 
 MCP. Si se usa dos veces bien, se suma a Studio un «+ Marca desde un link».
 
 Lo que ya existe: la lectura de Instagram (ScrapeCreators, hoy **sin créditos**; Apify en `brand-integrations`), la
-auditoría (`/auditoria`), `guardar_ficha` y `subir_entrega` por MCP.
+auditoría (`/auditoria`), `subir_entrega` por MCP y el botón «🪄 Extraer todo» de Marca (arma la ficha con Gemini, pero
+sólo desde texto pegado: no abre links, y guarda sin pedir el sí).
 
 ## Qué no cambia
 
