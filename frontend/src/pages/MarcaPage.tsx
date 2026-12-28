@@ -6,6 +6,7 @@ import { loadBrandFonts } from "../tools/shared/fontLoader";
 import { BrandBlockEditor, type BlockKey } from "../components/workspace/BrandBlockEditor";
 import { BrandAgentPanel } from "../components/workspace/BrandAgentPanel";
 import { Lightbox } from "../components/Lightbox";
+import { fitWide } from "../lib/utils";
 import { approveBrandBlock } from "../lib/api";
 import { MiniMarkdown, plainText } from "../components/workspace/MiniMarkdown";
 import { MarcaTablero } from "./marca/MarcaVistas";
@@ -79,7 +80,7 @@ function Fill({ urls, all, faces, small }: { urls: string[]; all?: string[]; fac
             style={{ gridTemplateColumns: `repeat(${urls.length}, minmax(0, 1fr))`, gridTemplateRows: "minmax(0, 1fr)" }}>
             {urls.map((u, i) => (
                 <img key={i} src={backendUrl(u)} alt="" loading="lazy" title="Ver en grande"
-                    onClick={(e) => { e.stopPropagation(); setOpen(i); }}
+                    onClick={(e) => { e.stopPropagation(); setOpen(i); }} onLoad={faces ? fitWide : undefined}
                     className={`w-full h-full object-cover rounded-[2px] cursor-zoom-in ${faces ? "object-top" : ""}`} />
             ))}
         </div>
