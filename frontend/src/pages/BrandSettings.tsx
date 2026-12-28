@@ -79,7 +79,7 @@ import {
   generateTTS,
 } from "../lib/api";
 import type { Avatar, Product, ClothingItem, BackgroundItem, MoodboardItem, LookFeelItem, DesignSystem, PoseItem } from "../lib/api";
-import { cn } from "../lib/utils";
+import { cn, fitWide } from "../lib/utils";
 import { PromptsCard } from "../components/PromptsCard";
 import { BusinessCard, BrandSourcesCard, CustomerReviewsCard, CompetitorsCard, BrandHealthCard, SectionHeader, BrandIdentityExportCard } from "../components/BrandLayer";
 import { BrandLearningSection } from "./BrandBrainPage";
@@ -858,7 +858,7 @@ function AvatarTile({
   return (
     <div className="group relative rounded-[var(--radius-sm)] bg-surface-2 overflow-hidden">
       <div className="aspect-square">
-        <img src={avatarImageUrl(avatar.imageUrl)} alt={avatar.name} className="w-full h-full object-cover" />
+        <img src={avatarImageUrl(avatar.imageUrl)} alt={avatar.name} onLoad={fitWide} className="w-full h-full object-cover" />
       </div>
       <AssetEditableMeta name={avatar.name} description={avatar.description} busy={busy} deleting={deleting} onDelete={onDelete} onSave={onSave} />
     </div>

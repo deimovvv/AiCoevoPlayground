@@ -35,3 +35,13 @@ export async function downloadUrl(url: string, filename: string): Promise<void> 
         window.open(url, "_blank", "noopener,noreferrer");
     }
 }
+
+/** onLoad de una miniatura recortada: si la imagen es apaisada (una hoja de personaje, varias fotos en grilla),
+ *  se muestra entera en vez de recortar el centro, que en una hoja cae en recortes de piel o de espalda. */
+export function fitWide(e: { currentTarget: HTMLImageElement }) {
+  const im = e.currentTarget;
+  if (im.naturalWidth > im.naturalHeight * 1.3) {
+    im.classList.remove("object-cover", "object-top");
+    im.classList.add("object-contain", "bg-surface-2");
+  }
+}
