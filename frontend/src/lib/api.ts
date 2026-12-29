@@ -3912,6 +3912,8 @@ export interface Delivery extends Omit<DeliverySummary, "items"> {
     /** Cómo se hizo y cómo le fue. Sólo llegan en la vista del equipo. */
     ficha?: string | null;
     results?: string | null;
+    /** Los anuncios que salieron de esta entrega, con sus números (pantalla Pauta). */
+    ads?: Array<AdRow & { testName: string }>;
 }
 
 /** `vista: "cliente"` = sólo lo mandado al cliente y sin comentarios internos. */
@@ -4211,6 +4213,61 @@ export async function saveReport(brandId: string, month: string, body: { reading
         method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
     }), "No se pudo guardar el reporte");
 }
+
+// ── Pauta (backend/routers/pauta.py · brand-integrations §6) ───────────────────
+
+export type AdState = "por_cargar" | "activo" | "pausado";
+export type AdChannel = "meta" | "chatgpt" | "linkedin" | "otro";
+/** null = sin dato (no es cero). */
+export interface AdNumbers {
+    spend: number | null; reach: number | null; frequency: number | null; conversations: number | null;
+    fatigued: boolean | null; qualified: number | null; calls: number | null;
+}
+export interface AdRow extends AdNumbers {
+    id: string; testId: string; code: string; metaAdId: string | null; state: AdState;
+    deliveryId: string | null; title: string | null; kind: string | null; cover: string | null;
+    /** Cómo se tiene que llamar el anuncio en Meta para poder cruzarlo después. */
+    metaName: string;
+    costPerConversation: number | null; costPerCall: number | null; measuredAt: string | null; measuredBy: string | null;
+}
+export type AdStage = "cerrada" | "sin_empezar" | "mirar" | "en_curso" | "faltan_llamadas" | "seguir" | "cambiar" | "frenar";
+export interface AdTest {
+    id: string; brandId: string; name: string; channel: AdChannel; dailyUsd: number; days: number; budgetUsd: number; goalCalls: number;
+    startsOn: string | null; diversity: "alta" | "media" | "baja" | null; learning: "aprendiendo" | "lista" | "limitada" | null;
+    decision: string | null;
+    verdict: { stage: AdStage; day: number | null; decideOn: string | null; handsOffUntil?: string };
+    todo: Array<{ kind: string; text: string }>;
+    totals: {
+        spend: number | null; conversations: number | null; qualified: number | null; calls: number | null;
+        costPerConversation: number | null; costPerQualified: number | null; costPerCall: number | null;
+        /** Datos que todavía le faltan a algún anuncio que ya gastó: el total es parcial y no hay costo. */
+        partial: Array<"conversations" | "qualified" | "calls">;
+    };
+    measuredAt: string | null; ads: AdRow[];
+}
+export interface ApprovedPiece { id: string; title: string; kind: string; cover: string | null }
+export type AdTestInput = Partial<Pick<AdTest, "name" | "channel" | "dailyUsd" | "days" | "goalCalls" | "startsOn" | "decision">>;
+export type AdInput = Partial<AdNumbers> & { code?: string; deliveryId?: string | null; state?: AdState };
+
+const pautaCall = async <T,>(path: string, method: string, body: unknown, error: string): Promise<T> =>
+    editorJson(await fetch(`${API_BASE}${path}`, {
+        method, ...(body === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+    }), error);
+
+export const getPauta = (brandId: string) =>
+    pautaCall<{ tests: AdTest[]; approved: ApprovedPiece[] }>(`/api/brands/${encodeURIComponent(brandId)}/pauta`, "GET", undefined, "No se pudo cargar la pauta");
+export const createAdTest = (brandId: string, t: AdTestInput) =>
+    pautaCall<AdTest>(`/api/brands/${encodeURIComponent(brandId)}/pauta`, "POST", t, "No se pudo crear la prueba");
+export const updateAdTest = (id: string, t: AdTestInput) =>
+    pautaCall<AdTest>(`/api/pauta/${encodeURIComponent(id)}`, "PATCH", t, "No se pudo guardar la prueba");
+export const deleteAdTest = (id: string) =>
+    pautaCall<{ ok: boolean }>(`/api/pauta/${encodeURIComponent(id)}`, "DELETE", undefined, "No se pudo borrar la prueba");
+export const addAd = (testId: string, a: AdInput) =>
+    pautaCall<AdTest>(`/api/pauta/${encodeURIComponent(testId)}/anuncios`, "POST", a, "No se pudo sumar la pieza");
+export const updateAd = (id: string, a: AdInput) =>
+    pautaCall<AdTest>(`/api/pauta/anuncios/${encodeURIComponent(id)}`, "PATCH", a, "No se pudieron guardar los números");
+export const deleteAd = (id: string) =>
+    pautaCall<AdTest>(`/api/pauta/anuncios/${encodeURIComponent(id)}`, "DELETE", undefined, "No se pudo sacar el anuncio");
 
 // ── Importar referencias (backend/routers/importar.py · studio-v2 M.6) ─────────
 

@@ -1,9 +1,9 @@
 """Tablas de la base. Cada cambio acá necesita su migración: `alembic revision --autogenerate`."""
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Optional
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text, func
+from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -107,6 +107,57 @@ class DeliveryComment(Base):
     kind: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
     # Nota de voz: el comentario es su transcripción y el audio queda para escucharlo.
     audio_url: Mapped[Optional[str]] = mapped_column(String(400), nullable=True)
+
+
+class AdTest(Base):
+    """Una prueba de pauta de una marca (changes/brand-integrations §6): cuánto se pone, cuántos días y con cuántas
+    llamadas sigue. Studio no crea ni prende anuncios: lo hace una persona en Meta. Acá se cargan y se leen."""
+
+    __tablename__ = "ad_tests"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: _id("pt"))
+    brand_id: Mapped[str] = mapped_column(String(80), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    channel: Mapped[str] = mapped_column(String(20), default="meta", server_default="meta")   # meta · chatgpt · linkedin · otro
+    daily_usd: Mapped[float] = mapped_column(Float)
+    days: Mapped[int] = mapped_column(Integer, default=28)
+    goal_calls: Mapped[int] = mapped_column(Integer, default=3)
+    starts_on: Mapped[Optional[date]] = mapped_column(Date, nullable=True)      # NULL = todavía no empezó
+    # Señales de Meta sobre el conjunto (Andrómeda): qué tan distintas son las piezas y si todavía aprende.
+    diversity: Mapped[Optional[str]] = mapped_column(String(10), nullable=True)   # alta · media · baja
+    learning: Mapped[Optional[str]] = mapped_column(String(12), nullable=True)    # aprendiendo · lista · limitada
+    # Qué se decidió al terminar. Con esto, la prueba queda cerrada.
+    decision: Mapped[Optional[str]] = mapped_column(String(600), nullable=True)
+    created_by: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Ad(Base):
+    """Un anuncio de una prueba, con la entrega de la que salió y sus números acumulados. NULL = sin dato (no es cero)."""
+
+    __tablename__ = "ads"
+    __table_args__ = (UniqueConstraint("brand_id", "code", name="uq_ads_brand_code"),)
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: _id("ad"))
+    test_id: Mapped[str] = mapped_column(String(40), ForeignKey("ad_tests.id", ondelete="CASCADE"), index=True)
+    brand_id: Mapped[str] = mapped_column(String(80))
+    delivery_id: Mapped[Optional[str]] = mapped_column(String(40), ForeignKey("deliveries.id", ondelete="SET NULL"), nullable=True, index=True)
+    # Pieza y versión, ej. CLICK-15: va en el nombre del anuncio y en el mensaje de WhatsApp.
+    code: Mapped[str] = mapped_column(String(40))
+    meta_ad_id: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)
+    state: Mapped[str] = mapped_column(String(12), default="por_cargar", server_default="por_cargar")   # por_cargar · activo · pausado
+    # De Meta
+    spend: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    reach: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    frequency: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    conversations: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    fatigued: Mapped[Optional[bool]] = mapped_column(Boolean, nullable=True)
+    # De quien contesta: Meta no lo sabe
+    qualified: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    calls: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    measured_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    measured_by: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class User(Base):

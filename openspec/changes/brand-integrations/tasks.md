@@ -8,8 +8,8 @@
 
 - [ ] 1.1 Asociar cada marca de Coevo a su grupo de clientes en Postiz (API key en .env).
 - [ ] 1.2 Sincronización diaria: métricas por canal y por publicación, guardadas en la base (infra-v1).
-- [ ] 1.3 PerformancePage con datos reales (reemplaza el placeholder) y reporte mensual en el portal del cliente.
-- [ ] 1.4 (Después, opcional) Meta Ads con la Marketing API propia.
+- [~] 1.3 Datos reales en lugar de la pantalla de muestra (`PerformancePage`, borrada el 2026-12-29). Anuncios: hecho en §6. Falta lo orgánico y reporte mensual en el portal del cliente.
+- [ ] 1.4 (Después, opcional) Meta Ads con la Marketing API propia. Mientras tanto, §6: los números los trae Claude con el conector de Meta.
 
 ## 2. Postiz
 
@@ -39,3 +39,16 @@
 - [ ] 5.2 `confirm_plan`: subir láminas (`POST /upload`) y crear los posts (`POST /posts`, schedule) por red; guardar el id de Postiz y pasar a `en_postiz`.
 - [ ] 5.3 Sincronizar: lo publicado → `publicada` + `published_at`; métricas a 7 días → columna «Alcance» de Aprendizaje y reporte del mes.
 - [~] 5.4 Skills: **hecho en las instrucciones (2026-10-31):** paso 0 en `coevo-skills/SISTEMA.md`; `carrusel` elige el ángulo según el tipo de trabajo, chequea `reglas_aprendidas` antes de mostrar y sube con `angulo`; `ficha-ecommerce` usa la temporada como ángulo. **Falta:** probarlo en el próximo carrusel real (Mi Saluteca ronda 2). Pedido original: `carrusel` (y las demás) eligen el ángulo antes del guion (`ver_marca` → estrategia), suben con `angulo`, respetan `reglas_aprendidas` y clasifican los comentarios escritos que leen.
+
+## 6. Pauta: del anuncio a la llamada (2026-12-29)
+
+Pedido: Gonzalo, «vamos a empezar a pautar ahora». El plan que muestra sale de la estrategia del showroom que pasó
+Keyla ese día (presupuesto por día, 28 días, corte por llamadas), todavía sin aprobar. Studio no trae ese plan cargado.
+
+- [x] 6.1 Una **prueba** (`ad_tests`): USD por día, días, meta de llamadas, inicio, señales de Meta y la decisión que la cierra. Un **anuncio** (`ads`): código, entrega aprobada, estado y números acumulados. `routers/pauta.py`, migración `7bc7a18e6ea8`.
+- [x] 6.2 Pantalla **Reportes → Pauta** (`pages/PautaPage.tsx`): en qué está y qué corresponde · para hacer · del gasto a la llamada · pieza por pieza · lo que dice Meta. Sin dato es una raya, nunca cero; si a una pieza le falta un dato, no se calcula el costo total.
+- [x] 6.3 En la entrega aprobada: «Pautar»; ya pautada, su estado, gasto y llamadas.
+- [x] 6.4 MCP, sólo equipo: `ver_pauta`, `guardar_prueba_pauta`, `cargar_anuncio` (repetir el código actualiza, no duplica).
+- [ ] 6.5 Primera prueba real: crear la prueba con el presupuesto aprobado, cargar los anuncios en Meta con el nombre que copia Studio y actualizar desde Claude.
+- [ ] 6.6 Lista de consultas (fecha, código, empresa, proyecto, etapa, cómo terminó), para que «califican» y «llamadas» salgan de ahí.
+- [ ] 6.7 Actualizar solo, todos los días.

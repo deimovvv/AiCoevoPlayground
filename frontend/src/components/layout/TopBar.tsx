@@ -26,7 +26,7 @@ const SECTIONS: Section[] = [
     },
     { label: "Entregas", href: "/dashboard/entregas", match: ["/dashboard/entregas"] },
     { label: "Bandeja", href: "/dashboard/bandeja", match: ["/dashboard/bandeja"] },
-    { label: "Reportes", href: "/dashboard/reporte", match: ["/dashboard/reporte", "/dashboard/performance", "/dashboard/integrations", "/dashboard/automations"] },
+    { label: "Reportes", href: "/dashboard/reporte", match: ["/dashboard/reporte", "/dashboard/pauta", "/dashboard/integrations", "/dashboard/automations"] },
 ];
 
 export function TopBar() {

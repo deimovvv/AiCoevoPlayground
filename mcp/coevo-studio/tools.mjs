@@ -17,7 +17,7 @@ export const REMOTE_TOOLS = new Set(["listar_marcas", "ver_marca", "ver_entregas
 export const REMOTE_TEAM_TOOLS = new Set(["pedir_subida", "subir_entrega", "nueva_ronda", "guardar_ficha", "renombrar_entrega",
     "resolver_comentario", "clasificar_comentario", "planificar_entrega", "crear_mesa", "subir_a_mesa", "poner_en_cuadro",
     "registrar_costo", "ver_notas_cliente", "marcar_nota_resuelta", "ver_generaciones", "proyectos_video", "ver_proyecto_video",
-    "guardar_proyecto_video"]);
+    "guardar_proyecto_video", "ver_pauta", "guardar_prueba_pauta", "cargar_anuncio"]);
 const REMOTE_ONLY = new Set(["pedir_subida"]);
 
 const ARCHIVOS = "rutas locales; en el conector remoto (app.coevoagency.com/mcp), las referencias `subida:…` que devolvió el curl de pedir_subida";
@@ -386,6 +386,76 @@ tool("ver_campana",
         return { id: c.id, nombre: c.name, marca: c.brandId, idea: c.brief,
             links: { pagina_de_la_campana: c.links?.pagina || null, aplicaciones: c.links?.aplicaciones || null }, tablero };
     });
+
+// ── Pauta (brand-integrations §6): Studio guarda y muestra; en Meta sólo toca una persona ──
+
+const pruebaCorta = (t) => ({
+    id: t.id, nombre: t.name, canal: t.channel, usd_por_dia: t.dailyUsd, dias: t.days, presupuesto_usd: t.budgetUsd, meta_llamadas: t.goalCalls,
+    empieza: t.startsOn, estado: t.verdict.stage, dia: t.verdict.day, se_decide: t.verdict.decideOn, decision: t.decision,
+    variedad: t.diversity, aprendizaje: t.learning, para_hacer: t.todo.map((x) => x.text), totales: t.totals, numeros_del: t.measuredAt,
+    anuncios: t.ads.map((a) => ({ codigo: a.code, nombre_en_meta: a.metaName, meta_ad_id: a.metaAdId, estado: a.state, entrega_id: a.deliveryId, entrega: a.title,
+        gasto_usd: a.spend, alcance: a.reach, frecuencia: a.frequency, conversaciones: a.conversations, se_canso: a.fatigued,
+        califican: a.qualified, llamadas: a.calls, costo_por_conversacion: a.costPerConversation, costo_por_llamada: a.costPerCall, numeros_del: a.measuredAt })),
+});
+
+tool("ver_pauta",
+    "Las pruebas de pauta de una marca: el plan (USD por día, días, meta de llamadas), en qué está, qué hay que hacer y cada anuncio con su entrega y sus números. " +
+    "null = sin dato, no es cero. Mirarla antes de actualizar números o de opinar sobre la pauta.",
+    { marca: z.string() },
+    async ({ marca }) => {
+        const d = await api(`/api/brands/${encodeURIComponent((await findBrand(marca)).id)}/pauta`);
+        return { pruebas: d.tests.map(pruebaCorta), aprobadas_para_pautar: d.approved.map((x) => ({ entrega_id: x.id, titulo: x.title })) };
+    });
+
+tool("guardar_prueba_pauta",
+    "Crea (con `marca`) o cambia (con `prueba_id`) una prueba de pauta en Studio. Lo que no se pasa no se toca. No crea ni prende nada en Meta. " +
+    "El presupuesto, la fecha de inicio y la decisión los define una persona: cargarlos sólo si los dijo. " +
+    "`variedad` y `aprendizaje` salen del conjunto de anuncios en Meta: creative_diversity_label (HIGH alta, MEDIUM media, LOW baja) y learning_stage_info.",
+    {
+        marca: z.string().optional().describe("para crear una nueva"),
+        prueba_id: z.string().optional().describe("para cambiar una que ya existe"),
+        nombre: z.string().min(1).max(120).optional(),
+        canal: z.enum(["meta", "chatgpt", "linkedin", "otro"]).optional(),
+        usd_por_dia: z.number().positive().optional(),
+        dias: z.number().int().min(1).max(180).optional().describe("por defecto 28"),
+        meta_llamadas: z.number().int().min(1).optional().describe("con cuántas llamadas sigue; por defecto 3"),
+        empieza: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe("AAAA-MM-DD, el día que se prendió"),
+        variedad: z.enum(["alta", "media", "baja"]).optional(),
+        aprendizaje: z.enum(["aprendiendo", "lista", "limitada"]).optional(),
+        decision: z.string().max(600).optional().describe("qué se decidió al terminar; cierra la prueba"),
+    },
+    async ({ marca, prueba_id, ...x }) => {
+        if (!marca === !prueba_id) throw new Error("Pasá `marca` para crear o `prueba_id` para cambiar, uno de los dos.");
+        const body = { name: x.nombre, channel: x.canal, dailyUsd: x.usd_por_dia, days: x.dias, goalCalls: x.meta_llamadas, startsOn: x.empieza,
+            diversity: x.variedad, learning: x.aprendizaje, decision: x.decision };   // undefined no viaja en el JSON
+        return pruebaCorta(prueba_id
+            ? await api(`/api/pauta/${encodeURIComponent(prueba_id)}`, { method: "PATCH", body })
+            : await api(`/api/brands/${encodeURIComponent((await findBrand(marca)).id)}/pauta`, { method: "POST", body }));
+    });
+
+tool("cargar_anuncio",
+    "Suma un anuncio a una prueba o actualiza sus números (si el código ya está, lo actualiza: repetir no duplica). Los números son ACUMULADOS desde que empezó, no del día. " +
+    "Para actualizar: leer los anuncios con el conector de Meta (sólo lectura), cruzarlos por el código que llevan en el nombre y pasar gasto, alcance, frecuencia y conversaciones iniciadas. " +
+    "Si un anuncio de Meta no tiene código, preguntar cuál es; no adivinar. `califican` y `llamadas` no los sabe Meta: sólo si los dice quien contesta. " +
+    "Un dato que no está no se pasa: nunca poner 0 por «no sé». Nunca crear, prender, pausar ni cambiar anuncios en Meta.",
+    {
+        prueba_id: z.string(),
+        codigo: z.string().min(1).max(40).describe("pieza y versión, ej. CLICK-15"),
+        entrega_id: z.string().optional().describe("la entrega aprobada de la que salió"),
+        meta_ad_id: z.string().max(40).optional(),
+        estado: z.enum(["por_cargar", "activo", "pausado"]).optional().describe("como está en Meta"),
+        gasto_usd: z.number().min(0).optional(),
+        alcance: z.number().int().min(0).optional(),
+        frecuencia: z.number().min(0).optional(),
+        conversaciones: z.number().int().min(0).optional(),
+        se_canso: z.boolean().optional().describe("si Meta lo da en creative_fatigued_ads"),
+        califican: z.number().int().min(0).optional(),
+        llamadas: z.number().int().min(0).optional(),
+    },
+    async ({ prueba_id, ...x }) => pruebaCorta(await api(`/api/pauta/${encodeURIComponent(prueba_id)}/anuncios`, {
+        method: "POST", body: { code: x.codigo, deliveryId: x.entrega_id, metaAdId: x.meta_ad_id, state: x.estado, spend: x.gasto_usd, reach: x.alcance,
+            frequency: x.frecuencia, conversations: x.conversaciones, fatigued: x.se_canso, qualified: x.califican, calls: x.llamadas },
+    })));
 
 // ── Costo de lo que se genera desde las skills (fuera de las tools de Studio) ──
 

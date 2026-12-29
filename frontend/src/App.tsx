@@ -21,7 +21,7 @@ import { ContentPage } from "./pages/ContentPage";
 import { WorkPage } from "./pages/WorkPage";
 import { IntegrationsPage } from "./pages/IntegrationsPage";
 import { AutomationsPage } from "./pages/AutomationsPage";
-import { PerformancePage } from "./pages/PerformancePage";
+import { PautaPage } from "./pages/PautaPage";
 import { ChatPage } from "./pages/ChatPage";
 // v1 (ManualLab) está desconectada del flujo pero el archivo se mantiene en disco
 // como fallback. Si alguien lo necesita: importar y agregar de vuelta la ruta.
@@ -120,8 +120,9 @@ function App() {
         <Route path="brand" element={<BrandSettings />} />
         <Route path="integrations" element={<IntegrationsPage />} />
         <Route path="automations" element={<AutomationsPage />} />
-        <Route path="performance/organic" element={<PerformancePage tab="organic" />} />
-        <Route path="performance/ads" element={<PerformancePage tab="ads" />} />
+        <Route path="pauta" element={<ErrorBoundary><PautaPage /></ErrorBoundary>} />
+        <Route path="performance/organic" element={<Navigate to="/dashboard/reporte" replace />} />
+        <Route path="performance/ads" element={<Navigate to="/dashboard/pauta" replace />} />
         <Route path="brands" element={<Dashboard />} />
         <Route path="brands/:brandId" element={<BrandSettings />} />
         <Route path="brands/:brandId/generate" element={<GenerationPipeline />} />

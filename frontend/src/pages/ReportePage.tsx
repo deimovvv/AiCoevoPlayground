@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useBrand } from "../lib/BrandContext";
+import { ReportesTabs } from "../components/workspace/ReportesTabs";
 import { getReport, saveReport, type MonthReport } from "../lib/api";
 
 /**
@@ -60,6 +61,7 @@ export function ReportePage({ mode = "equipo" }: { mode?: "equipo" | "cliente" }
     return (
         <div className="h-full overflow-y-auto">
             <div className={`max-w-[880px] mx-auto ${client ? "px-5 py-10 md:py-14" : "pb-16"} flex flex-col`}>
+                {!client && <ReportesTabs />}
                 <div className="flex items-center gap-3">
                     <p className={`${mono} text-fg-faint flex-1`}>Reporte · {activeBrand?.name}</p>
                     <button onClick={() => setMonth(shift(month, -1))} aria-label="Mes anterior" className="w-8 h-8 flex items-center justify-center rounded-full text-fg-muted hover:text-fg hover:bg-[var(--color-surface-2)] cursor-pointer"><ChevronLeft size={15} /></button>
