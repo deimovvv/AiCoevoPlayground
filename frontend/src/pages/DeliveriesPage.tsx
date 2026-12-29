@@ -619,12 +619,19 @@ export function DeliveriesPage({ mode = "equipo" }: { mode?: Mode }) {
                             </div>
                             <span className="hidden md:block flex-1" />
                             <div className="w-full md:w-auto flex flex-wrap items-center gap-2 [&>button]:flex-1 md:[&>button]:flex-none [&>button]:whitespace-nowrap [&>button]:justify-center">
-                            {current.status === "aprobada" && (
-                                <a href={approvedZipUrl(current.brandId, { entrega: current.id })} download title="Las piezas aprobadas en su calidad original, en un zip"
-                                    className="h-8 px-3 flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-edge text-[12px] text-fg hover:border-fg no-underline">
-                                    <Download size={12} /> Descargar
-                                </a>
-                            )}
+                            {current.status === "aprobada" && (() => {
+                                // Un solo video (aunque venga con su portada): el botón baja el mp4. Varias piezas: el zip, y cada una suelta abajo.
+                                const going = current.items.filter((x) => !x.rejected);
+                                const videos = going.filter((x) => x.kind === "video");
+                                const one = going.length === 1 ? going[0] : videos.length === 1 && current.kind === "video" ? videos[0] : null;
+                                return (
+                                    <a href={approvedZipUrl(current.brandId, { entrega: current.id, pieza: one?.id })} download
+                                        title={one ? "La pieza aprobada, en su calidad original" : "Las piezas aprobadas en su calidad original, en un zip"}
+                                        className="h-8 px-3 flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-edge text-[12px] text-fg hover:border-fg no-underline whitespace-nowrap">
+                                        <Download size={12} /> {!one ? "Descargar todo" : one.kind === "video" ? "Descargar video" : "Descargar"}
+                                    </a>
+                                );
+                            })()}
                             {!client && current.source && (
                                 <a href={backendUrl(current.source.url)} target="_blank" rel="noreferrer" title="El archivo editable de la pieza"
                                     className="flex items-center gap-1 text-[12px] text-fg-faint hover:text-fg">Fuente <ExternalLink size={11} /></a>
@@ -829,6 +836,11 @@ export function DeliveriesPage({ mode = "equipo" }: { mode?: Mode }) {
                                                         <span className="tabular-nums">{String(i + 1).padStart(2, "0")}</span> {it.label !== String(i + 1).padStart(2, "0") && it.label}
                                                         {pins.length > 0 && <span className="text-[var(--color-brand)]">· {pins.length}</span>}
                                                         {it.rejected && <span className="text-fg-muted">· {client ? "no va" : "el cliente la sacó"}</span>}
+                                                        {current.status === "aprobada" && !it.rejected && total > 1 && (
+                                                            <a href={approvedZipUrl(current.brandId, { entrega: current.id, pieza: it.id })} download
+                                                                title="Descargar esta pieza" aria-label={`Descargar la pieza ${i + 1}`}
+                                                                className="ml-auto w-9 h-9 md:w-6 md:h-6 -my-2 md:-my-1 shrink-0 flex items-center justify-center text-fg-muted hover:text-fg"><Download size={13} /></a>
+                                                        )}
                                                     </p>
                                                 </div>
                                             );

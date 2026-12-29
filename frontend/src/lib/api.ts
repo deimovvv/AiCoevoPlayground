@@ -3918,10 +3918,12 @@ export interface Delivery extends Omit<DeliverySummary, "items"> {
 export type DeliveryView = "cliente" | undefined;
 const vistaQ = (v: DeliveryView) => (v ? `?vista=${v}` : "");
 
-/** Link para bajar lo aprobado en un zip (studio-v2 4.4): una entrega, un proyecto («sin» = sin proyecto) o todo. */
-export function approvedZipUrl(brandId: string, opts: { entrega?: string; proyecto?: string } = {}): string {
+/** Link para bajar lo aprobado (studio-v2 4.4): una entrega, un proyecto («sin» = sin proyecto) o todo, en un zip.
+ *  Con `pieza`, o si la entrega tiene una sola, baja el archivo tal cual (mp4, jpg). */
+export function approvedZipUrl(brandId: string, opts: { entrega?: string; proyecto?: string; pieza?: string } = {}): string {
     const q = new URLSearchParams();
     if (opts.entrega) q.set("entrega", opts.entrega);
+    if (opts.pieza) q.set("pieza", opts.pieza);
     if (opts.proyecto) q.set("proyecto", opts.proyecto);
     const qs = q.toString();
     return backendUrl(`/api/brands/${encodeURIComponent(brandId)}/deliveries/aprobadas${qs ? `?${qs}` : ""}`);
