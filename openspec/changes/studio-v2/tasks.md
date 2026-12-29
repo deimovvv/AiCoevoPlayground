@@ -133,6 +133,8 @@
       opción del desplegable; «Sumar lámina» como tarjeta al final de la fila; zoom con scroll tipo Canva (con más de 4 láminas arranca al 70%).
 - [x] 4.4 «Descargar aprobadas» (hecho 2026-10-26: botón «Descargar» en la entrega aprobada, ícono por proyecto, «Bajar todo» del cliente; probado con Koxis, 15 piezas) (2026-10-26, pedido de Keyla: a Koxis se le terminó pasando un Drive aparte): zip por proyecto
       o etapa con los originales (video con transparencia) y nombres `Marca_Proyecto_vN_03.ext`. Para el equipo y el cliente.
+      2026-12-29 (pedido de Keyla): una pieza sola baja tal cual (mp4, jpg), sin zip; un video con su portada baja el mp4 desde el botón, y
+      cada pieza se puede bajar suelta desde abajo (`?entrega=…&pieza=…`). El zip queda para varias piezas juntas.
 - [ ] 4.5 Drive del cliente: una carpeta general por marca (la pone el cliente, nos da permiso de edición); al aprobar una pieza,
       Studio crea solo `Proyecto / Etapa / vN` y copia el original. Un sentido: Studio → Drive. Verificar antes: API de Drive en el
       proyecto de Google de Coevo (sirve también para M.7) y de quién es el espacio que ocupan los archivos subidos.

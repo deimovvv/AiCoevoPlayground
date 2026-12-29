@@ -269,16 +269,19 @@ def _slug(text: str) -> str:
 
 @router.get("/api/brands/{brand_id}/deliveries/aprobadas")
 async def download_approved(brand_id: str, request: Request, entrega: Optional[str] = None, proyecto: Optional[str] = None,
-                            s: AsyncSession = Depends(get_session)):
+                            pieza: Optional[str] = None, s: AsyncSession = Depends(get_session)):
     """Lo aprobado, en un zip (studio-v2 4.4): los originales (el video con su transparencia), sin las láminas que el
     cliente dijo «esta no», ordenado en Proyecto/Etapa/ y con nombres `Marca_Entrega_vN_01.ext`.
-    `entrega`: una sola · `proyecto`: un proyecto (`sin` = las que no tienen) · nada: todo lo aprobado de la marca."""
+    `entrega`: una sola · `proyecto`: un proyecto (`sin` = las que no tienen) · nada: todo lo aprobado de la marca.
+    `pieza` (con `entrega`): sólo ese archivo. Una pieza sola baja tal cual (mp4, jpg), sin zip: en el celular un zip no se abre."""
     brand = _require_brand(brand_id)
     if not can_see_brand(request, brand_id):
         raise HTTPException(status_code=404, detail="No existe esa marca")
     q = select(Delivery).where(Delivery.brand_id == brand_id, Delivery.status == "aprobada")
     if is_client(request):
         q = q.where(Delivery.visibility == "cliente")
+    if pieza and not entrega:
+        raise HTTPException(status_code=422, detail="Para bajar una pieza hace falta decir de qué entrega es")
     if entrega:
         q = q.where(Delivery.id == entrega)
     elif proyecto == "sin":
@@ -288,26 +291,30 @@ async def download_approved(brand_id: str, request: Request, entrega: Optional[s
     rows = (await s.execute(q.order_by(Delivery.created_at))).scalars().all()
     names = _campaign_names()
     marca = _slug(brand.get("name") or brand_id)
+    files = []  # (archivo en disco, carpeta en el zip, nombre)
+    for d in rows:
+        folder = "/".join(_slug(x) for x in (names.get(d.campaign_id) or "Sin proyecto", d.stage) if x)
+        n = 0
+        for it in d.items or []:
+            if it.get("rejected"):
+                continue
+            src = FILES_DIR / it["url"].split("/static/deliveries/", 1)[-1]
+            if not src.is_file():
+                continue
+            n += 1
+            if pieza and it.get("id") != pieza:
+                continue
+            files.append((src, folder, f"{marca}_{_slug(d.title)}_v{d.round}_{n:02d}{src.suffix.lower()}"))
+    if not files:
+        raise HTTPException(status_code=404, detail="No hay piezas aprobadas para bajar")
+    if entrega and len(files) == 1:
+        return FileResponse(files[0][0], filename=files[0][2])
     tmp = tempfile.NamedTemporaryFile(suffix=".zip", delete=False)
-    count = 0
     # Sin comprimir: imágenes y video ya vienen comprimidos; así arma rápido aunque haya video pesado.
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_STORED) as z:
-        for d in rows:
-            folder = "/".join(_slug(x) for x in (names.get(d.campaign_id) or "Sin proyecto", d.stage) if x)
-            n = 0
-            for it in d.items or []:
-                if it.get("rejected"):
-                    continue
-                src = FILES_DIR / it["url"].split("/static/deliveries/", 1)[-1]
-                if not src.is_file():
-                    continue
-                n += 1
-                z.write(src, f"{folder}/{marca}_{_slug(d.title)}_v{d.round}_{n:02d}{src.suffix.lower()}")
-                count += 1
+        for src, folder, name in files:
+            z.write(src, f"{folder}/{name}")
     tmp.close()
-    if not count:
-        Path(tmp.name).unlink(missing_ok=True)
-        raise HTTPException(status_code=404, detail="No hay piezas aprobadas para bajar")
     label = _slug(rows[0].title) if entrega and rows else (_slug(names.get(proyecto) or "") if proyecto and proyecto != "sin" else "aprobadas")
     return FileResponse(tmp.name, media_type="application/zip", filename=f"{marca}_{label}.zip",
                         background=BackgroundTask(lambda: Path(tmp.name).unlink(missing_ok=True)))
