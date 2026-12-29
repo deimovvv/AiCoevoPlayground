@@ -18,6 +18,7 @@ Por qué existe: `openspec/changes/studio-v2/design.md` §8.
 | `ver_entregas` / `ver_entrega` | entregas de la marca y sus comentarios (lámina + punto + ronda) |
 | `subir_entrega` / `nueva_ronda` / `resolver_comentario` | subir una pieza a Entregas, subir la versión corregida, cerrar comentarios |
 | `pedir_subida` | sólo en el remoto (`/mcp`): link de 30 min para subir archivos de tu compu con curl; devuelve `subida:…` para pasar a `subir_entrega` / `nueva_ronda` / `subir_a_mesa` |
+| `ver_pauta` / `guardar_prueba_pauta` / `cargar_anuncio` | sólo equipo: las pruebas de pauta, su plan y los números de cada anuncio (los lee Claude con el conector de Meta; en Meta no cambia nada) |
 | `registrar_costo` | anotar en Studio lo que costó una generación hecha desde una skill (suma al gasto del mes de la marca, aparece como «Claude (skill)») |
 
 El circuito completo, explicado: [docs/guias/como-funciona-studio-online.md](../../docs/guias/como-funciona-studio-online.md).

@@ -29,3 +29,22 @@ SHALL mostrar las métricas sumadas por ángulo.
 ### Requirement: Feedback por audio
 La marca y el equipo SHALL poder dejar una nota de voz sobre una pieza o una placa; Studio SHALL
 guardarla con su transcripción como comentario de esa ronda.
+
+### Requirement: Cada anuncio se sabe de qué pieza es
+Un anuncio SHALL salir de una entrega aprobada y llevar un código único en la marca, que va también en el nombre del
+anuncio en Meta. Studio SHALL mostrar sus números en Pauta y en la entrega, sólo al equipo.
+
+#### Scenario: Claude actualiza los números
+- **WHEN** Claude carga dos veces el mismo código en una prueba
+- **THEN** Studio SHALL actualizar ese anuncio, sin duplicarlo ni borrar lo que no se mandó
+
+### Requirement: La pauta se juzga por llamadas y con datos completos
+Una prueba SHALL tener presupuesto, días y meta de llamadas, y Studio SHALL decir en qué está según ese plan. Un dato
+que falta SHALL verse como faltante, nunca como cero, y sin él no SHALL calcularse un costo total.
+
+#### Scenario: Terminaron los días y falta anotar llamadas
+- **WHEN** pasaron los días de la prueba, no se llegó a la meta y a un anuncio que gastó le faltan las llamadas
+- **THEN** Studio SHALL pedir que se anoten, sin recomendar frenar ni cambiar
+
+### Requirement: Studio no toca los anuncios
+Crear, prender, pausar o cambiar anuncios en Meta SHALL hacerlo una persona.

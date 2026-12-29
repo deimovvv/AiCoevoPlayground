@@ -17,6 +17,7 @@ import {
     type Delivery, type DeliveryStatus, type DeliverySummary,
 } from "../lib/api";
 import { DeliveryFicha } from "../components/workspace/DeliveryFicha";
+import { STATE_LABEL, plural, usd } from "../lib/pauta";
 
 /**
  * Entregas: lo que Coevo le entrega a la marca para revisar (openspec/changes/studio-v2 P.3–P.4).
@@ -632,6 +633,16 @@ export function DeliveriesPage({ mode = "equipo" }: { mode?: Mode }) {
                                     </a>
                                 );
                             })()}
+                            {!client && current.status === "aprobada" && !current.ads?.length && (
+                                <Link to={`/dashboard/pauta?entrega=${current.id}`} title="Sumarla a una prueba de anuncios de la marca"
+                                    className="h-8 px-3 flex items-center rounded-[var(--radius-sm)] border border-edge text-[12px] text-fg hover:border-fg no-underline whitespace-nowrap">Pautar</Link>
+                            )}
+                            {!client && (current.ads ?? []).map((a) => (
+                                <Link key={a.id} to="/dashboard/pauta" title={`${a.code}, en «${a.testName}»: ver la pauta`}
+                                    className="h-8 px-3 flex items-center rounded-[var(--radius-sm)] border border-edge text-[12px] text-fg hover:border-fg no-underline whitespace-nowrap tabular-nums">
+                                    {[STATE_LABEL[a.state], a.spend !== null && usd(a.spend), a.calls !== null ? plural(a.calls, "llamada", "llamadas") : a.conversations !== null && plural(a.conversations, "conversación", "conversaciones")].filter(Boolean).join(" · ")}
+                                </Link>
+                            ))}
                             {!client && current.source && (
                                 <a href={backendUrl(current.source.url)} target="_blank" rel="noreferrer" title="El archivo editable de la pieza"
                                     className="flex items-center gap-1 text-[12px] text-fg-faint hover:text-fg">Fuente <ExternalLink size={11} /></a>

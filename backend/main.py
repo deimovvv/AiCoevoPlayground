@@ -39,6 +39,7 @@ from services import export_qa
 from services import editor_project
 from routers import video_projects as video_projects_router
 from routers import deliveries as deliveries_router
+from routers import pauta as pauta_router
 from routers import users as users_router
 from routers import inbox as inbox_router
 from routers import proyectos as proyectos_router
@@ -5272,6 +5273,8 @@ async def music_beats(req: BeatsRequest):
 app.include_router(video_projects_router.router)
 # Entregas a la marca: láminas, comentarios, aprobación (routers/deliveries.py · studio-v2 P.3).
 app.include_router(deliveries_router.router)
+# Pruebas de pauta y cómo le va a cada pieza (routers/pauta.py · brand-integrations §6).
+app.include_router(pauta_router.router)
 # Accesos: /api/me y gestión de usuarios (routers/users.py · studio-v2 §3).
 app.include_router(users_router.router)
 # Material que manda el cliente (routers/inbox.py · studio-v2 §12/§15).

@@ -221,6 +221,7 @@ async def _get(s: AsyncSession, delivery_id: str) -> Delivery:
 
 
 async def _full(s: AsyncSession, d: Delivery, client: bool = False) -> dict:
+    from routers.pauta import ads_of_delivery   # acá adentro: pauta importa de este archivo
     rows = (await s.execute(
         select(DeliveryComment).where(DeliveryComment.delivery_id == d.id).order_by(DeliveryComment.created_at)
     )).scalars().all()
@@ -234,7 +235,7 @@ async def _full(s: AsyncSession, d: Delivery, client: bool = False) -> dict:
         "history": [{**h, "items": [{**i, "poster": _poster(i["url"]), "preview": _preview(i["url"])} if i.get("kind") == "video" else i for i in h.get("items") or []]}
                     for h in (d.history or []) if not client or h.get("sentAt")],
         # La ficha lleva costos y prompts: no es para el cliente.
-        **({} if client else {"ficha": d.ficha, "results": d.results}),
+        **({} if client else {"ficha": d.ficha, "results": d.results, "ads": await ads_of_delivery(s, d.id)}),
     }
 
 
