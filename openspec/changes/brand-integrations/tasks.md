@@ -49,6 +49,7 @@ Keyla ese día (presupuesto por día, 28 días, corte por llamadas), todavía si
 - [x] 6.2 Pantalla **Reportes → Pauta** (`pages/PautaPage.tsx`): en qué está y qué corresponde · para hacer · del gasto a la llamada · pieza por pieza · lo que dice Meta. Sin dato es una raya, nunca cero; si a una pieza le falta un dato, no se calcula el costo total.
 - [x] 6.3 En la entrega aprobada: «Pautar»; ya pautada, su estado, gasto y llamadas.
 - [x] 6.4 MCP, sólo equipo: `ver_pauta`, `guardar_prueba_pauta`, `cargar_anuncio` (repetir el código actualiza, no duplica).
+- [x] 6.8 **Todas las marcas** (`/dashboard/pauta/marcas`, `GET /api/pauta`): arriba lo que pide una decisión, abajo una fila por prueba abierta. Cada prueba guarda el número de cuenta de Meta que paga (sólo para el link) y la pantalla dice que se paga ahí.
 - [ ] 6.5 Primera prueba real: crear la prueba con el presupuesto aprobado, cargar los anuncios en Meta con el nombre que copia Studio y actualizar desde Claude.
 - [ ] 6.6 Lista de consultas (fecha, código, empresa, proyecto, etapa, cómo terminó), para que «califican» y «llamadas» salgan de ahí.
 - [ ] 6.7 Actualizar solo, todos los días.

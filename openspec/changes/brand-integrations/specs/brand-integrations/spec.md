@@ -48,3 +48,19 @@ que falta SHALL verse como faltante, nunca como cero, y sin él no SHALL calcula
 
 ### Requirement: Studio no toca los anuncios
 Crear, prender, pausar o cambiar anuncios en Meta SHALL hacerlo una persona.
+
+### Requirement: La pauta de todas las marcas se ve junta
+Studio SHALL mostrar al equipo las pruebas abiertas de todas las marcas, primero las que piden una decisión, y SHALL
+decir que se paga en Meta con la cuenta de cada marca. Un cliente no accede.
+
+#### Scenario: Una prueba terminó sus días
+- **WHEN** una marca llega al final de los días de su prueba
+- **THEN** aparece arriba, en «Para decidir», con lo que corresponde según su plan
+
+### Requirement: Las láminas de una entrega se ven livianas
+Studio SHALL mostrar una copia liviana de cada imagen, reservando su lugar antes de que cargue, y SHALL descargar siempre
+el original. En el celular todas las láminas SHALL estar a la vista y se pasa de una a otra deslizando.
+
+#### Scenario: Una entrega pesada en el celular
+- **WHEN** alguien abre en el celular una entrega con muchas láminas
+- **THEN** se cargan las copias de las que están a la vista, y no los originales

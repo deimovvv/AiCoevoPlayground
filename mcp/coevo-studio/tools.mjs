@@ -423,11 +423,12 @@ tool("guardar_prueba_pauta",
         variedad: z.enum(["alta", "media", "baja"]).optional(),
         aprendizaje: z.enum(["aprendiendo", "lista", "limitada"]).optional(),
         decision: z.string().max(600).optional().describe("qué se decidió al terminar; cierra la prueba"),
+        cuenta_meta: z.string().max(40).optional().describe("número de la cuenta publicitaria de la marca en Meta, la que paga; sólo para el link"),
     },
     async ({ marca, prueba_id, ...x }) => {
         if (!marca === !prueba_id) throw new Error("Pasá `marca` para crear o `prueba_id` para cambiar, uno de los dos.");
         const body = { name: x.nombre, channel: x.canal, dailyUsd: x.usd_por_dia, days: x.dias, goalCalls: x.meta_llamadas, startsOn: x.empieza,
-            diversity: x.variedad, learning: x.aprendizaje, decision: x.decision };   // undefined no viaja en el JSON
+            diversity: x.variedad, learning: x.aprendizaje, decision: x.decision, accountId: x.cuenta_meta };   // undefined no viaja en el JSON
         return pruebaCorta(prueba_id
             ? await api(`/api/pauta/${encodeURIComponent(prueba_id)}`, { method: "PATCH", body })
             : await api(`/api/brands/${encodeURIComponent((await findBrand(marca)).id)}/pauta`, { method: "POST", body }));

@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from db import get_session
 from db.models import Ad, AdTest, Delivery
 from routers.deliveries import _iso, _require_brand, _summary, _who
+from services import brands
 from services.roles import is_client
 
 router = APIRouter(tags=["pauta"])
@@ -138,7 +139,7 @@ def _test(t: AdTest, ads: List[Ad], deliveries: dict, today: date) -> dict:
         "id": t.id, "brandId": t.brand_id, "name": t.name, "channel": t.channel, "dailyUsd": t.daily_usd, "days": t.days,
         "budgetUsd": round(t.daily_usd * t.days, 2), "goalCalls": t.goal_calls,
         "startsOn": t.starts_on.isoformat() if t.starts_on else None,
-        "diversity": t.diversity, "learning": t.learning, "decision": t.decision,
+        "diversity": t.diversity, "learning": t.learning, "decision": t.decision, "accountId": t.account_id,
         "verdict": v, "todo": _todo(t, ads, v, today),
         "totals": {"spend": spend, "conversations": conv, "qualified": qual, "calls": calls,
                    "costPerConversation": cost["conversations"], "costPerQualified": cost["qualified"], "costPerCall": cost["calls"],
@@ -180,6 +181,20 @@ async def brand_ads(brand_id: str, request: Request, s: AsyncSession = Depends(g
             "approved": [{"id": d.id, "title": d.title, "kind": d.kind, "cover": _summary(d, 0, {})["cover"]} for d in ready]}
 
 
+@router.get("/api/pauta")
+async def all_ads(request: Request, s: AsyncSession = Depends(get_session)):
+    """La pauta de todas las marcas: sus pruebas abiertas (primero las que piden una decisión) y qué marcas no tienen."""
+    _team(request)
+    names = {b["id"]: b.get("name") or b["id"] for b in brands.load_brands() if b["id"] != "__sandbox__"}
+    tests = (await s.execute(select(AdTest).where(AdTest.brand_id.in_(list(names)), AdTest.decision.is_(None))
+                             .order_by(AdTest.created_at))).scalars().all()
+    order = {k: i for i, k in enumerate(("frenar", "cambiar", "faltan_llamadas", "seguir", "en_curso", "mirar", "sin_empezar"))}
+    rows = [{**t, "brandName": names[t["brandId"]]} for t in await _load(s, tests)]
+    rows.sort(key=lambda t: (order[t["verdict"]["stage"]], t["brandName"].lower()))
+    busy = {t["brandId"] for t in rows}
+    return {"tests": rows, "idle": sorted(({"id": i, "name": n} for i, n in names.items() if i not in busy), key=lambda b: b["name"].lower())}
+
+
 # ── Pruebas ─────────────────────────────────────────────────────────────────
 
 class TestIn(BaseModel):
@@ -193,6 +208,7 @@ class TestIn(BaseModel):
     diversity: Optional[str] = None
     learning: Optional[str] = None
     decision: Optional[str] = Field(None, max_length=600)
+    accountId: Optional[str] = Field(None, max_length=40)
 
 
 def _one_of(value: Optional[str], allowed: set, field: str) -> Optional[str]:
@@ -213,6 +229,11 @@ def _apply_test(t: AdTest, req: TestIn) -> None:
         t.diversity = _one_of(req.diversity, DIVERSITY, "variedad")
     if "learning" in sent:
         t.learning = _one_of(req.learning, LEARNING, "aprendizaje")
+    if "accountId" in sent:
+        raw = re.sub(r"^act_|[\s-]", "", (req.accountId or "").strip())
+        if raw and not (raw.isascii() and raw.isdigit()):
+            raise HTTPException(status_code=422, detail="El número de cuenta de Meta son sólo números, ej. 123456789012345")
+        t.account_id = raw or None
     if "decision" in sent:
         t.decision = (req.decision or "").strip() or None
 
@@ -231,6 +252,9 @@ async def create_test(brand_id: str, req: TestIn, request: Request, s: AsyncSess
     if not (req.name or "").strip() or req.dailyUsd is None:
         raise HTTPException(status_code=422, detail="Hace falta el nombre y cuánto se pone por día")
     t = AdTest(brand_id=brand_id, name=req.name.strip(), channel="meta", daily_usd=req.dailyUsd, days=28, goal_calls=3, created_by=_who(request))
+    if "accountId" not in req.model_fields_set:   # la cuenta que paga es de la marca: se hereda de la prueba anterior
+        t.account_id = (await s.execute(select(AdTest.account_id).where(AdTest.brand_id == brand_id, AdTest.account_id.isnot(None))
+                                        .order_by(AdTest.created_at.desc()).limit(1))).scalar_one_or_none()
     _apply_test(t, req)
     s.add(t)
     await s.commit()

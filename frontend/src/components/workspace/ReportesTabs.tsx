@@ -1,9 +1,10 @@
 import { Link, useLocation } from "react-router";
 
-/** Las dos vistas de Reportes para el equipo: el mes de producción y cómo le va a la pauta. */
+/** Reportes para el equipo: el mes de producción, la pauta de la marca y la de todas las marcas juntas. */
 const TABS = [
     { label: "El mes", to: "/dashboard/reporte" },
     { label: "Pauta", to: "/dashboard/pauta" },
+    { label: "Todas las marcas", to: "/dashboard/pauta/marcas" },
 ];
 
 export function ReportesTabs() {

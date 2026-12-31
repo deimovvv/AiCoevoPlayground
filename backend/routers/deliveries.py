@@ -34,7 +34,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from db import get_session
 from db.models import Delivery, DeliveryComment
-from services import brands, campaigns as campaigns_service, mailer
+from services import brands, campaigns as campaigns_service, mailer, vistas
 from services.roles import can_approve, can_see_brand, is_client
 
 router = APIRouter(tags=["deliveries"])
@@ -164,9 +164,41 @@ def _preview(url: str) -> Optional[str]:
     return f"/static/deliveries/{out.relative_to(FILES_DIR).as_posix()}" if out.exists() else None
 
 
+def _show(it: dict) -> dict:
+    """Una lámina como la usa la pantalla: la copia liviana (`view` en la grilla, `large` abierta), el original en
+    `url` para descargar, y el tamaño para reservarle el lugar."""
+    if it.get("kind") == "video":
+        poster = _poster(it["url"])
+        out = {**it, "poster": poster, "preview": _preview(it["url"])}
+        wh = vistas.size(poster)
+    else:
+        # Un GIF abierto se ve con su movimiento: ahí va el original.
+        gif = it["url"].lower().endswith(".gif")
+        out = {**it, "view": vistas.view(it["url"]), "large": it["url"] if gif else vistas.view(it["url"], "g")}
+        wh = vistas.size(it["url"])
+    return {**out, **({"w": wh[0], "h": wh[1]} if wh else {})}
+
+
+def _cover(d: Delivery) -> Optional[str]:
+    """La portada de la entrega: su primera lámina, liviana."""
+    first = (d.items or [None])[0]
+    if not first:
+        return None
+    return first.get("poster") or (_poster(first["url"]) if first.get("kind") == "video" else vistas.view(first.get("url")))
+
+
 def _items(d: Delivery) -> list:
-    return [{**it, "poster": _poster(it["url"]), "preview": _preview(it["url"])} if it.get("kind") == "video" else it
-            for it in (d.items or [])]
+    return [_show(it) for it in (d.items or [])]
+
+
+@router.get("/static/deliveries-vista/{size}/{rel:path}")
+def light_view(size: str, rel: str):
+    """La copia liviana de una lámina. Se hace la primera vez que se pide; después queda guardada."""
+    src = vistas.resolve(size, rel)
+    if not src:
+        raise HTTPException(status_code=404, detail="No existe esa imagen")
+    # El nombre del archivo es único por versión: el navegador la puede guardar para siempre.
+    return FileResponse(vistas.make(src, size), headers={"Cache-Control": "private, max-age=31536000, immutable"})
 
 
 def _phase(d: Delivery) -> str:
@@ -206,7 +238,7 @@ def _summary(d: Delivery, open_comments: int = 0, names: Optional[dict] = None) 
         "approvedItems": sum(1 for i in items if not i.get("rejected")) if d.status == "aprobada" else None,
         "visibility": d.visibility, "sentAt": _iso(d.sent_at),
         "round": d.round, "items": len(d.items or []),
-        "cover": (lambda first: (first.get("poster") or (_poster(first["url"]) if first.get("kind") == "video" else first.get("url"))) if first else None)((d.items or [None])[0]),
+        "cover": _cover(d),
         "openComments": open_comments, "createdBy": d.created_by,
         "approvedBy": d.approved_by, "approvedAt": _iso(d.approved_at),
         "createdAt": _iso(d.created_at), "updatedAt": _iso(d.updated_at),
@@ -232,7 +264,7 @@ async def _full(s: AsyncSession, d: Delivery, client: bool = False) -> dict:
         "items": _items(d), "source": d.source, "note": d.note, "template": d.template,
         "comments": [_comment(c, {e.lower() for e in await mailer.client_emails(s, d.brand_id)}) for c in rows],
         # Versiones anteriores para comparar; el cliente sólo ve las que se le mandaron.
-        "history": [{**h, "items": [{**i, "poster": _poster(i["url"]), "preview": _preview(i["url"])} if i.get("kind") == "video" else i for i in h.get("items") or []]}
+        "history": [{**h, "items": [_show(i) for i in h.get("items") or []]}
                     for h in (d.history or []) if not client or h.get("sentAt")],
         # La ficha lleva costos y prompts: no es para el cliente.
         **({} if client else {"ficha": d.ficha, "results": d.results, "ads": await ads_of_delivery(s, d.id)}),
@@ -988,7 +1020,7 @@ async def brand_learning(brand_id: str, request: Request, s: AsyncSession = Depe
     def _thumb(it: Optional[dict]) -> Optional[str]:
         if not it:
             return None
-        return (it.get("poster") or _poster(it["url"])) if it.get("kind") == "video" else it.get("url")
+        return (it.get("poster") or _poster(it["url"])) if it.get("kind") == "video" else vistas.view(it.get("url"))
 
     def _slide(c: DeliveryComment) -> Optional[str]:
         """La lámina que se comentó (o la tapa de la pieza, si fue sobre toda)."""

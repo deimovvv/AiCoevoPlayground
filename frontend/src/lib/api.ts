@@ -3861,6 +3861,10 @@ export interface DeliveryItem {
     changed?: number; prev?: string;
     /** Copia para ver en el navegador cuando el original no se puede (ej. ProRes con transparencia). */
     preview?: string | null;
+    /** Copias livianas de una imagen: `view` en la grilla, `large` abierta. `url` es el original, para descargar. */
+    view?: string; large?: string;
+    /** Ancho y alto, para reservarle el lugar antes de que cargue. */
+    w?: number; h?: number;
     /** Storyboard (changes/storyboard-y-mesas): número de cuadro, clip, tiempo, qué pasa y su estado. */
     frame?: number; clip?: string | null; time?: string | null; caption?: string | null;
     state?: "ok" | "cambio";
@@ -4235,6 +4239,8 @@ export interface AdTest {
     id: string; brandId: string; name: string; channel: AdChannel; dailyUsd: number; days: number; budgetUsd: number; goalCalls: number;
     startsOn: string | null; diversity: "alta" | "media" | "baja" | null; learning: "aprendiendo" | "lista" | "limitada" | null;
     decision: string | null;
+    /** Cuenta publicitaria de la marca en Meta: la que paga. Studio no cobra ni gasta. */
+    accountId: string | null;
     verdict: { stage: AdStage; day: number | null; decideOn: string | null; handsOffUntil?: string };
     todo: Array<{ kind: string; text: string }>;
     totals: {
@@ -4246,7 +4252,7 @@ export interface AdTest {
     measuredAt: string | null; ads: AdRow[];
 }
 export interface ApprovedPiece { id: string; title: string; kind: string; cover: string | null }
-export type AdTestInput = Partial<Pick<AdTest, "name" | "channel" | "dailyUsd" | "days" | "goalCalls" | "startsOn" | "decision">>;
+export type AdTestInput = Partial<Pick<AdTest, "name" | "channel" | "dailyUsd" | "days" | "goalCalls" | "startsOn" | "decision" | "accountId">>;
 export type AdInput = Partial<AdNumbers> & { code?: string; deliveryId?: string | null; state?: AdState };
 
 const pautaCall = async <T,>(path: string, method: string, body: unknown, error: string): Promise<T> =>
@@ -4254,6 +4260,9 @@ const pautaCall = async <T,>(path: string, method: string, body: unknown, error:
         method, ...(body === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
     }), error);
 
+/** Las pruebas abiertas de todas las marcas (sólo equipo) y las marcas que no tienen ninguna. */
+export interface AllPauta { tests: Array<AdTest & { brandName: string }>; idle: Array<{ id: string; name: string }> }
+export const getAllPauta = () => pautaCall<AllPauta>("/api/pauta", "GET", undefined, "No se pudo cargar la pauta");
 export const getPauta = (brandId: string) =>
     pautaCall<{ tests: AdTest[]; approved: ApprovedPiece[] }>(`/api/brands/${encodeURIComponent(brandId)}/pauta`, "GET", undefined, "No se pudo cargar la pauta");
 export const createAdTest = (brandId: string, t: AdTestInput) =>

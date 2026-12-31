@@ -22,6 +22,7 @@ import { WorkPage } from "./pages/WorkPage";
 import { IntegrationsPage } from "./pages/IntegrationsPage";
 import { AutomationsPage } from "./pages/AutomationsPage";
 import { PautaPage } from "./pages/PautaPage";
+import { PautaMarcasPage } from "./pages/PautaMarcasPage";
 import { ChatPage } from "./pages/ChatPage";
 // v1 (ManualLab) está desconectada del flujo pero el archivo se mantiene en disco
 // como fallback. Si alguien lo necesita: importar y agregar de vuelta la ruta.
@@ -121,6 +122,7 @@ function App() {
         <Route path="integrations" element={<IntegrationsPage />} />
         <Route path="automations" element={<AutomationsPage />} />
         <Route path="pauta" element={<ErrorBoundary><PautaPage /></ErrorBoundary>} />
+        <Route path="pauta/marcas" element={<ErrorBoundary><PautaMarcasPage /></ErrorBoundary>} />
         <Route path="performance/organic" element={<Navigate to="/dashboard/reporte" replace />} />
         <Route path="performance/ads" element={<Navigate to="/dashboard/pauta" replace />} />
         <Route path="brands" element={<Dashboard />} />

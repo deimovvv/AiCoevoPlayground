@@ -128,6 +128,8 @@ class AdTest(Base):
     learning: Mapped[Optional[str]] = mapped_column(String(12), nullable=True)    # aprendiendo · lista · limitada
     # Qué se decidió al terminar. Con esto, la prueba queda cerrada.
     decision: Mapped[Optional[str]] = mapped_column(String(600), nullable=True)
+    # Número de la cuenta publicitaria de la marca en Meta: la que paga. Sólo para el link; acá no hay medios de pago.
+    account_id: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)
     created_by: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
