@@ -213,7 +213,7 @@ export function DeliveriesPage({ mode = "equipo" }: { mode?: Mode }) {
 
     // Si después cambian la marca activa a mano, la entrega abierta (de otra marca) se cierra.
     useEffect(() => {
-        if (brandId === brandRef.current) return;
+        if (!brandId || brandId === brandRef.current) return;   // sin marca = todavía están cargando, no es un cambio
         brandRef.current = brandId;
         if (current && current.brandId !== brandId) open(null);
     }, [brandId, current, open]);
