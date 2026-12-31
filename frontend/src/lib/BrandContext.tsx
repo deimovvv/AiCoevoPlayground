@@ -48,10 +48,11 @@ export function BrandProvider({ children }: { children: ReactNode }) {
     loadBrands();
   }, [loadBrands]);
 
-  const handleSetActiveBrand = (id: string) => {
+  // Estable: varias pantallas la usan en un efecto, y si cambia en cada render vuelven a pedir sus datos.
+  const handleSetActiveBrand = useCallback((id: string) => {
     setActiveBrandId(id);
     localStorage.setItem(STORAGE_KEY, id);
-  };
+  }, []);
 
   const activeBrand = brands.find((b) => b.id === activeBrandId) ?? null;
 
