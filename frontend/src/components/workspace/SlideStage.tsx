@@ -14,18 +14,24 @@ import { backendUrl } from "../../lib/api";
 const MIN = 1, MAX = 6;
 const clamp = (z: number) => Math.min(MAX, Math.max(MIN, Math.round(z * 100) / 100));
 
-export function SlideStage({ url, kind, poster, zoom, onZoom, onPick, children }: {
+export function SlideStage({ url, full, size, kind, poster, zoom, onZoom, onPick, onSwipe, children }: {
     url: string;
+    /** El original: se pide recién al hacer zoom. `url` es la copia liviana. */
+    full?: string;
+    /** Tamaño de la lámina, si se sabe: el lugar queda reservado mientras carga. */
+    size?: { w: number; h: number };
     kind: "image" | "video";
     poster?: string | null;
     zoom: number;
     onZoom: (z: number) => void;
     onPick?: (e: MouseEvent<HTMLDivElement>) => void;
+    /** Deslizar con el dedo, sin zoom: 1 = la siguiente, -1 = la anterior. */
+    onSwipe?: (dir: 1 | -1) => void;
     children?: ReactNode;
 }) {
     const stage = useRef<HTMLDivElement>(null);
     const [box, setBox] = useState({ w: 0, h: 0 });
-    const [nat, setNat] = useState<{ w: number; h: number } | null>(null);
+    const [nat, setNat] = useState<{ w: number; h: number } | null>(size ?? null);
     // Punto que tiene que quedar quieto al cambiar el zoom (en px del lugar visible). null = el centro.
     const anchor = useRef<{ x: number; y: number } | null>(null);
     const prev = useRef({ w: 0, h: 0 });
@@ -92,8 +98,23 @@ export function SlideStage({ url, kind, poster, zoom, onZoom, onPick, children }
     };
     const onUp = () => { setGrabbing(false); setTimeout(() => { drag.current = null; }, 0); };
 
+    const touch = useRef<{ x: number; y: number } | null>(null);
+    const onTouchStart = (e: React.TouchEvent) => {
+        // Con dos dedos es un pellizco; con la página ampliada, el dedo la recorre.
+        const zoomed = zoom > 1 || (window.visualViewport?.scale ?? 1) > 1.05;
+        touch.current = e.touches.length === 1 && !zoomed ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    };
+    const onTouchEnd = (e: React.TouchEvent) => {
+        const from = touch.current, to = e.changedTouches[0];
+        touch.current = null;
+        if (!from || !to) return;
+        const dx = to.clientX - from.x, dy = to.clientY - from.y;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) onSwipe?.(dx < 0 ? 1 : -1);
+    };
+
     return (
-        <div ref={stage} className="absolute inset-0 overflow-auto overscroll-contain"
+        <div ref={stage} className="absolute inset-0 overflow-auto overscroll-x-contain md:overscroll-contain"
+            onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}
             onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onUp}>
             <div className="min-w-full min-h-full flex">
                 <div className={`relative m-auto shrink-0 select-none ${grabbing ? "cursor-grabbing" : zoom > 1 ? "cursor-grab" : onPick ? "cursor-crosshair" : ""}`}
@@ -103,9 +124,9 @@ export function SlideStage({ url, kind, poster, zoom, onZoom, onPick, children }
                         ? <video src={backendUrl(url)} poster={poster ? backendUrl(poster) : undefined} controls
                             onLoadedMetadata={(e) => setNat({ w: e.currentTarget.videoWidth || 9, h: e.currentTarget.videoHeight || 16 })}
                             className="block w-full h-full rounded-[var(--radius-xs)]" />
-                        : <img src={backendUrl(url)} alt="" draggable={false}
-                            onLoad={(e) => setNat({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
-                            className="block w-full h-full rounded-[var(--radius-xs)] shadow-[0_8px_30px_rgba(0,0,0,0.35)] pointer-events-none" />}
+                        : <img src={backendUrl(zoom > 1 && full ? full : url)} alt="" draggable={false}
+                            onLoad={(e) => { const i = e.currentTarget; setNat((n) => n ?? { w: i.naturalWidth, h: i.naturalHeight }); }}
+                            className="block w-full h-full rounded-[var(--radius-xs)] bg-[var(--color-surface-2)] shadow-[0_8px_30px_rgba(0,0,0,0.35)] pointer-events-none" />}
                     {ready && children}
                 </div>
             </div>

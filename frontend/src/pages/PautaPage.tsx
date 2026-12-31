@@ -6,7 +6,7 @@ import {
     addAd, backendUrl, createAdTest, deleteAd, deleteAdTest, getPauta, updateAd, updateAdTest,
     type AdInput, type AdRow, type AdState, type AdTest, type AdTestInput, type ApprovedPiece,
 } from "../lib/api";
-import { CHANNEL_LABEL, STATE_LABEL, day, num, plural, reading, usd } from "../lib/pauta";
+import { CHANNEL_LABEL, STATE_LABEL, day, metaLink, num, plural, reading, usd } from "../lib/pauta";
 import { useConfirm } from "../lib/useConfirm";
 import { ReportesTabs } from "../components/workspace/ReportesTabs";
 
@@ -54,12 +54,13 @@ function TestForm({ test, busy, onSave, onCancel }: { test?: AdTest; busy: boole
     const [days, setDays] = useState(String(test?.days ?? 28));
     const [goal, setGoal] = useState(String(test?.goalCalls ?? 3));
     const [starts, setStarts] = useState(test?.startsOn ?? "");
+    const [account, setAccount] = useState(test?.accountId ?? "");
     const total = Number(daily) * Number(days);
     const valid = !!name.trim() && Number(daily) > 0 && Number.isInteger(Number(days)) && Number(days) >= 1 && Number(days) <= 180
         && Number.isInteger(Number(goal)) && Number(goal) >= 1;
     const submit = (e: FormEvent) => {
         e.preventDefault();
-        if (valid) onSave({ name: name.trim(), channel, dailyUsd: Number(daily), days: Number(days), goalCalls: Number(goal), startsOn: starts || null });
+        if (valid) onSave({ name: name.trim(), channel, dailyUsd: Number(daily), days: Number(days), goalCalls: Number(goal), startsOn: starts || null, ...(account.trim() || test ? { accountId: channel === "meta" ? account.trim() || null : test?.accountId ?? null } : {}) });
     };
     return (
         <form onSubmit={submit} className="mt-6 p-5 rounded-[6px] border border-edge bg-[var(--color-surface-1)] flex flex-col gap-5">
@@ -72,6 +73,11 @@ function TestForm({ test, busy, onSave, onCancel }: { test?: AdTest; busy: boole
                 <div className="md:col-span-1"><Labeled label="Días"><input className={field} type="number" min="1" max="180" value={days} onChange={(e) => setDays(e.target.value)} /></Labeled></div>
                 <div className="md:col-span-2"><Labeled label="Sigue si trae, en llamadas"><input className={field} type="number" min="1" value={goal} onChange={(e) => setGoal(e.target.value)} /></Labeled></div>
                 <div className="md:col-span-2"><Labeled label="Empieza"><input className={field} type="date" value={starts} onChange={(e) => setStarts(e.target.value)} /></Labeled></div>
+                {channel === "meta" && (
+                    <div className="col-span-2 md:col-span-6"><Labeled label="Cuenta de Meta que paga (opcional)" hint="El número que aparece en el Administrador de anuncios. Sirve para abrirla desde acá.">
+                        <input className={field} inputMode="numeric" value={account} onChange={(e) => setAccount(e.target.value)} placeholder="Ej. 123456789012345" maxLength={40} />
+                    </Labeled></div>
+                )}
             </div>
             <div className="flex flex-wrap items-center gap-2">
                 <p className="w-full md:w-auto md:flex-1 text-[13px] text-fg-muted">{valid ? `En total, ${usd(total)}, sin impuestos.` : ""}{!starts && valid ? " La fecha se puede poner después." : ""}</p>
@@ -314,7 +320,7 @@ export function PautaPage() {
                 {data && !t && (
                     <>
                         <h1 className="text-[34px] md:text-[44px] leading-[1.02] font-light tracking-[-0.04em] text-fg">Todavía no hay pauta</h1>
-                        <p className="mt-3 max-w-[56ch] text-[15px] leading-relaxed text-fg-muted">Decidí cuánto se pone, por cuántos días y con cuántas llamadas sigue. Los anuncios se cargan en Meta.</p>
+                        <p className="mt-3 max-w-[56ch] text-[15px] leading-relaxed text-fg-muted">Anotá el plan: cuánto se va a poner, por cuántos días y con cuántas llamadas sigue. Se paga en Meta, con la cuenta de la marca: desde acá no se cobra nada.</p>
                         <TestForm busy={busy} onSave={(x) => run(async () => { put(await createAdTest(brandId!, x)); })} />
                     </>
                 )}
@@ -326,6 +332,11 @@ export function PautaPage() {
                                 <p className="text-[14px] text-fg-muted">{t.name} · {CHANNEL_LABEL[t.channel]}</p>
                                 <h1 className="mt-2 text-[34px] md:text-[44px] leading-[1.02] font-light tracking-[-0.04em] text-fg">{say.title}</h1>
                                 <p className="mt-3 max-w-[60ch] text-[15px] leading-relaxed text-fg-muted">{say.body}</p>
+                                {t.channel === "meta" && !closed && (
+                                    <p className="mt-2 text-[13px] text-fg-muted">
+                                        Se paga en Meta, con la cuenta de {activeBrand?.name}. <a href={metaLink(t.accountId)} target="_blank" rel="noreferrer" className="text-fg underline underline-offset-4 whitespace-nowrap">{t.accountId ? "Abrir la cuenta ↗" : "Abrir Meta ↗"}</a>
+                                    </p>
+                                )}
                             </div>
                             <div className="flex flex-wrap gap-2 shrink-0">
                                 {closed

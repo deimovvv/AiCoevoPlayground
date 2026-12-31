@@ -51,7 +51,7 @@ export function StoryboardView({ d, client, mayApprove, busy, openComments, onOp
     const closed = d.status === "aprobada";
 
     return (
-        <div className="flex-1 min-h-0 overflow-y-auto bg-[var(--color-canvas)] px-4 md:px-6 py-5">
+        <div className="flex-none md:flex-1 md:min-h-0 md:overflow-y-auto bg-[var(--color-canvas)] px-4 md:px-6 py-5">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <div className="h-1 w-40 rounded-full bg-[var(--color-surface-2)] overflow-hidden">
                     <div className="h-full bg-[var(--color-success)]" style={{ width: `${(ok / Math.max(1, items.length)) * 100}%` }} />
@@ -78,12 +78,12 @@ export function StoryboardView({ d, client, mayApprove, busy, openComments, onOp
                             const isNew = d.round > 1 && it.changed === d.round;
                             const n = openComments[it.id] ?? 0;
                             return (
-                                <div key={it.id} className="group rounded-[var(--radius-md)] border border-edge bg-surface-1 overflow-hidden hover:border-fg/40 transition-colors">
+                                <div key={it.id} data-lamina={i} className="group rounded-[var(--radius-md)] border border-edge bg-surface-1 overflow-hidden hover:border-fg/40 transition-colors">
                                     <div className="relative aspect-video bg-[var(--color-surface-2)]">
                                         <button onClick={() => onOpen(i)} aria-label={`Abrir el cuadro ${it.label}`} className="absolute inset-0 cursor-zoom-in">
                                             {it.kind === "video"
                                                 ? <video src={backendUrl(it.preview || it.url)} poster={it.poster ? backendUrl(it.poster) : undefined} muted preload="none" className="w-full h-full object-contain" />
-                                                : <img src={backendUrl(it.url)} alt={it.label} loading="lazy" className="w-full h-full object-contain" />}
+                                                : <img src={backendUrl(it.view || it.url)} alt={it.label} loading="lazy" className="w-full h-full object-contain" />}
                                         </button>
                                         {guide && (
                                             <span aria-hidden className="pointer-events-none absolute inset-y-0 border-[1.5px]"

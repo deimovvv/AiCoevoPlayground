@@ -17,19 +17,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from db import get_session
 from db.models import Delivery, InboxItem
-from routers.deliveries import _phase, _poster
+from routers.deliveries import _cover, _phase
 from routers.semaforo import _days, _hace
 from services import brands as brands_service
 from services.roles import is_client
 
 router = APIRouter(tags=["inicio"])
-
-
-def _cover(d: Delivery) -> Optional[str]:
-    it = (d.items or [None])[0]
-    if not it:
-        return None
-    return (it.get("poster") or _poster(it["url"])) if it.get("kind") == "video" else it.get("url")
 
 
 def _loaded(b: dict) -> bool:

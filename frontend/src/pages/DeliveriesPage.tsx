@@ -257,6 +257,16 @@ export function DeliveriesPage({ mode = "equipo" }: { mode?: Mode }) {
         window.addEventListener("keydown", onKey);
         return () => window.removeEventListener("keydown", onKey);
     }, [slide, total]);
+    // En el celular todo corre junto: al abrir una lámina se va arriba, y al volver, a donde estaba.
+    const mainRef = useRef<HTMLElement>(null);
+    const wasSlide = useRef<number | null>(null);
+    useEffect(() => {
+        const el = mainRef.current, from = wasSlide.current;
+        wasSlide.current = slide;
+        if (!el || window.innerWidth >= 768 || (from === null) === (slide === null)) return;
+        if (slide !== null) el.scrollTop = 0;
+        else el.querySelector(`[data-lamina="${from}"]`)?.scrollIntoView({ block: "center" });
+    }, [slide]);
     // Una versión nueva puede tener menos láminas: si la abierta ya no existe, ir a la última.
     useEffect(() => {
         if (slide !== null && slide >= total) setSlide(total ? total - 1 : null);
@@ -463,7 +473,8 @@ export function DeliveriesPage({ mode = "equipo" }: { mode?: Mode }) {
             </aside>
 
             {/* ── Entrega ── */}
-            <main className={`${selectedId ? "flex" : "hidden md:flex"} flex-1 min-w-0 flex-col min-h-0`}>
+            {/* Celular: todo corre junto, así el encabezado no le saca lugar a las láminas. Escritorio: el encabezado queda fijo. */}
+            <main ref={mainRef} className={`${selectedId ? "flex" : "hidden md:flex"} flex-1 min-w-0 flex-col min-h-0 overflow-y-auto md:overflow-visible`}>
                 {error && (
                     <p className="mx-6 mt-4 text-[12px] text-[var(--color-error)] flex items-center gap-2">
                         {error} <button onClick={() => setError(null)} className="cursor-pointer"><X size={12} /></button>
@@ -508,7 +519,7 @@ export function DeliveriesPage({ mode = "equipo" }: { mode?: Mode }) {
                     )
                 ) : (
                     <>
-                        <header className="px-4 md:px-6 py-3 md:py-4 flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-edge">
+                        <header className={`${slide !== null ? "hidden md:flex" : "flex"} shrink-0 px-4 md:px-6 py-3 md:py-4 flex-wrap items-center gap-x-4 gap-y-3 border-b border-edge`}>
                             <button onClick={() => open(null)} className="md:hidden text-[13px] text-fg-muted cursor-pointer">← Entregas</button>
                             <div className="min-w-0 w-full md:w-auto order-first md:order-none">
                                 <h2 className="text-[15px] font-medium text-fg truncate">
@@ -757,7 +768,7 @@ export function DeliveriesPage({ mode = "equipo" }: { mode?: Mode }) {
                                 onReplace={client ? undefined : (itemId) => { setVersionItem(itemId); setVersionOpen(true); }} />
                         ) : slide === null ? (
                             /* ── Vista 1: la pieza entera, como en el canvas, + lo que pidieron ── */
-                            <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden">
+                            <div className="flex-none md:flex-1 md:min-h-0 flex flex-col md:flex-row md:overflow-hidden">
                             <div className="md:flex-1 min-w-0 md:overflow-auto bg-[var(--color-canvas)] flex flex-col">
                                 {showPrev && current.history?.length ? (() => {
                                     const prev = current.history[current.history.length - 1];
@@ -772,7 +783,7 @@ export function DeliveriesPage({ mode = "equipo" }: { mode?: Mode }) {
                                                     <figure key={it.id} className="shrink-0">
                                                         {it.kind === "video"
                                                             ? <video src={backendUrl(it.preview || it.url)} poster={it.poster ? backendUrl(it.poster) : undefined} muted controls className="h-[26vh] w-auto rounded-[var(--radius-xs)] opacity-80" />
-                                                            : <img src={backendUrl(it.url)} alt="" className="h-[26vh] w-auto rounded-[var(--radius-xs)] opacity-80" />}
+                                                            : <img src={backendUrl(it.view || it.url)} width={it.w} height={it.h} loading="lazy" alt="" className="h-[26vh] w-auto rounded-[var(--radius-xs)] opacity-80" />}
                                                         <figcaption className="text-[10px] text-fg-faint mt-1">{String(i + 1).padStart(2, "0")}</figcaption>
                                                     </figure>
                                                 ))}
@@ -783,27 +794,30 @@ export function DeliveriesPage({ mode = "equipo" }: { mode?: Mode }) {
                                 })() : null}
                                 {client && <p className="md:hidden px-4 pt-4 text-[12px] text-fg-muted">Tocá una lámina para verla grande y marcar algo puntual.</p>}
                                 <div className="md:flex-1 flex items-center justify-center py-5 md:px-6 md:py-8">
-                                    {/* Celular: láminas que se deslizan. Escritorio: todas en una fila. */}
+                                    {/* Celular: todas a la vista, de a dos por fila (una sola o las apaisadas, a lo ancho). Escritorio: en una fila. */}
                                     {/* Cada pieza usa el lugar que hay: alto hasta ~2/3 de la pantalla, ancho repartido. */}
-                                    <div className={`w-full flex gap-3 ${total > 3 ? "md:gap-2.5" : "md:gap-5"} items-center overflow-x-auto snap-x px-4 ${zoom ? "md:justify-start md:pb-3" : "md:justify-center md:overflow-visible md:px-0"}`}>
+                                    <div className={`w-full grid grid-cols-2 md:flex gap-x-3 gap-y-5 ${total > 3 ? "md:gap-2.5" : "md:gap-5"} items-start md:items-center px-4 md:overflow-x-auto ${zoom ? "md:justify-start md:pb-3" : "md:justify-center md:overflow-visible md:px-0"}`}>
                                         {(() => { const changed = current.items.filter((x) => x.changed === current.round).length; return current.items.map((it, i) => ({ it, i })).sort((a, b) => Number(!!b.it.rejected) - Number(!!a.it.rejected)).map(({ it, i }, k, arr) => {
                                             const pins = comments.filter((c) => c.itemId === it.id && c.round === current.round && c.x != null && !c.resolvedAt);
                                             // El círculo: el cliente eligiendo, o una lámina que ya sacó (el equipo la ve marcada).
                                             const canPick = client && current.status !== "aprobada" && total > 1;
                                             const showPick = (canPick && (picking || it.rejected)) || (!client && it.rejected);
                                             return (
-                                                <div key={it.id}
-                                                    className={`group text-left shrink-0 snap-center md:w-auto transition-all duration-300 ${it.rejected ? "w-[34vw] max-w-[150px] md:flex-none" : `w-[78vw] max-w-[360px] ${zoom ? "md:max-w-none md:flex-none" : "md:max-w-fit md:shrink md:flex-[1_1_0] md:min-w-0"}`} ${it.rejected && !arr[k + 1]?.it.rejected && k + 1 < arr.length ? "mr-3 md:mr-6 pr-3 md:pr-6 border-r border-dashed border-edge" : ""}`}>
+                                                <div key={it.id} data-lamina={i}
+                                                    className={`group text-left min-w-0 md:shrink-0 md:w-auto transition-all duration-300 ${it.rejected ? "md:max-w-[150px] md:flex-none" : `${total === 1 || (it.w && it.h && it.w / it.h > 1.3) ? "col-span-2" : ""} ${zoom ? "md:max-w-none md:flex-none" : "md:max-w-fit md:shrink md:flex-[1_1_0] md:min-w-0"}`} ${it.rejected && !arr[k + 1]?.it.rejected && k + 1 < arr.length ? "md:mr-6 md:pr-6 md:border-r border-dashed border-edge" : ""}`}>
                                                     <span className="relative block md:inline-block md:max-w-full">
                                                     <button onClick={() => { if (picking && canPick) run(async () => { setCurrent(await toggleDeliveryItem(current.id, it.id, vista)); await refreshList(); }); else { setSlide(i); setDraft(null); } }}
                                                         aria-label={picking && canPick ? (it.rejected ? "Volver a sumarla" : "Sacarla") : "Abrir para comentar"}
                                                         className={`relative block md:inline-block md:max-w-full transition-opacity ${picking && canPick ? "cursor-pointer" : "cursor-zoom-in"} ${it.rejected ? "opacity-35" : ""}`}>
                                                         {it.kind === "video"
                                                             ? <span className="relative block">
-                                                                <video src={backendUrl(it.preview || it.url)} poster={it.poster ? backendUrl(it.poster) : undefined} muted preload="none" style={it.rejected ? { maxHeight: "24vh" } : zoom ? ({ "--z": `${zoom}vh` } as React.CSSProperties) : undefined} className={`block w-full md:w-auto md:max-w-full h-auto max-h-[66vh] ${zoom ? "md:max-h-[var(--z)]" : ""} rounded-[var(--radius-xs)] bg-surface-1 shadow-[0_8px_30px_rgba(0,0,0,0.35)] transition-transform group-hover:-translate-y-0.5`} />
+                                                                <video src={backendUrl(it.preview || it.url)} poster={it.poster ? backendUrl(it.poster) : undefined} muted preload="none" style={{ aspectRatio: it.w && it.h ? `${it.w} / ${it.h}` : undefined, "--z": it.rejected ? "24vh" : `${zoom ?? 66}vh` } as React.CSSProperties} className={`block w-full md:w-auto md:max-w-full h-auto md:max-h-[var(--z)] rounded-[var(--radius-xs)] bg-surface-1 shadow-[0_8px_30px_rgba(0,0,0,0.35)] transition-transform group-hover:-translate-y-0.5`} />
                                                                 <span className="absolute left-2 bottom-2 px-1.5 py-0.5 rounded-[2px] bg-black/60 text-white font-mono text-[9px] uppercase tracking-[0.08em]">Video ▶</span>
                                                             </span>
-                                                            : <img src={backendUrl(it.url)} alt={it.label} draggable={false} style={it.rejected ? { maxHeight: "24vh" } : zoom ? ({ "--z": `${zoom}vh` } as React.CSSProperties) : undefined} className={`block w-full md:w-auto md:max-w-full h-auto max-h-[66vh] ${zoom ? "md:max-h-[var(--z)]" : ""} rounded-[var(--radius-xs)] bg-surface-1 shadow-[0_8px_30px_rgba(0,0,0,0.35)] transition-transform group-hover:-translate-y-0.5`} />}
+                                                            : <picture>
+                                                                <source media="(min-width: 768px)" srcSet={backendUrl(it.large || it.url)} />
+                                                                <img src={backendUrl((total === 1 ? it.large : it.view) || it.url)} width={it.w} height={it.h} loading={k < 4 ? "eager" : "lazy"} decoding="async" alt={it.label} draggable={false} style={{ "--z": it.rejected ? "24vh" : `${zoom ?? 66}vh` } as React.CSSProperties} className={`block w-full md:w-auto md:max-w-full h-auto md:max-h-[var(--z)] rounded-[var(--radius-xs)] bg-surface-1 shadow-[0_8px_30px_rgba(0,0,0,0.35)] transition-transform group-hover:-translate-y-0.5`} />
+                                                            </picture>}
                                                         {it.changed === current.round && current.round > 1 && changed < total && (
                                                             <>
                                                                 <span aria-hidden className="lamina-nueva pointer-events-none absolute inset-0 rounded-[var(--radius-xs)] ring-2 ring-[var(--color-brand)]" />
@@ -823,14 +837,14 @@ export function DeliveriesPage({ mode = "equipo" }: { mode?: Mode }) {
                                                     {!client && !it.rejected && (
                                                         <button disabled={busy} title="Nueva versión de esta lámina: las demás quedan como están" aria-label={`Nueva versión de la lámina ${i + 1}`}
                                                             onClick={() => { setVersionItem(it.id); setVersionOpen(true); }}
-                                                            className={`absolute top-2.5 ${total > 1 ? "left-11" : "left-2.5"} w-7 h-7 rounded-full bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 cursor-pointer`}>
+                                                            className={`absolute top-2.5 ${total > 1 ? "left-11" : "left-2.5"} w-7 h-7 rounded-full bg-black/60 text-white hidden md:flex items-center justify-center opacity-0 group-hover:opacity-100 cursor-pointer`}>
                                                             <Upload size={12} />
                                                         </button>
                                                     )}
                                                     {!client && total > 1 && (
                                                         <button disabled={busy} title="Sacar sólo esta lámina (la entrega sigue con las demás)" aria-label={`Sacar la lámina ${i + 1}`}
                                                             onClick={async () => { if (await ask({ title: `¿Sacar sólo la lámina ${String(i + 1).padStart(2, "0")}?`, body: `La entrega sigue con las otras ${total - 1} ${total - 1 === 1 ? "lámina" : "láminas"}. Sus comentarios quedan en el historial.`, confirm: "Sacar esta lámina", danger: true })) run(async () => { setCurrent(await deleteDeliveryItem(current.id, it.id)); await refreshList(); }); }}
-                                                            className="absolute top-2.5 left-2.5 w-7 h-7 rounded-full bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 cursor-pointer">
+                                                            className="absolute top-2.5 left-2.5 w-7 h-7 rounded-full bg-black/60 text-white hidden md:flex items-center justify-center opacity-0 group-hover:opacity-100 cursor-pointer">
                                                             <Trash2 size={12} />
                                                         </button>
                                                     )}
@@ -858,7 +872,7 @@ export function DeliveriesPage({ mode = "equipo" }: { mode?: Mode }) {
                                         }); })()}
                                         {!client && (
                                             <button disabled={busy} onClick={() => addRef.current?.click()} title="Sumar otra lámina a esta misma versión. Para una corrección, usá «Nueva versión»"
-                                                className="shrink-0 self-stretch w-[110px] md:w-[130px] min-h-[180px] rounded-[var(--radius-xs)] border border-dashed border-[var(--color-edge-strong)] flex flex-col items-center justify-center gap-1.5 text-[12px] text-fg-muted hover:text-fg hover:border-fg cursor-pointer disabled:opacity-50">
+                                                className="col-span-2 md:shrink-0 md:self-stretch w-full md:w-[130px] min-h-[56px] md:min-h-[180px] rounded-[var(--radius-xs)] border border-dashed border-[var(--color-edge-strong)] flex md:flex-col items-center justify-center gap-1.5 text-[12px] text-fg-muted hover:text-fg hover:border-fg cursor-pointer disabled:opacity-50">
                                                 {progress !== null ? <><Loader2 size={15} className="animate-spin" /> {Math.round(progress * 100)}%</> : <><Plus size={15} /> Sumar lámina</>}
                                             </button>
                                         )}
@@ -869,7 +883,7 @@ export function DeliveriesPage({ mode = "equipo" }: { mode?: Mode }) {
                                         {picking ? `Tocá las que no van · quedan ${current.items.filter((x) => !x.rejected).length} de ${total}`
                                         : comments.filter((c) => !c.resolvedAt && !isVersionNote(c)).length
                                             ? `${comments.filter((c) => !c.resolvedAt && !isVersionNote(c)).length === 1 ? "1 comentario abierto" : `${comments.filter((c) => !c.resolvedAt && !isVersionNote(c)).length} comentarios abiertos`} · tocá una lámina para verla y comentar`
-                                            : "Clic en una lámina para verla grande y comentar sobre ella."}
+                                            : "Tocá una lámina para verla grande y comentar."}
                                     </p>
                                     {current.note && current.round <= 1 && <p className="text-[12px] text-fg-muted truncate" title={current.note}>{current.note}</p>}
                                     <span className="flex-1" />
@@ -896,7 +910,7 @@ export function DeliveriesPage({ mode = "equipo" }: { mode?: Mode }) {
                                 const idx = Object.fromEntries(current.items.map((it, i) => [it.id, i]));
                                 // Las láminas de las versiones anteriores, para que un comentario viejo no pierda a qué se refería.
                                 const older: Record<string, { url: string; kind: string; round: number; n: number }> = {};
-                                for (const h of current.history ?? []) h.items.forEach((x, k) => { older[x.id] = { url: x.poster || x.url, kind: x.kind, round: h.round, n: k + 1 }; });
+                                for (const h of current.history ?? []) h.items.forEach((x, k) => { older[x.id] = { url: x.poster || x.view || x.url, kind: x.kind, round: h.round, n: k + 1 }; });
                                 const sendAsk = () => run(async () => {
                                     await addDeliveryComment(current.id, { text: askText.trim(), asClient: true });
                                     if (current.status !== "cambios") await setDeliveryStatus(current.id, "cambios");
@@ -934,7 +948,7 @@ export function DeliveriesPage({ mode = "equipo" }: { mode?: Mode }) {
                                                 const i = c.itemId ? idx[c.itemId] : undefined;
                                                 const old = c.itemId && i === undefined ? older[c.itemId] : undefined;
                                                 const cur = i !== undefined ? current.items[i] : undefined;
-                                                const thumb = cur ? (cur.poster || cur.url) : old?.url;
+                                                const thumb = cur ? (cur.poster || cur.view || cur.url) : old?.url;
                                                 const open = () => {
                                                     if (i !== undefined) { setSlide(i); setDraft(null); }
                                                     else if (old && c.itemId) setOldSlide({ itemId: c.itemId, ...old });
@@ -1006,10 +1020,10 @@ export function DeliveriesPage({ mode = "equipo" }: { mode?: Mode }) {
                                 // Las notas «Versión N: …» van en la vista general, no como comentarios de la lámina.
                                 const general = comments.filter((c) => !c.itemId && !isVersionNote(c));
                                 return (
-                                    <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden">
+                                    <div className="flex-none md:flex-1 md:min-h-0 flex flex-col md:flex-row md:overflow-hidden">
                                         <div className="md:flex-1 min-w-0 md:min-h-0 flex flex-col bg-[var(--color-canvas)]">
-                                            <div className="px-4 md:px-6 py-3 flex items-center gap-3 text-[12px]">
-                                                <button onClick={() => { setSlide(null); setDraft(null); setSlideZoom(1); }} className="text-fg-muted hover:text-fg cursor-pointer">← Toda la pieza</button>
+                                            <div className="px-4 md:px-6 py-2 md:py-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] md:text-[12px] whitespace-nowrap">
+                                                <button onClick={() => { setSlide(null); setDraft(null); setSlideZoom(1); }} className="h-10 md:h-auto text-fg-muted hover:text-fg cursor-pointer">← Toda la pieza</button>
                                                 {it.changed === current.round && current.round > 1 && it.prev && (() => {
                                                     // La lámina que reemplazó: la señal y cómo era antes, al lado.
                                                     const h = current.history?.[current.history.length - 1];
@@ -1018,7 +1032,7 @@ export function DeliveriesPage({ mode = "equipo" }: { mode?: Mode }) {
                                                     return (
                                                         <span className="flex items-center gap-2">
                                                             <span className="px-2 py-0.5 rounded-full bg-[var(--color-brand)] text-white text-[11px] font-medium">Nueva · versión {current.round}</span>
-                                                            {was && <button onClick={() => setOldSlide({ itemId: was.id, url: was.poster || was.url, kind: was.kind, round: h!.round, n: k + 1 })}
+                                                            {was && <button onClick={() => setOldSlide({ itemId: was.id, url: was.poster || was.large || was.url, kind: was.kind, round: h!.round, n: k + 1 })}
                                                                 className="text-fg-muted hover:text-fg cursor-pointer">Ver cómo era antes</button>}
                                                         </span>
                                                     );
@@ -1026,7 +1040,7 @@ export function DeliveriesPage({ mode = "equipo" }: { mode?: Mode }) {
                                                 {!client && (
                                                     <button disabled={busy} onClick={() => { setVersionItem(it.id); setVersionOpen(true); }}
                                                         title="Las demás láminas quedan como están" className="flex items-center gap-1 text-fg-muted hover:text-fg cursor-pointer">
-                                                        <Upload size={12} /> Nueva versión de esta lámina
+                                                        <Upload size={12} /> Nueva versión<span className="hidden md:inline -ml-0.5">de esta lámina</span>
                                                     </button>
                                                 )}
                                                 {it.preview && (
@@ -1034,23 +1048,26 @@ export function DeliveriesPage({ mode = "equipo" }: { mode?: Mode }) {
                                                         className="text-fg-faint hover:text-fg no-underline">Bajar el original (con transparencia)</a>
                                                 )}
                                                 <span className="flex-1" />
-                                                <span className="flex items-center gap-0.5 text-fg-muted" aria-label="Zoom de la lámina">
+                                                <span className="hidden md:flex items-center gap-0.5 text-fg-muted" aria-label="Zoom de la lámina">
                                                     <button onClick={() => setSlideZoom((z) => Math.max(1, Math.round((z - 0.5) * 10) / 10))} disabled={slideZoom <= 1} aria-label="Achicar"
                                                         className="w-7 h-7 flex items-center justify-center rounded-full hover:text-fg hover:bg-surface-2 disabled:opacity-30 cursor-pointer"><Minus size={13} /></button>
                                                     <button onClick={() => setSlideZoom(1)} title="Que entre entera · pellizcá el trackpad o ⌘ + rueda para hacer zoom donde está el mouse" className={`h-7 px-1.5 tabular-nums cursor-pointer ${slideZoom > 1 ? "hover:text-fg" : "text-fg"}`}>{slideZoom > 1 ? `${Math.round(slideZoom * 100)}%` : "Entera"}</button>
                                                     <button onClick={() => setSlideZoom((z) => Math.min(6, z + 0.5))} aria-label="Agrandar"
                                                         className="w-7 h-7 flex items-center justify-center rounded-full hover:text-fg hover:bg-surface-2 cursor-pointer"><Plus size={13} /></button>
                                                 </span>
-                                                <span className="w-px h-4 bg-[var(--color-edge)]" />
-                                                <button disabled={slide === 0} onClick={() => { setSlide(slide - 1); setDraft(null); }}
-                                                    className="w-7 h-7 flex items-center justify-center rounded-full text-fg-muted hover:text-fg hover:bg-surface-2 disabled:opacity-30 cursor-pointer"><ChevronLeft size={15} /></button>
+                                                <span className="hidden md:block w-px h-4 bg-[var(--color-edge)]" />
+                                                <span className="flex items-center gap-1 md:gap-2">
+                                                <button disabled={slide === 0} aria-label="La anterior" onClick={() => { setSlide(slide - 1); setDraft(null); }}
+                                                    className="w-10 h-10 md:w-7 md:h-7 flex items-center justify-center rounded-full text-fg-muted hover:text-fg hover:bg-surface-2 disabled:opacity-30 cursor-pointer"><ChevronLeft size={15} /></button>
                                                 <span className="text-fg-faint tabular-nums">{slide + 1} / {total}</span>
-                                                <button disabled={slide === total - 1} onClick={() => { setSlide(slide + 1); setDraft(null); }}
-                                                    className="w-7 h-7 flex items-center justify-center rounded-full text-fg-muted hover:text-fg hover:bg-surface-2 disabled:opacity-30 cursor-pointer"><ChevronRight size={15} /></button>
+                                                <button disabled={slide === total - 1} aria-label="La siguiente" onClick={() => { setSlide(slide + 1); setDraft(null); }}
+                                                    className="w-10 h-10 md:w-7 md:h-7 flex items-center justify-center rounded-full text-fg-muted hover:text-fg hover:bg-surface-2 disabled:opacity-30 cursor-pointer"><ChevronRight size={15} /></button>
+                                                </span>
                                             </div>
                                             {/* Mide el lugar y la imagen: siempre entra entera; con zoom se recorre con scroll. */}
                                             <div className="relative h-[62vh] md:h-auto md:flex-1 min-h-0 mx-4 md:mx-6 mb-4 md:mb-6">
-                                                <SlideStage key={it.id} url={it.preview || it.url} kind={it.kind === "video" ? "video" : "image"} poster={it.poster} zoom={slideZoom} onZoom={setSlideZoom}
+                                                <SlideStage key={it.id} url={it.preview || it.large || it.url} full={it.url} size={it.w && it.h ? { w: it.w, h: it.h } : undefined}
+                                                    onSwipe={(dir) => { setSlide((n) => (n === null ? n : Math.max(0, Math.min(total - 1, n + dir)))); setDraft(null); }} kind={it.kind === "video" ? "video" : "image"} poster={it.poster} zoom={slideZoom} onZoom={setSlideZoom}
                                                     onPick={(e) => onPick(e, it.id)}>
                                                     {here.filter((c) => c.round === current.round && c.x != null).map((c) => (
                                                         <span key={c.id} onMouseEnter={() => setFocus(c.id)} onMouseLeave={() => setFocus(null)} onClick={(e) => e.stopPropagation()}
