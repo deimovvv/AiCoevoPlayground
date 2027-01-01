@@ -20,6 +20,7 @@ const FULL_BLEED_ROUTES: string[] = [
     "/dashboard/marca",          // studio-v2: compuesta para la pantalla entera
     "/dashboard/produccion",
     "/dashboard/marca/contexto", // changes/panel-y-cerebro
+    "/dashboard/marca/material",
     "/dashboard/estrategia",
     "/dashboard/referencias",
     "/dashboard/storyboards",

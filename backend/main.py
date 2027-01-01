@@ -2544,6 +2544,7 @@ async def upload_moodboard(
     name: str = Form(...),
     description: str = Form(""),
     image: UploadFile = File(...),
+    board: str = Form("", max_length=80),
 ):
     all_brands = brands.load_brands()
     brand = brands.find_brand(all_brands, brand_id)
@@ -2554,9 +2555,13 @@ async def upload_moodboard(
     # application/octet-stream en vez de image/heic. Ver image_utils.is_image_upload.
     if not is_image_upload(image.content_type, image.filename):
         raise HTTPException(status_code=400, detail="File must be an image")
-    existing = brand.get("moodboards", [])
+    board = board.strip()
+    # El tope es por tablero: uno traído de Pinterest no le saca lugar a los demás.
+    existing = [m for m in brand.get("moodboards", []) if (m.get("board") or "") == board]
+    if board and len(existing) >= 100:
+        raise HTTPException(status_code=400, detail="Ese moodboard ya tiene 100 imágenes: armá otro o sacá alguna.")
     # Tope del bloque activo (studio-v2 §13): curado, no un archivo. Antes era 5 (un tablero real tiene más).
-    if len(existing) >= 24:
+    if not board and len(existing) >= 24:
         raise HTTPException(status_code=400, detail="La marca ya tiene 24 imágenes de moodboard: sacá alguna antes de sumar otra.")
 
     image_data = await image.read()
@@ -2586,6 +2591,7 @@ async def upload_moodboard(
         "description": auto_desc,
         "filename": filename,
         "imageUrl": f"/static/moodboards/{filename}",
+        **({"board": board} if board else {}),
     }
     if "moodboards" not in brand:
         brand["moodboards"] = []
@@ -2609,6 +2615,8 @@ def delete_moodboard(brand_id: str, item_id: str):
         if img_path.exists() and img_path.is_file():
             img_path.unlink()
     brand["moodboards"] = [m for m in brand["moodboards"] if m["id"] != item_id]
+    if item.get("pin"):      # sacada a mano: al actualizar el tablero de Pinterest no vuelve
+        brand.setdefault("pinsOut", {})[item["pin"]] = item.get("board") or ""
     brands.save_brands(all_brands)
     return {"ok": True}
 
@@ -5296,6 +5304,8 @@ from routers import cerebro as cerebro_router
 app.include_router(cerebro_router.router)
 from routers import formatos as formatos_router  # noqa: E402
 app.include_router(formatos_router.router)
+from routers import referencias as referencias_router  # noqa: E402
+app.include_router(referencias_router.router)
 app.mount("/static/tableros", StaticFiles(directory=str(tableros_router.FILES_DIR)), name="tableros")
 app.include_router(oauth_router.router)
 app.include_router(mcp_remote_router.router)

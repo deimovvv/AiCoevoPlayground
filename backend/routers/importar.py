@@ -128,6 +128,8 @@ async def import_pinterest(brand_id: str, req: PinterestIn, request: Request):
         known = _known_pins(camp.get("inputs"))
     else:
         known = _known_pins(b.get(BRAND_DEST[req.dest][0]))
+        if req.dest == "moodboard":
+            known |= set(b.get("pinsOut") or {})      # las que alguien sacó a mano
 
     async with httpx.AsyncClient(timeout=30, follow_redirects=True, headers=UA) as client:
         feed = board_feed_url(await _resolve(client, req.url.strip()))

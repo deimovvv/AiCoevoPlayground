@@ -114,7 +114,7 @@ export function brandBlocks(b) {
         },
         direccion_foto_video: {
             reglas: b.designSystem || null,
-            moodboards: files(b.moodboards),
+            moodboards: (b.moodboards || []).map((m) => ({ ...files([m])[0], ...(m.board ? { carpeta: m.board } : {}) })),
             luz: files(b.lookAndFeel),
             locaciones: files(b.backgrounds),
             poses: files(b.poses),

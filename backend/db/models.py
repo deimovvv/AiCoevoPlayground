@@ -347,6 +347,30 @@ class BrandFormat(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
 
+class BrandReference(Base):
+    """Algo que guardamos de Instagram, Pinterest o donde sea, con qué le miramos (changes/panel-y-cerebro 4.1.e). Es de la
+    marca y la ve todo el equipo; los tableros, en cambio, son de una persona. `item`: {id, url, kind: image|video, label},
+    en data/deliveries/referencias/<id>/. `format_id`: el formato nuestro al que se parece."""
+
+    __tablename__ = "brand_references"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: _id("rf"))
+    brand_id: Mapped[str] = mapped_column(String(80), index=True)
+    what: Mapped[str] = mapped_column(String(160))                                  # qué le miramos
+    why: Mapped[Optional[str]] = mapped_column(String(600), nullable=True)          # para qué nos sirve
+    source: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)       # de quién es o de dónde salió
+    link: Mapped[Optional[str]] = mapped_column(String(1000), nullable=True)
+    item: Mapped[dict] = mapped_column(JSONB)
+    folder: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)        # la carpeta; vacío = «Sin ordenar». En las imágenes sueltas es su `board`
+    format_id: Mapped[Optional[str]] = mapped_column(String(40), ForeignKey("brand_formats.id", ondelete="SET NULL"), nullable=True, index=True)
+    version: Mapped[int] = mapped_column(Integer, default=1)      # guardar sobre una versión vieja se rechaza (409)
+    archived_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_by: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    updated_by: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
 # ── Conectar Claude (openspec/changes/studio-en-claude) ─────────────────────────────────────────
 # Studio hace de servidor OAuth chico para que claude.ai y Claude Code usen el MCP con el login de cada
 # persona. Los secretos (códigos y tokens) se guardan sólo como sha256: si alguien lee la base, no le sirven.

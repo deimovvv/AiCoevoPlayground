@@ -1540,10 +1540,12 @@ export async function uploadMoodboard(
     name: string,
     imageFile: File,
     description = "",
+    board = "",
 ): Promise<MoodboardItem> {
     const formData = new FormData();
     formData.append("name", name);
     formData.append("description", description);
+    formData.append("board", board);
     formData.append("image", imageFile);
     const res = await fetch(`${API_BASE}/api/brands/${brandId}/moodboards`, {
         method: "POST",
@@ -4649,6 +4651,34 @@ export async function copyFormat(brandId: string, id: string): Promise<BrandForm
 }
 export async function setDeliveryFormat(deliveryId: string, formatId: string | null): Promise<void> {
     await editorJson(await sendJson(`${API_BASE}/api/deliveries/${encodeURIComponent(deliveryId)}/formato`, "PUT", { formatId }), "No se pudo guardar el formato");
+}
+// ── Referencias: lo que guardamos de afuera, con qué le miramos (changes/panel-y-cerebro 4.1.e)
+export interface BrandReference {
+    id: string; brandId: string; what: string; why: string | null; source: string | null; link: string | null; item: DeliveryItem;
+    /** La carpeta; «Sin ordenar» si nadie le puso una. Las imágenes sueltas (`brand.moodboards`) usan su `board`. */
+    folder: string;
+    /** `formatName` viene vacío si el formato se archivó. */
+    formatId: string | null; formatName: string | null; version: number; archived: boolean; updatedBy: string | null; createdAt: string | null;
+}
+export interface ReferenceInput { what: string; why: string; source: string; link: string; formatId: string; folder: string }
+export async function listReferences(brandId: string): Promise<BrandReference[]> {
+    return editorJson(await fetch(brandUrl(brandId, "referencias")), "No se pudieron cargar las referencias");
+}
+export async function addReference(brandId: string, file: File, c: ReferenceInput): Promise<BrandReference> {
+    if (tooBig([file])) throw new Error(`«${file.name}» pesa más de ${MAX_UPLOAD_MB} MB: subilo comprimido.`);
+    const form = new FormData();
+    form.append("files", file);
+    Object.entries(c).forEach(([k, v]) => form.append(k, v));
+    return uploadWithProgress(brandUrl(brandId, "referencias"), form, "No se pudo subir la referencia");
+}
+export async function saveReference(brandId: string, id: string, version: number, c: Partial<ReferenceInput> & { archived?: boolean }): Promise<BrandReference> {
+    return editorJson(await sendJson(brandUrl(brandId, `referencias/${id}`), "PATCH", { ...c, version }), "No se pudo guardar la referencia");
+}
+export async function moveReferences(brandId: string, body: { refs: string[]; images: string[]; folder: string }): Promise<{ folder: string; moved: number }> {
+    return editorJson(await sendJson(brandUrl(brandId, "referencias/mover"), "POST", body), "No se pudo mover");
+}
+export async function renameReferenceFolder(brandId: string, old: string, name: string): Promise<{ folder: string }> {
+    return editorJson(await sendJson(brandUrl(brandId, "referencias/carpeta"), "POST", { old, new: name }), "No se pudo cambiar el nombre");
 }
 export async function archiveIdea(brandId: string, id: string): Promise<void> {
     await editorJson(await fetch(brandUrl(brandId, `ideas/${id}/archivar`), { method: "POST" }), "No se pudo archivar");

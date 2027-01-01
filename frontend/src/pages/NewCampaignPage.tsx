@@ -31,6 +31,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import { ArrowLeft, Loader2, Paperclip } from "lucide-react";
 import { Lightbox } from "../components/Lightbox";
 import { useBrand } from "../lib/BrandContext";
+import { usePanel } from "../lib/panel";
 import {
   createCampaign,
   updateCampaign,
@@ -249,6 +250,8 @@ const BRAND_AND_PINTEREST = [
   { id: "presets", label: "De la marca" },
   { id: "pinterest", label: "Pinterest" },
 ];
+/** Con el panel nuevo, las carpetas de Referencias van primero: son el moodboard de la marca (vengan o no de Pinterest). */
+const FOLDERS_FIRST = [{ id: "pinterest", label: "Carpetas" }, { id: "presets", label: "De la marca" }];
 // Pinterest sólo donde suma (Gonzalo, 2026-11-14): el tablero entero como moodboard y una imagen
 // como pose. La luz y el fondo los saca la Dirección leyendo el moodboard.
 const PICKER_TABS: Record<string, Array<{ id: string; label: string }>> = {
@@ -440,6 +443,7 @@ function Options({ label, options, value, values, onPick, onToggle, inline, rend
 export function NewCampaignPage() {
   const navigate = useNavigate();
   const { activeBrand, refreshBrands } = useBrand();
+  const panel = usePanel();
 
   const [name, setName] = useState("");
   const [brief, setBrief] = useState("");
@@ -477,7 +481,7 @@ export function NewCampaignPage() {
   const [pickerTab, setPickerTab] = useState<"presets" | "mine" | "pinterest">("presets");
   // Al cambiar de campo, volver a la primera pestaña: si dejaste "Pinterest" abierto
   // en Iluminación y después abrís Poses, verías el vacío de Pinterest sin pedirlo.
-  useEffect(() => { setPickerTab("presets"); }, [picker]);
+  useEffect(() => { setPickerTab(panel && picker === "moodboard" ? "pinterest" : "presets"); }, [picker, panel]);
   // El brief casi siempre llega como PDF del cliente. Antes había que leerlo y
   // transcribirlo a mano: "Adjuntar algo" era texto decorativo, no hacía nada.
   const [attached, setAttached] = useState<{ name: string; chars: number } | null>(null);
@@ -1214,7 +1218,7 @@ export function NewCampaignPage() {
         title={picker ? PICKER_TITLES[picker] : ""}
         onClose={() => setPicker(null)}
         width={340}
-        tabs={picker ? PICKER_TABS[picker] : undefined}
+        tabs={panel && picker === "moodboard" ? FOLDERS_FIRST : picker ? PICKER_TABS[picker] : undefined}
         activeTab={pickerTab}
         onTabChange={(id) => setPickerTab(id as typeof pickerTab)}
       >

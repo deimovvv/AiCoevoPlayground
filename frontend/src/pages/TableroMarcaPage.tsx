@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { ArrowLeft, Download, ExternalLink, Loader2, Trash2, Upload, X } from "lucide-react";
 import { useConfirm } from "../lib/useConfirm";
+import { usePanel } from "../lib/panel";
 import { useBrand } from "../lib/BrandContext";
 import {
     addTableroItems, backendUrl, deleteTablero, deleteTableroItem, getTablero, updateTablero, updateTableroItem,
@@ -30,6 +31,7 @@ function when(iso: string | null): string {
 }
 
 export function TableroMarcaPage() {
+    const home = usePanel() ? "/dashboard/marca/material" : "/dashboard/marca";      // donde está la lista de tableros
     const { tableroId = "" } = useParams();
     const navigate = useNavigate();
     const [t, setT] = useState<Tablero | null>(null);
@@ -82,7 +84,7 @@ export function TableroMarcaPage() {
             onDrop={(e) => { e.preventDefault(); setDrag(false); upload(e.dataTransfer.files); }}>
             {dialog}
             <main className="relative flex-1 min-w-0 overflow-y-auto px-5 md:px-8 py-6">
-                <Link to="/dashboard/marca" className="inline-flex items-center gap-1 text-[12px] text-fg-muted no-underline hover:text-fg"><ArrowLeft size={12} /> Marca</Link>
+                <Link to={home} className="inline-flex items-center gap-1 text-[12px] text-fg-muted no-underline hover:text-fg"><ArrowLeft size={12} /> Marca</Link>
 
                 <header className="mt-3 mb-6 flex flex-wrap items-end gap-x-6 gap-y-3 border-b border-edge pb-5">
                     <div className="flex-1 min-w-[260px]">
@@ -172,7 +174,7 @@ export function TableroMarcaPage() {
                 {t.canEdit && (
                     <button onClick={async () => {
                         if (await ask({ title: `¿Borrar el tablero «${t.name}»?`, body: `Se borran sus ${t.items} imágenes. No se puede deshacer.`, confirm: "Borrar el tablero", danger: true }))
-                            run("Borrando…", async () => { await deleteTablero(t.id); navigate("/dashboard/marca"); });
+                            run("Borrando…", async () => { await deleteTablero(t.id); navigate(home); });
                     }} className="mt-10 flex items-center gap-1.5 text-[11px] text-fg-faint hover:text-[var(--color-error)] cursor-pointer"><Trash2 size={11} /> Borrar el tablero</button>
                 )}
 

@@ -47,8 +47,9 @@ export function EstrategiaPage() {
 }
 
 function Estrategia({ brandId }: { brandId: string }) {
-    const [month, setMonth] = useState(() => monthOf(new Date()));
+    const [sel, setMonth] = useState(() => monthOf(new Date()));
     const [data, setData] = useState<MonthStrategy | null>(null);
+    const month = data?.month ?? sel;      // mientras carga otro mes se sigue viendo el anterior
     const [deliveries, setDeliveries] = useState<DeliverySummary[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [only, setOnly] = useState<string | null>(null);
@@ -59,23 +60,22 @@ function Estrategia({ brandId }: { brandId: string }) {
     const wanted = params.get("idea");      // desde Inicio: abre esa idea
 
     const load = useCallback(async () => {
-        const s = await getMonthStrategy(brandId, month);
+        const s = await getMonthStrategy(brandId, sel);
         setData(s); setError(null);
-    }, [brandId, month]);
+    }, [brandId, sel]);
     useEffect(() => {
         let on = true;
-        setData(null);
-        getMonthStrategy(brandId, month).then((s) => {
+        getMonthStrategy(brandId, sel).then((s) => {
             if (!on) return;
             setData(s); setError(null);
             const i = wanted && s.ideas.find((x) => x.id === wanted);
             if (i) setIdea(draftOf(i));
             if (wanted) setParams({}, { replace: true });
-        }).catch((e) => on && setError(e.message));
+        }).catch((e) => { if (on) { setData(null); setError(e.message); } });
         return () => { on = false; };
         // `wanted` se mira una sola vez, al cargar el mes.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [brandId, month]);
+    }, [brandId, sel]);
     useEffect(() => { listDeliveries(brandId).then(setDeliveries).catch(() => {}); }, [brandId]);
 
     const run = async (fn: () => Promise<unknown>) => {
@@ -93,15 +93,23 @@ function Estrategia({ brandId }: { brandId: string }) {
                 <h1 className="text-[32px] leading-[1.1] text-fg">Estrategia</h1>
                 <p className="mt-2 text-[15px] text-fg-muted">Qué vendemos, qué decimos este mes y en qué está cada pieza.</p>
             </div>
-            <div className="flex items-center gap-1">
-                <button aria-label="Mes anterior" onClick={() => setMonth(shift(month, -1))} className="w-9 h-9 flex items-center justify-center text-fg-muted hover:text-fg cursor-pointer"><ChevronLeft size={17} /></button>
-                <span className="min-w-[128px] text-center text-[15px] text-fg">{cap(monthName(month))} {month.slice(0, 4)}</span>
-                <button aria-label="Mes siguiente" onClick={() => setMonth(shift(month, 1))} className="w-9 h-9 flex items-center justify-center text-fg-muted hover:text-fg cursor-pointer"><ChevronRight size={17} /></button>
-            </div>
+        </div>
+    );
+    const thisMonth = monthOf(new Date()), year = Number(sel.slice(0, 4)), nowYear = new Date().getFullYear();
+    const years = [...new Set([year, nowYear - 1, nowYear, nowYear + 1])].sort();
+    // Un solo mes a la vista: con años de trabajo la barra mide lo mismo.
+    const picker = (
+        <div className="flex items-center gap-1">
+            <select aria-label="Mes" value={sel} onChange={(e) => setMonth(e.target.value)} className="[field-sizing:content] -ml-1 pl-1 pr-2 h-10 rounded-[6px] bg-transparent text-[24px] leading-tight tracking-[-0.02em] text-fg cursor-pointer hover:bg-[var(--color-surface-2)]">
+                {years.map((y) => <optgroup key={y} label={String(y)}>{MESES.map((m, n) => <option key={m} value={`${y}-${pad(n + 1)}`}>{cap(m)} {y}</option>)}</optgroup>)}
+            </select>
+            <button aria-label="Mes anterior" onClick={() => setMonth(shift(sel, -1))} className="w-9 h-9 flex items-center justify-center text-fg-muted hover:text-fg cursor-pointer"><ChevronLeft size={17} /></button>
+            <button aria-label="Mes siguiente" onClick={() => setMonth(shift(sel, 1))} className="w-9 h-9 flex items-center justify-center text-fg-muted hover:text-fg cursor-pointer"><ChevronRight size={17} /></button>
+            {sel !== thisMonth && <button className={cn(accionChica, "ml-2")} onClick={() => setMonth(thisMonth)}>Volver a este mes</button>}
         </div>
     );
     const wrap = (children: React.ReactNode) => <div className="md:h-full md:overflow-y-auto"><div className="mx-auto max-w-[1240px] px-5 py-7 md:px-10 md:py-10">{header}{error && !idea && !pillars && <p role="alert" className="mt-4 text-[13.5px] text-[var(--color-error)]">{error}</p>}{children}</div></div>;
-    if (!data) return wrap(!error && <p className="mt-8 text-[14px] text-fg-muted">Cargando…</p>);
+    if (!data) return wrap(error ? <div className="mt-6">{picker}</div> : <p className="mt-8 text-[14px] text-fg-muted">Cargando…</p>);
 
     const weeks = weeksOf(month);
     const today = iso(new Date());
@@ -113,11 +121,6 @@ function Estrategia({ brandId }: { brandId: string }) {
     return wrap(
         <>
             {dialog}
-            <div className="mt-7 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                {data.focus && <p className="max-w-[40em] text-[19px] leading-[1.4] tracking-[-0.015em] text-fg">{data.focus}</p>}
-                <button className={accionChica} onClick={() => write(`En qué nos enfocamos en ${monthName(month)}`, data.focus, (focus) => saveMonthStrategy(brandId, month, { focus }), "Vender el showroom 3D")}>{data.focus ? "Cambiar" : `+ En qué nos enfocamos en ${monthName(month)}`}</button>
-            </div>
-
             <div className="mt-8">
                 <Bloque title="Qué vendemos" action={<button className={accionChica} onClick={() => setPillars(data.pillars.length ? data.pillars : [{ name: "", purpose: "", examples: [] }])}>{data.pillars.length ? "Editar" : "+ Sumar pilares"}</button>}>
                     {data.pillars.length ? (
@@ -138,7 +141,15 @@ function Estrategia({ brandId }: { brandId: string }) {
                 </Bloque>
             </div>
 
-            <div className="mt-9">
+            <div className="mt-10 pt-6 border-t border-edge">
+                {picker}
+                <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    {data.focus && <p className="max-w-[40em] text-[19px] leading-[1.4] tracking-[-0.015em] text-fg">{data.focus}</p>}
+                    <button className={accionChica} onClick={() => write(`En qué nos enfocamos en ${monthName(month)}`, data.focus, (focus) => saveMonthStrategy(brandId, month, { focus }), "Vender el showroom 3D")}>{data.focus ? "Cambiar" : `+ En qué nos enfocamos en ${monthName(month)}`}</button>
+                </div>
+            </div>
+
+            <div className="mt-6">
                 <Bloque title="Semana por semana" count={data.ideas.length || undefined} action={only ? <button className={accionChica} onClick={() => setOnly(null)}>Ver todo</button> : undefined}>
                     {empty && <p className="pb-4 text-[14px] text-fg-muted">Todavía no hay nada para {monthName(month)}. Empezá por el tema de cada semana.</p>}
                     {weeks.map((w, n) => {

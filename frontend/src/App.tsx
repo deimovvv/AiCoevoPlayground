@@ -34,6 +34,7 @@ import { MeProvider, TeamOnly } from "./lib/MeContext";
 import { AccesosPage } from "./pages/AccesosPage";
 import { SemaforoPage } from "./pages/SemaforoPage";
 import { ReportePage } from "./pages/ReportePage";
+import { ReferenciasPage } from "./pages/ReferenciasPage";
 import { TableroPage } from "./pages/TableroPage";
 import { BandejaPage } from "./pages/BandejaPage";
 import { InicioPage } from "./pages/InicioPage";
@@ -111,7 +112,8 @@ function App() {
         <Route path="marca" element={<ErrorBoundary><MarcaEntrada /></ErrorBoundary>} />
         <Route path="marca/contexto" element={<SoloPanel><ErrorBoundary><ContextoPage /></ErrorBoundary></SoloPanel>} />
         <Route path="estrategia" element={<SoloPanel><ErrorBoundary><EstrategiaPage /></ErrorBoundary></SoloPanel>} />
-        <Route path="referencias" element={<SoloPanel><MarcaPage /></SoloPanel>} />
+        <Route path="marca/material" element={<SoloPanel><MarcaPage /></SoloPanel>} />
+        <Route path="referencias" element={<SoloPanel><ErrorBoundary><ReferenciasPage /></ErrorBoundary></SoloPanel>} />
         <Route path="produccion" element={<ProduccionPage />} />
         <Route path="accesos" element={<AccesosPage />} />
         <Route path="clientes" element={<SemaforoPage />} />

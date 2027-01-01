@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ArrowLeft, Plus, X } from "lucide-react";
 import {
@@ -10,6 +10,7 @@ import { cn } from "../lib/utils";
 import { useConfirm } from "../lib/useConfirm";
 import { accionChica, Bloque, Vacio } from "../components/workspace/Bloque";
 import { Cajon } from "../components/workspace/Cajon";
+import { Ejemplo } from "../components/workspace/Ejemplo";
 import { botonLinea, botonLleno, Campo, campo } from "../components/workspace/PanelLado";
 
 /**
@@ -22,21 +23,6 @@ const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno
 interface Draft { id: string | null; version: number; name: string; purpose: string; needs: string; recipe: string; link: string; shared: boolean; examples: DeliveryItem[]; files: File[] }
 const blank: Draft = { id: null, version: 0, name: "", purpose: "", needs: "", recipe: "", link: "", shared: false, examples: [], files: [] };
 const draftOf = (f: BrandFormat): Draft => ({ id: f.id, version: f.version, name: f.name, purpose: f.purpose || "", needs: f.needs.join("\n"), recipe: f.recipe || "", link: f.link || "", shared: f.shared, examples: f.examples, files: [] });
-
-/** El ejemplo. El video se mueve solo mientras se ve en pantalla, sin sonido; con `controls` se puede escuchar. */
-function Ejemplo({ item, controls, className }: { item?: DeliveryItem; controls?: boolean; className?: string }) {
-    const ref = useRef<HTMLVideoElement>(null);
-    useEffect(() => {
-        const v = ref.current;
-        if (!v || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.25 });
-        io.observe(v);
-        return () => io.disconnect();
-    }, [item?.id]);
-    if (!item) return <span className={cn("flex items-center justify-center p-4 text-center text-[13px] text-fg-muted", className)}>Falta un ejemplo</span>;
-    if (item.kind !== "video") return <img src={backendUrl(item.view || item.url)} alt="" loading="lazy" className={cn(className, "object-contain")} />;
-    return <video key={item.id} ref={ref} src={backendUrl(item.preview || item.url)} poster={item.poster ? backendUrl(item.poster) : undefined} muted loop playsInline preload="none" controls={controls} className={className} />;
-}
 
 export function FormatosPage() {
     const { activeBrand } = useBrand();

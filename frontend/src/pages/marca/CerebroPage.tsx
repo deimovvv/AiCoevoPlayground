@@ -106,6 +106,7 @@ export function CerebroPage({ brand }: { brand: Brand }) {
                         <h1 className="xl:mt-4 text-[22px] leading-tight text-fg">{brand.name}</h1>
                         <p className="mt-1 text-[13px] text-fg-muted">{approved} de {shown.length} {shown.length === 1 ? "parte aprobada" : "partes aprobadas"}</p>
                         <Link to="/dashboard/marca/contexto" className={cn(botonLleno, "mt-3 xl:mt-4")}>Pasarle contexto</Link>
+                        <Link to="/dashboard/marca/material" className="mt-3 block text-[13px] text-fg-muted underline-offset-2 hover:text-fg hover:underline">Material y documentos</Link>
                     </div>
                 </div>
 

@@ -19,3 +19,13 @@ Sólo lo ve el equipo y sólo con la marca **Coevo** elegida. Cada paso dice qu�
 12. **Sumar uno** con un video tuyo. Aparece en la grilla.
 13. En **Entregas**, abrí una pieza y en «Formato» elegí **+ Guardarla como formato nuevo**. Queda en Formatos con la pieza de ejemplo.
 14. **Archivar** uno y volver a usarlo desde «Archivados».
+
+## Referencias
+
+15. **Referencias**, en el panel. Son carpetas: Motion, Video y escenas, Foto, Gráfica. Entrá a una: hay videos e imágenes juntos. Tocá algo y se abre al lado.
+16. **Mover.** Con algo abierto, elegí otra carpeta en la lista. Para varias a la vez, **Mover varias**. «Carpeta nueva…» crea una.
+17. **Sumar** un video tuyo con una frase de qué le mirás, o varias imágenes de una vez.
+18. **Marca → Material y documentos.** Está lo que antes se veía en Referencias.
+19. **Traer de Pinterest.** Pegá el link de un tablero público: sus imágenes nuevas llegan a «Sin ordenar», listas para elegir carpeta. De un video llega un cuadro quieto.
+20. **Campañas → moodboard.** Las carpetas aparecen para elegir una entera.
+21. **Estrategia.** Elegí otro mes en la lista. «Qué vendemos» no se mueve; cambian el enfoque y las semanas.
