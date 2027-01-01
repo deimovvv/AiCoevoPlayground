@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import {
     archiveIdea, getMonthStrategy, listDeliveries, saveIdea, saveMonthStrategy, savePillars,
@@ -54,6 +54,8 @@ function Estrategia({ brandId }: { brandId: string }) {
     const [idea, setIdea] = useState<Draft | null>(null);
     const [pillars, setPillars] = useState<Pillar[] | null>(null);
     const [dialog, ask] = useConfirm();
+    const [params, setParams] = useSearchParams();
+    const wanted = params.get("idea");      // desde Inicio: abre esa idea
 
     const load = useCallback(async () => {
         const s = await getMonthStrategy(brandId, month);
@@ -62,8 +64,16 @@ function Estrategia({ brandId }: { brandId: string }) {
     useEffect(() => {
         let on = true;
         setData(null);
-        getMonthStrategy(brandId, month).then((s) => { if (on) { setData(s); setError(null); } }).catch((e) => on && setError(e.message));
+        getMonthStrategy(brandId, month).then((s) => {
+            if (!on) return;
+            setData(s); setError(null);
+            const i = wanted && s.ideas.find((x) => x.id === wanted);
+            if (i) setIdea(draftOf(i));
+            if (wanted) setParams({}, { replace: true });
+        }).catch((e) => on && setError(e.message));
         return () => { on = false; };
+        // `wanted` se mira una sola vez, al cargar el mes.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [brandId, month]);
     useEffect(() => { listDeliveries(brandId).then(setDeliveries).catch(() => {}); }, [brandId]);
 

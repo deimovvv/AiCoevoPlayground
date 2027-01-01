@@ -12,6 +12,8 @@
 - [x] 2.2 Marca: cerebro con edición, partes variables e historial
 - [x] 2.3 Pasarle contexto
 - [x] 2.4 Estrategia del mes
+- [x] 2.5 Inicio de la marca: todo lo que hay que hacer, en una lista; «Todas las marcas» guarda el de siempre
+- [x] 2.6 Storyboards como sección (los que ya están en Entregas)
 
 ## 3 · Publicar (cada paso, con el OK de Gonzalo)
 - [ ] 3.1 Gonzalo lo ve andando en local
@@ -19,7 +21,7 @@
 - [ ] 3.3 Usarlo unos días en Coevo
 
 ## 4 · Lo que falta de la maqueta
-- [ ] 4.1 Storyboards y Formatos como secciones propias
+- [ ] 4.1 Formatos como sección propia
 - [ ] 4.2 Guionizador
 - [ ] 4.3 Ver la pieza en el celular, adentro de Entregas
 

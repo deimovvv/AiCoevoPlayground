@@ -4443,8 +4443,9 @@ export interface InicioBrand {
     next: { title: string; at: string } | null; lastActivity: string | null;
 }
 export interface Inicio { today: InicioTask[]; todayTotal: number; brands: InicioBrand[] }
-export async function getInicio(): Promise<Inicio> {
-    return editorJson(await fetch(`${API_BASE}/api/inicio`), "No se pudo cargar el inicio");
+/** Con `brandId`, sólo lo que le toca a esa marca. */
+export async function getInicio(brandId?: string): Promise<Inicio> {
+    return editorJson(await fetch(`${API_BASE}/api/inicio${brandId ? `?marca=${encodeURIComponent(brandId)}` : ""}`), "No se pudo cargar el inicio");
 }
 
 

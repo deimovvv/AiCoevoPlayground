@@ -152,7 +152,7 @@ export function CerebroPage({ brand }: { brand: Brand }) {
                         <>
                             <h2 className="text-[24px] leading-tight text-fg">{part.title}</h2>
                             <p className={cn("mt-1.5 text-[13px]", part.approved ? "text-[var(--color-success)]" : "text-[var(--color-brand)]")}>
-                                {part.approved ? `Aprobada por ${quien(part.approvedBy)}` : part.version ? "Falta aprobarla" : "Sale de la ficha vieja. Leela y corregila antes de aprobarla."}
+                                {part.approved ? `Aprobada por ${quien(part.approvedBy)}` : !part.lead && !part.sections.length ? "Falta escribirla" : part.version ? "Falta aprobarla" : "Sale de la ficha vieja. Leela y corregila antes de aprobarla."}
                                 {part.updatedAt && <span className="text-fg-muted"> · {quien(part.updatedBy)}, {fecha(part.updatedAt)}</span>}
                             </p>
                             {part.lead && <p className="mt-4 mb-6 max-w-[34em] text-[21px] leading-[1.35] tracking-[-0.02em] text-fg whitespace-pre-wrap">{part.lead}</p>}

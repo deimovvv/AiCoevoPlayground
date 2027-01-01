@@ -132,7 +132,8 @@ export function MarcaPage({ readOnly = false }: { readOnly?: boolean }) {
     const wanted = params.get("marca");
     useEffect(() => {
         if (!wanted) return;
-        setActiveBrandId(wanted);
+        // Un link copiado de un texto puede traer signos pegados al final («coevo**»).
+        setActiveBrandId(wanted.replace(/[^\w-]+$/, ""));
         setParams({}, { replace: true });
     }, [wanted, setActiveBrandId, setParams]);
     const fonts = activeBrand?.fonts;

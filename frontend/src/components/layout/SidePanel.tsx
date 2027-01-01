@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router";
-import { Brain, CalendarDays, ChartNoAxesColumn, House, Images, Inbox, Megaphone, Moon, Send, Sparkles, Sun, type LucideIcon } from "lucide-react";
+import { Brain, CalendarDays, ChartNoAxesColumn, Film, House, Images, Inbox, Megaphone, Moon, Send, Sparkles, Sun, type LucideIcon } from "lucide-react";
 import { useTheme } from "../../lib/theme";
 import { useMe } from "../../lib/useMe";
 import { cn } from "../../lib/utils";
@@ -24,6 +24,7 @@ const GROUPS: { title?: string; items: Item[] }[] = [
     {
         title: "Hacer", items: [
             { label: "Campañas", href: "/dashboard/campanas", icon: Megaphone, match: ["/dashboard/campanas", "/dashboard/campaigns", "/dashboard/mesas"] },
+            { label: "Storyboards", href: "/dashboard/storyboards", icon: Film, match: ["/dashboard/storyboards"] },
             { label: "Crear", href: "/dashboard/produccion", icon: Sparkles, match: ["/dashboard/produccion", "/dashboard/generate", "/dashboard/content", "/dashboard/lab", "/dashboard/lab-v2",
                 "/dashboard/editor", "/dashboard/ecommerce-batch", "/dashboard/voice-lab", "/dashboard/chat", "/dashboard/tools", "/dashboard/pipeline"] },
             { label: "Entregas", href: "/dashboard/entregas", icon: Send, match: ["/dashboard/entregas"] },
@@ -43,6 +44,7 @@ export function SidePanel() {
     const me = useMe();
     const isOn = (i: Item) => pathname === i.href || i.match.some((m) => pathname === m || pathname.startsWith(m + "/"));
     const small = [
+        { label: "Todas las marcas", href: "/dashboard/todas" },
         { label: "Ver como cliente", href: "/cliente" },
         ...(me.role === "admin" ? [{ label: "Resumen", href: "/dashboard/clientes" }, { label: "Accesos", href: "/dashboard/accesos" }] : []),
     ];
@@ -68,7 +70,7 @@ export function SidePanel() {
                 </nav>
             </header>
 
-            <aside className="hidden md:flex w-[220px] shrink-0 flex-col border-r border-edge bg-[var(--color-surface-1)] py-4">
+            <aside className="hidden md:flex w-[220px] shrink-0 flex-col rounded-[10px] border border-edge bg-[var(--color-surface-1)] py-4">
                 <div className="px-5 mb-4">{logo}</div>
                 {/* Afuera de la lista que se desplaza: el desplegable de marcas no se corta. */}
                 <div className="px-3 mb-1 relative z-40 [&>div>button]:w-full [&>div>button>svg]:ml-auto"><BrandPicker top /></div>
@@ -79,7 +81,7 @@ export function SidePanel() {
                             {g.items.map((i) => (
                                 <Link key={i.href} to={i.href} aria-current={isOn(i) ? "page" : undefined}
                                     className={cn("h-9 px-2.5 flex items-center gap-3 rounded-[var(--radius-md)] text-[14px] no-underline transition-colors",
-                                        isOn(i) ? "bg-[var(--color-surface-3)] text-fg font-medium" : "text-fg-muted hover:text-fg hover:bg-[var(--color-surface-2)]")}>
+                                        isOn(i) ? "bg-[color-mix(in_srgb,var(--color-warm)_22%,var(--color-surface-1))] text-fg font-medium" : "text-fg-muted hover:text-fg hover:bg-[var(--color-surface-2)]")}>
                                     <i.icon size={17} strokeWidth={1.6} /> {i.label}
                                 </Link>
                             ))}
