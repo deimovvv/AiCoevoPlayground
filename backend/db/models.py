@@ -361,6 +361,7 @@ class BrandReference(Base):
     source: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)       # de quién es o de dónde salió
     link: Mapped[Optional[str]] = mapped_column(String(1000), nullable=True)
     item: Mapped[dict] = mapped_column(JSONB)
+    folder: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)        # la carpeta; vacío = «Sin ordenar». En las imágenes sueltas es su `board`
     format_id: Mapped[Optional[str]] = mapped_column(String(40), ForeignKey("brand_formats.id", ondelete="SET NULL"), nullable=True, index=True)
     version: Mapped[int] = mapped_column(Integer, default=1)      # guardar sobre una versión vieja se rechaza (409)
     archived_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)

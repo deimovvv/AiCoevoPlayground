@@ -1565,11 +1565,6 @@ export async function deleteMoodboard(brandId: string, itemId: string): Promise<
     if (!res.ok) throw new Error("Failed to delete moodboard");
 }
 
-/** Saca un moodboard entero, con sus imágenes. */
-export async function deleteMoodboardBoard(brandId: string, board: string): Promise<void> {
-    await editorJson(await fetch(`${API_BASE}/api/brands/${encodeURIComponent(brandId)}/moodboards?board=${encodeURIComponent(board)}`, { method: "DELETE" }), "No se pudo sacar el moodboard");
-}
-
 export function moodboardImageUrl(relativeUrl: string): string {
     if (relativeUrl.startsWith("http")) return relativeUrl;
     return `${API_BASE}${relativeUrl}`;
@@ -4660,10 +4655,12 @@ export async function setDeliveryFormat(deliveryId: string, formatId: string | n
 // ── Referencias: lo que guardamos de afuera, con qué le miramos (changes/panel-y-cerebro 4.1.e)
 export interface BrandReference {
     id: string; brandId: string; what: string; why: string | null; source: string | null; link: string | null; item: DeliveryItem;
+    /** La carpeta; «Sin ordenar» si nadie le puso una. Las imágenes sueltas (`brand.moodboards`) usan su `board`. */
+    folder: string;
     /** `formatName` viene vacío si el formato se archivó. */
     formatId: string | null; formatName: string | null; version: number; archived: boolean; updatedBy: string | null; createdAt: string | null;
 }
-export interface ReferenceInput { what: string; why: string; source: string; link: string; formatId: string }
+export interface ReferenceInput { what: string; why: string; source: string; link: string; formatId: string; folder: string }
 export async function listReferences(brandId: string): Promise<BrandReference[]> {
     return editorJson(await fetch(brandUrl(brandId, "referencias")), "No se pudieron cargar las referencias");
 }
@@ -4676,6 +4673,12 @@ export async function addReference(brandId: string, file: File, c: ReferenceInpu
 }
 export async function saveReference(brandId: string, id: string, version: number, c: Partial<ReferenceInput> & { archived?: boolean }): Promise<BrandReference> {
     return editorJson(await sendJson(brandUrl(brandId, `referencias/${id}`), "PATCH", { ...c, version }), "No se pudo guardar la referencia");
+}
+export async function moveReferences(brandId: string, body: { refs: string[]; images: string[]; folder: string }): Promise<{ folder: string; moved: number }> {
+    return editorJson(await sendJson(brandUrl(brandId, "referencias/mover"), "POST", body), "No se pudo mover");
+}
+export async function renameReferenceFolder(brandId: string, old: string, name: string): Promise<{ folder: string }> {
+    return editorJson(await sendJson(brandUrl(brandId, "referencias/carpeta"), "POST", { old, new: name }), "No se pudo cambiar el nombre");
 }
 export async function archiveIdea(brandId: string, id: string): Promise<void> {
     await editorJson(await fetch(brandUrl(brandId, `ideas/${id}/archivar`), { method: "POST" }), "No se pudo archivar");

@@ -22,10 +22,10 @@ Sólo lo ve el equipo y sólo con la marca **Coevo** elegida. Cada paso dice qu�
 
 ## Referencias
 
-15. **Referencias**, en el panel. Los videos se mueven solos. Tocá uno: se abre al lado, con de quién es y a qué formato nuestro se parece.
-16. **Ver ese formato.** Tiene que abrir ese formato.
-17. **Sumar una** con un video o una captura tuya y una frase de qué le mirás. Queda primera en la galería.
+15. **Referencias**, en el panel. Son carpetas: Motion, Video y escenas, Foto, Gráfica. Entrá a una: hay videos e imágenes juntos. Tocá algo y se abre al lado.
+16. **Mover.** Con algo abierto, elegí otra carpeta en la lista. Para varias a la vez, **Mover varias**. «Carpeta nueva…» crea una.
+17. **Sumar** un video tuyo con una frase de qué le mirás, o varias imágenes de una vez.
 18. **Marca → Material y documentos.** Está lo que antes se veía en Referencias.
-19. **Referencias → Moodboards → Sumar uno.** Pegá el link de un tablero público de Pinterest. Llegan sus últimas imágenes.
-20. Sumá un pin en Pinterest y tocá **Traer las nuevas**. Puede tardar un rato en aparecer: depende de Pinterest.
+19. **Traer de Pinterest.** Pegá el link de un tablero público: sus imágenes nuevas llegan a «Sin ordenar», listas para elegir carpeta. De un video llega un cuadro quieto.
+20. **Campañas → moodboard.** Las carpetas aparecen para elegir una entera.
 21. **Estrategia.** Elegí otro mes en la lista. «Qué vendemos» no se mueve; cambian el enfoque y las semanas.

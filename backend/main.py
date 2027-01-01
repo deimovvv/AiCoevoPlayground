@@ -2621,23 +2621,6 @@ def delete_moodboard(brand_id: str, item_id: str):
     return {"ok": True}
 
 
-@app.delete("/api/brands/{brand_id}/moodboards")
-def delete_moodboard_board(brand_id: str, board: str):
-    """Saca un moodboard entero, con sus imágenes. Si después se vuelve a traer de Pinterest, arranca de cero."""
-    all_brands = brands.load_brands()
-    brand = brands.find_brand(all_brands, brand_id)
-    gone = [m for m in (brand or {}).get("moodboards", []) if board and m.get("board") == board]
-    if not gone:
-        raise HTTPException(status_code=404, detail="No existe ese moodboard")
-    brand["moodboards"] = [m for m in brand["moodboards"] if m.get("board") != board]
-    brand["pinsOut"] = {p: b for p, b in (brand.get("pinsOut") or {}).items() if b != board}
-    brands.save_brands(all_brands)
-    for m in gone:
-        if m.get("filename"):
-            (brands.get_moodboards_dir() / m["filename"]).unlink(missing_ok=True)
-    return {"ok": True, "deleted": len(gone)}
-
-
 # ══════════════════════════════════════════════════════════════
 #  Look & Feel API — per-brand lighting / color-grade reference library.
 #  Distinct from moodboards: these are applied as a relight/grade transfer

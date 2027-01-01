@@ -22,7 +22,7 @@ por acá. Lo que el sistema hace está en `openspec/specs/`; lo propuesto, en
 | Visual | **Paleta «sistema», la misma de la web** (grises fríos, celeste para lo fino, salmón como señal, Instrument Sans, títulos livianos); menú arriba. `?paleta=papel` vuelve a la anterior. El oscuro (rosa) sigue disponible | 2026-10-31 (antes: papel cálido + rojo, 2026-10-19) |
 | Panel y cerebro de marca | Panel a la izquierda por lista de marcas (hoy, Coevo); cada marca con sus propias partes y estrategia; las herramientas de Crear son las mismas para todas | 2027-01-01 · `changes/panel-y-cerebro` |
 | Formatos | Memoria visual abierta, por marca; no es una herramienta: la pieza la hace Claude leyendo el formato | 2027-01-01 "Formatos" |
-| Referencias | Galería de la marca con qué le miramos a cada cosa; los tableros siguen siendo de cada persona | 2027-01-01 "Referencias" |
+| Referencias | En carpetas por lo que es cada cosa, con qué le miramos; los tableros siguen siendo de cada persona | 2027-01-01 "Referencias" |
 | Seedance | Siempre por kie.ai | 2026-10-01 · `specs/video-generation` |
 | Lab | v2 es el único; v1 borrado | 2026-06 "Lab v2 reemplaza a Lab v1" |
 | Portal | Por token, sin cuentas; el cliente no encarga trabajo | 2026-08 "Accesos al portal" |
@@ -1349,6 +1349,9 @@ pidió dos cosas: que no se mueva nada para los clientes que ya la usan y que ca
 - Una imagen sacada a mano no vuelve al actualizar el tablero (`pinsOut`). Borrar el moodboard entero la olvida.
 - El tope es por tablero (100) y no por marca. Las sueltas siguen en 24.
 - Pinterest entrega como mucho las últimas 25 de un tablero público, y sólo imágenes.
+
+**Carpetas por lo que es, no por de dónde vino (el mismo día).** Gonzalo: «estaría bueno tenerlo dividido en carpeta, para saber qué es cada cosa», «¿por qué las ideas de motion están adentro de moodboard?». Ideas y Moodboards separaban por origen, y el tablero de Pinterest mezcla motion, foto y gráfica. Reemplaza las dos partes: cada carpeta junta las piezas con nota y las imágenes sueltas. Una carpeta existe mientras tenga algo adentro. La de una imagen suelta es su `board`, así las campañas usan carpetas sin cambiar nada; al renombrar una, las campañas que la usaban la siguen.
+
 
 ---
 
