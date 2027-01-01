@@ -28,7 +28,7 @@
   - [x] 4.1.e Referencias como galería (tabla, API, conector y pantalla); la Marca de siempre pasa a «Material y documentos»
   - [x] 4.1.g Moodboards adentro de Referencias (traer de Pinterest, actualizar, subir, sacar) y el mes de Estrategia al lado de sus semanas
   - [x] 4.1.h Referencias en carpetas por lo que es (videos e imágenes juntos, mover, crear, renombrar), en lugar de Ideas y Moodboards
-  - [ ] 4.1.f Publicar Referencias, cargar las diez de la maqueta y las imágenes de Pinterest, y ordenarlas (con el OK de Gonzalo). Pinterest da sólo las últimas 25: las anteriores se suben desde la copia guardada
+  - [x] 4.1.f Publicado el 2027-01-01, sólo en Coevo: las diez ideas y 18 imágenes de Pinterest, en sus carpetas. Pinterest le sirve al servidor una versión vieja del tablero: las 21 nuevas se traen con «Traer de Pinterest» cuando se actualice
   - [ ] 4.1.d Números de la pauta en cada formato (hoy se ve «Cómo le fue» de cada pieza)
 - [ ] 4.2 Guionizador
 - [ ] 4.3 Ver la pieza en el celular, adentro de Entregas
