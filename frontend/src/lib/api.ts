@@ -3916,6 +3916,8 @@ export interface Delivery extends Omit<DeliverySummary, "items"> {
     /** Cómo se hizo y cómo le fue. Sólo llegan en la vista del equipo. */
     ficha?: string | null;
     results?: string | null;
+    /** Con qué formato de la marca se hizo. */
+    formatId?: string | null;
     /** Los anuncios que salieron de esta entrega, con sus números (pantalla Pauta). */
     ads?: Array<AdRow & { testName: string }>;
 }
@@ -3959,7 +3961,6 @@ export function uploadWithProgress<T>(url: string, form: FormData, what: string,
     return new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
         xhr.open("POST", url);
-        xhr.withCredentials = true;
         xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress?.(e.loaded / e.total); };
         xhr.onload = () => {
             let body: { detail?: unknown } | null = null;
@@ -4614,6 +4615,40 @@ export async function savePillars(brandId: string, month: string, pillars: Pilla
 }
 export async function saveIdea(brandId: string, id: string | null, c: IdeaInput): Promise<BrandIdea> {
     return editorJson(await sendJson(brandUrl(brandId, id ? `ideas/${id}` : "ideas"), id ? "PATCH" : "POST", c), "No se pudo guardar la idea");
+}
+// ── Formatos: la memoria visual de la marca (changes/panel-y-cerebro 4.1)
+export interface BrandFormat {
+    id: string; brandId: string; brandName: string | null; name: string; purpose: string | null; needs: string[]; recipe: string | null; link: string | null;
+    examples: DeliveryItem[]; shared: boolean; version: number; archived: boolean; updatedBy: string | null; updatedAt: string | null;
+    /** Las entregas hechas con este formato, con cómo les fue. */
+    pieces: Array<DeliverySummary & { results: string | null }>;
+}
+export interface FormatInput { name?: string; purpose?: string; needs?: string[]; recipe?: string; link?: string; shared?: boolean }
+export async function listFormats(brandId: string): Promise<{ own: BrandFormat[]; others: BrandFormat[] }> {
+    return editorJson(await fetch(brandUrl(brandId, "formatos")), "No se pudieron cargar los formatos");
+}
+export async function addFormat(brandId: string, c: FormatInput & { deliveryId?: string }): Promise<BrandFormat> {
+    return editorJson(await sendJson(brandUrl(brandId, "formatos"), "POST", c), "No se pudo guardar el formato");
+}
+/** `examples`: los ids que quedan, en orden. */
+export async function saveFormat(brandId: string, id: string, version: number, c: FormatInput & { examples?: string[] }): Promise<BrandFormat> {
+    return editorJson(await sendJson(brandUrl(brandId, `formatos/${id}`), "PATCH", { ...c, version }), "No se pudo guardar el formato");
+}
+export async function addFormatExamples(brandId: string, id: string, files: File[]): Promise<BrandFormat> {
+    const big = tooBig(files);
+    if (big) throw new Error(`«${big.name}» pesa más de ${MAX_UPLOAD_MB} MB: subilo comprimido.`);
+    const form = new FormData();
+    files.forEach((f) => form.append("files", f));
+    return uploadWithProgress(brandUrl(brandId, `formatos/${id}/ejemplos`), form, "No se pudo subir el ejemplo");
+}
+export async function archiveFormat(brandId: string, id: string, archived: boolean): Promise<BrandFormat> {
+    return editorJson(await fetch(brandUrl(brandId, `formatos/${id}/archivar?archived=${archived}`), { method: "POST" }), "No se pudo archivar");
+}
+export async function copyFormat(brandId: string, id: string): Promise<BrandFormat> {
+    return editorJson(await fetch(brandUrl(brandId, `formatos/copiar/${id}`), { method: "POST" }), "No se pudo sumar el formato");
+}
+export async function setDeliveryFormat(deliveryId: string, formatId: string | null): Promise<void> {
+    await editorJson(await sendJson(`${API_BASE}/api/deliveries/${encodeURIComponent(deliveryId)}/formato`, "PUT", { formatId }), "No se pudo guardar el formato");
 }
 export async function archiveIdea(brandId: string, id: string): Promise<void> {
     await editorJson(await fetch(brandUrl(brandId, `ideas/${id}/archivar`), { method: "POST" }), "No se pudo archivar");

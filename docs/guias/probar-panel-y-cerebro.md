@@ -11,3 +11,11 @@ Sólo lo ve el equipo y sólo con la marca **Coevo** elegida. Cada paso dice qu�
 7. **Estrategia.** Tocá una idea y cambiale «Qué falta». Se ve en su semana.
 8. **Cambiar a otra marca** (Koxis). Vuelve la barra de arriba, igual que siempre.
 9. **Ver como cliente.** Tiene que estar todo igual que antes.
+
+## Formatos
+
+10. **Formatos**, en el panel. Los ejemplos se mueven solos, sin sonido. Tocá uno: se abre con qué hace falta y cómo se hace.
+11. **Copiar pedido para Claude** y pegarlo en un chat conectado a Studio. Claude tiene que leer la marca y el formato, y preguntarte qué querés contar antes de producir.
+12. **Sumar uno** con un video tuyo. Aparece en la grilla.
+13. En **Entregas**, abrí una pieza y en «Formato» elegí **+ Guardarla como formato nuevo**. Queda en Formatos con la pieza de ejemplo.
+14. **Archivar** uno y volver a usarlo desde «Archivados».

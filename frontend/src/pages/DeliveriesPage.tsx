@@ -17,6 +17,7 @@ import {
     type Delivery, type DeliveryStatus, type DeliverySummary,
 } from "../lib/api";
 import { DeliveryFicha } from "../components/workspace/DeliveryFicha";
+import { DeliveryFormato } from "../components/workspace/DeliveryFormato";
 import { STATE_LABEL, plural, usd } from "../lib/pauta";
 
 /**
@@ -1006,6 +1007,7 @@ export function DeliveriesPage({ mode = "equipo" }: { mode?: Mode }) {
                                                 </ol>
                                             </div>
                                         )}
+                                        {!client && <DeliveryFormato key={`f-${current.id}`} delivery={current} onSaved={(formatId) => setCurrent((c) => (c && c.id === current.id ? { ...c, formatId } : c))} />}
                                         {!client && <DeliveryFicha key={current.id} delivery={current} onSaved={setCurrent} />}
                                     </aside>
                                 );

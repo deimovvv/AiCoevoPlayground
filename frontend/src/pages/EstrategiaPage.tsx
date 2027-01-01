@@ -9,7 +9,8 @@ import { useBrand } from "../lib/BrandContext";
 import { cn } from "../lib/utils";
 import { useConfirm } from "../lib/useConfirm";
 import { accionChica, Bloque } from "../components/workspace/Bloque";
-import { botonLinea, botonLleno, Campo, campo, PanelLado } from "../components/workspace/PanelLado";
+import { Cajon } from "../components/workspace/Cajon";
+import { botonLinea, Campo, campo } from "../components/workspace/PanelLado";
 
 /**
  * Estrategia de una marca (changes/panel-y-cerebro): sus pilares, el mes semana por semana y cómo cerró.
@@ -258,27 +259,5 @@ function Estrategia({ brandId }: { brandId: string }) {
                 </Cajon>
             )}
         </>
-    );
-}
-
-/** Formulario en el panel del costado: guarda con el botón y avisa antes de perder lo escrito. */
-function Cajon<T extends object>({ title, start, ready, save, onClose, children, extra, error, ask }: {
-    title: string; start: T; ready: (d: T) => boolean; save: (d: T) => Promise<void>; onClose: () => void; extra?: React.ReactNode; error: string | null;
-    ask: ReturnType<typeof useConfirm>[1]; children: (d: T, set: (c: Partial<T>) => void) => React.ReactNode;
-}) {
-    const [d, setD] = useState(start);
-    const [dirty, setDirty] = useState(false);
-    const [busy, setBusy] = useState(false);
-    const close = async () => { if (!dirty || (await ask({ title: "¿Cerrar sin guardar?", confirm: "Cerrar sin guardar" })) === true) onClose(); };
-    return (
-        <PanelLado title={title} onClose={close} footer={
-            <div className="flex items-center gap-2">
-                <button className={botonLleno} disabled={busy || !ready(d)} onClick={async () => { setBusy(true); await save(d); setBusy(false); }}>{busy ? "Guardando…" : "Guardar"}</button>
-                <button className={botonLinea} onClick={close}>Cancelar</button>
-                {error ? <span role="alert" className="text-[13px] text-[var(--color-error)]">{error}</span> : extra}
-            </div>
-        }>
-            {children(d, (c) => { setDirty(true); setD((x) => ({ ...x, ...c })); })}
-        </PanelLado>
     );
 }

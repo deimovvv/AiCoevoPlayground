@@ -33,5 +33,8 @@ export function InicioEntrada() {
 
 /** Pantallas que sólo existen con el panel: si la marca no lo tiene, a su Marca. */
 export function SoloPanel({ children }: { children: ReactNode }) {
-    return usePanel() ? <>{children}</> : <Navigate to="/dashboard/marca" replace />;
+    const panel = usePanel();
+    // Hasta saber qué marca es no se decide: si no, un link directo terminaba en Marca.
+    if (useBrand().loading) return null;
+    return panel ? <>{children}</> : <Navigate to="/dashboard/marca" replace />;
 }
