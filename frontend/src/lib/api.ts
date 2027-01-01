@@ -1540,10 +1540,12 @@ export async function uploadMoodboard(
     name: string,
     imageFile: File,
     description = "",
+    board = "",
 ): Promise<MoodboardItem> {
     const formData = new FormData();
     formData.append("name", name);
     formData.append("description", description);
+    formData.append("board", board);
     formData.append("image", imageFile);
     const res = await fetch(`${API_BASE}/api/brands/${brandId}/moodboards`, {
         method: "POST",
@@ -1561,6 +1563,11 @@ export async function deleteMoodboard(brandId: string, itemId: string): Promise<
         method: "DELETE",
     });
     if (!res.ok) throw new Error("Failed to delete moodboard");
+}
+
+/** Saca un moodboard entero, con sus imágenes. */
+export async function deleteMoodboardBoard(brandId: string, board: string): Promise<void> {
+    await editorJson(await fetch(`${API_BASE}/api/brands/${encodeURIComponent(brandId)}/moodboards?board=${encodeURIComponent(board)}`, { method: "DELETE" }), "No se pudo sacar el moodboard");
 }
 
 export function moodboardImageUrl(relativeUrl: string): string {

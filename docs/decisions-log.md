@@ -1344,3 +1344,18 @@ pidió dos cosas: que no se mueva nada para los clientes que ya la usan y que ca
 - Archivar no borra.
 
 **Alternativas descartadas.** Usar los tableros: son de una persona, sólo llevan imágenes y piden otra ficha.
+
+**Moodboards, en la misma sección.** Gonzalo: «¿y moodboard? ¿referencias visuales de Pinterest?». Ya se podían traer, pero desde Campañas o desde la ficha vieja. Ahora son la segunda parte de Referencias, sobre los mismos datos.
+- Una imagen sacada a mano no vuelve al actualizar el tablero (`pinsOut`). Borrar el moodboard entero la olvida.
+- El tope es por tablero (100) y no por marca. Las sueltas siguen en 24.
+- Pinterest entrega como mucho las últimas 25 de un tablero público, y sólo imágenes.
+
+---
+
+## 2027-01-01 — Estrategia: el mes, al lado de lo que cambia con el mes
+
+**Contexto.** El mes estaba arriba de todo. Gonzalo: «es raro, ¿no? ¿Qué pasará si tuviésemos muchos meses?».
+
+**Decisión.** «Qué vendemos» queda arriba, porque no cambia todos los meses. El mes encabeza su parte: enfoque, semanas y cierre. Se elige de una lista ordenada por año, con flechas y «Volver a este mes»: con años de trabajo ocupa lo mismo.
+
+**Alternativa descartada.** Una fila con enero, febrero, marzo: crece sin límite.

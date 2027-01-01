@@ -26,6 +26,7 @@
   - [x] 4.1.b Pantalla Formatos y «Formato» adentro de cada entrega
   - [x] 4.1.c Publicar y cargar los nueve de la maqueta (con el OK de Gonzalo)
   - [x] 4.1.e Referencias como galería (tabla, API, conector y pantalla); la Marca de siempre pasa a «Material y documentos»
+  - [x] 4.1.g Moodboards adentro de Referencias (traer de Pinterest, actualizar, subir, sacar) y el mes de Estrategia al lado de sus semanas
   - [ ] 4.1.f Publicar Referencias y cargar las diez de la maqueta (con el OK de Gonzalo)
   - [ ] 4.1.d Números de la pauta en cada formato (hoy se ve «Cómo le fue» de cada pieza)
 - [ ] 4.2 Guionizador

@@ -8,7 +8,9 @@ import { useConfirm } from "../lib/useConfirm";
 import { accionChica, Bloque, Vacio } from "../components/workspace/Bloque";
 import { Cajon } from "../components/workspace/Cajon";
 import { Ejemplo } from "../components/workspace/Ejemplo";
+import { ReferenciasTitulo } from "../components/workspace/ReferenciasTitulo";
 import { botonLinea, botonLleno, Campo, campo } from "../components/workspace/PanelLado";
+import { Moodboards } from "./marca/Moodboards";
 
 /**
  * Referencias (changes/panel-y-cerebro 4.1.e): lo que guardamos de Instagram, Pinterest o donde sea, con qué le miramos.
@@ -20,7 +22,10 @@ const draftOf = (r: BrandReference): Draft => ({ id: r.id, version: r.version, w
 
 export function ReferenciasPage() {
     const { activeBrand } = useBrand();
-    return activeBrand ? <Referencias key={activeBrand.id} brandId={activeBrand.id} brandName={activeBrand.name} /> : null;
+    const [params] = useSearchParams();
+    if (!activeBrand) return null;
+    return params.get("ver") === "moodboards" ? <Moodboards key={activeBrand.id} brand={activeBrand} />
+        : <Referencias key={activeBrand.id} brandId={activeBrand.id} brandName={activeBrand.name} />;
 }
 
 function Referencias({ brandId, brandName }: { brandId: string; brandName: string }) {
@@ -73,26 +78,23 @@ function Referencias({ brandId, brandName }: { brandId: string; brandName: strin
             {dialog}
             <div className="mx-auto max-w-[1240px] px-5 py-7 md:px-10 md:py-10">
                 {/* En el celular, la elegida ocupa la pantalla; en la compu se abre al lado de la galería. */}
-                <div className={cn("flex-wrap items-end gap-x-6 gap-y-4", one ? "hidden md:flex" : "flex")}>
-                    <div className="flex-1 min-w-[240px]">
-                        <h1 className="text-[32px] leading-[1.1] text-fg">Referencias</h1>
-                        <p className="mt-2 text-[15px] text-fg-muted">Lo que guardamos de Instagram y Pinterest, acá adentro. Cada una dice qué le miramos.</p>
-                    </div>
-                    {!!own.length && <button className={botonLinea} onClick={() => { setError(null); setDraft(blank); }}><Plus size={15} className="mr-1.5" /> Sumar una</button>}
+                <div className={cn(one && "hidden md:block")}>
+                    <ReferenciasTitulo on="ideas" texto="Piezas de otros que nos gustaron. Cada una dice qué le miramos."
+                        accion={!!own.length && <button className={botonLinea} onClick={() => { setError(null); setDraft(blank); }}><Plus size={15} className="mr-1.5" /> Sumar una</button>} />
                 </div>
                 {error && !draft && <p role="alert" className="mt-4 text-[13.5px] text-[var(--color-error)]">{error}</p>}
                 {!refs && !error && <p className="mt-8 text-[14px] text-fg-muted">Cargando…</p>}
                 {refs && id && !one && <p className="mt-6 text-[14px] text-fg-muted">Esa referencia no es de {brandName}.</p>}
                 {refs && !own.length && !one && (
-                    <div className="mt-7 border-t border-edge">
+                    <div className="mt-3">
                         <Vacio titulo="Todavía no hay ninguna." texto="Subí un video o una imagen que te haya gustado y decí qué le mirás. También se lo podés pedir a Claude.">
                             <button className={botonLinea} onClick={() => setDraft(blank)}>Sumar la primera</button>
                         </Vacio>
                     </div>
                 )}
-                <div className={cn(one && "md:mt-7 md:pt-6 md:border-t md:border-edge grid gap-10 md:grid-cols-[minmax(0,1fr)_300px] lg:grid-cols-[minmax(0,1fr)_340px] items-start")}>
+                <div className={cn(one && "md:mt-7 grid gap-10 md:grid-cols-[minmax(0,1fr)_300px] lg:grid-cols-[minmax(0,1fr)_340px] items-start")}>
                     <div className={cn(one && "hidden md:block")}>
-                        {!!own.length && <div className={cn(grid, !one && "mt-7 pt-6 border-t border-edge")}>{own.map(card)}</div>}
+                        {!!own.length && <div className={cn(grid, !one && "mt-7")}>{own.map(card)}</div>}
                         {!!gone.length && (
                             <div className="mt-10">
                                 <Bloque title="Archivadas" count={gone.length} action={<button className={accionChica} onClick={() => setOld(!old)}>{old ? "No mostrarlas" : "Verlas"}</button>}>
@@ -146,7 +148,7 @@ function Detalle({ r, onBack, onEdit, onArchive }: { r: BrandReference; onBack: 
     return (
         <aside ref={top} className="scroll-mt-20 md:sticky md:top-6">
             <button onClick={onBack} className="mb-5 md:hidden flex items-center gap-1.5 text-[14px] text-fg-muted hover:text-fg cursor-pointer"><ArrowLeft size={15} /> Referencias</button>
-            <span className="block max-w-[300px] md:max-w-none md:w-[min(100%,calc((100vh-360px)*9/16))] md:min-w-[200px] rounded-[10px] overflow-hidden bg-[var(--color-surface-2)]"><Ejemplo item={r.item} controls className="w-full" /></span>
+            <span className="block max-w-[300px] md:max-w-none md:w-[min(100%,calc((100vh-440px)*9/16))] md:min-w-[200px] rounded-[10px] overflow-hidden bg-[var(--color-surface-2)]"><Ejemplo item={r.item} controls className="w-full" /></span>
             <h2 className="mt-5 text-[22px] leading-tight text-fg">{r.what}</h2>
             {(r.source || r.link) && (
                 <p className="mt-1 text-[14px] text-fg-muted">
