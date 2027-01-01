@@ -45,6 +45,7 @@ import { MarcaPage } from "./pages/MarcaPage";
 import { InicioEntrada, MarcaEntrada, SoloPanel } from "./pages/marca/MarcaEntrada";
 import { ContextoPage } from "./pages/marca/ContextoPage";
 import { StoryboardsPage } from "./pages/StoryboardsPage";
+import { FormatosPage } from "./pages/FormatosPage";
 import { EstrategiaPage } from "./pages/EstrategiaPage";
 import { ProduccionPage } from "./pages/ProduccionPage";
 import { EditorProjectPage } from "./pages/EditorProjectPage";
@@ -106,6 +107,7 @@ function App() {
         <Route index element={<ErrorBoundary><InicioEntrada /></ErrorBoundary>} />
         <Route path="todas" element={<InicioPage />} />
         <Route path="storyboards" element={<SoloPanel><ErrorBoundary><StoryboardsPage /></ErrorBoundary></SoloPanel>} />
+        <Route path="formatos" element={<SoloPanel><ErrorBoundary><FormatosPage /></ErrorBoundary></SoloPanel>} />
         <Route path="marca" element={<ErrorBoundary><MarcaEntrada /></ErrorBoundary>} />
         <Route path="marca/contexto" element={<SoloPanel><ErrorBoundary><ContextoPage /></ErrorBoundary></SoloPanel>} />
         <Route path="estrategia" element={<SoloPanel><ErrorBoundary><EstrategiaPage /></ErrorBoundary></SoloPanel>} />

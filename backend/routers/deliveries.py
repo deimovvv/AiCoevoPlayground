@@ -33,7 +33,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from db import get_session
-from db.models import Delivery, DeliveryComment
+from db.models import BrandFormat, Delivery, DeliveryComment
 from services import brands, campaigns as campaigns_service, mailer, vistas
 from services.roles import can_approve, can_see_brand, is_client
 
@@ -267,7 +267,7 @@ async def _full(s: AsyncSession, d: Delivery, client: bool = False) -> dict:
         "history": [{**h, "items": [_show(i) for i in h.get("items") or []]}
                     for h in (d.history or []) if not client or h.get("sentAt")],
         # La ficha lleva costos y prompts: no es para el cliente.
-        **({} if client else {"ficha": d.ficha, "results": d.results, "ads": await ads_of_delivery(s, d.id)}),
+        **({} if client else {"ficha": d.ficha, "results": d.results, "formatId": d.format_id, "ads": await ads_of_delivery(s, d.id)}),
     }
 
 
@@ -384,6 +384,7 @@ async def create_delivery(
     template: Optional[str] = Form(None), labels: Optional[str] = Form(None, description="etiquetas separadas por |"),
     campaignId: Optional[str] = Form(None), stage: Optional[str] = Form(None),
     angle: Optional[str] = Form(None, description="ángulo de la estrategia de la marca"),
+    formatId: Optional[str] = Form(None, description="formato de la marca con el que se hizo"),
     frames: Optional[str] = Form(None, description='storyboard: JSON [{clip, time, caption}], uno por archivo y en orden'),
     files: List[UploadFile] = File(...), source: Optional[UploadFile] = File(None),
     s: AsyncSession = Depends(get_session),
@@ -396,7 +397,11 @@ async def create_delivery(
         raise HTTPException(status_code=400, detail=f"kind debe ser uno de {sorted(KINDS)}")
     if not files:
         raise HTTPException(status_code=400, detail="Una entrega necesita al menos una lámina")
-    d = Delivery(brand_id=brand_id, title=title.strip()[:200], kind=kind, status="en_revision",
+    if formatId:
+        f = await s.get(BrandFormat, formatId)
+        if not f or f.brand_id != brand_id:
+            raise HTTPException(status_code=400, detail="Ese formato no es de esta marca")
+    d = Delivery(format_id=formatId or None, brand_id=brand_id, title=title.strip()[:200], kind=kind, status="en_revision",
                  note=note, template=template, round=1, created_by=_who(request), items=[],
                  campaign_id=_check_campaign(campaignId, brand_id), stage=(stage or "").strip()[:60] or None,
                  angle=(angle or "").strip()[:120] or None)

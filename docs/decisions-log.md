@@ -21,6 +21,7 @@ por acá. Lo que el sistema hace está en `openspec/specs/`; lo propuesto, en
 | Pantalla | Controles · selector al costado · canvas que no desaparece | 2026-09 "Workspace de 3 columnas" · `specs/workspace-layout` |
 | Visual | **Paleta «sistema», la misma de la web** (grises fríos, celeste para lo fino, salmón como señal, Instrument Sans, títulos livianos); menú arriba. `?paleta=papel` vuelve a la anterior. El oscuro (rosa) sigue disponible | 2026-10-31 (antes: papel cálido + rojo, 2026-10-19) |
 | Panel y cerebro de marca | Panel a la izquierda por lista de marcas (hoy, Coevo); cada marca con sus propias partes y estrategia; las herramientas de Crear son las mismas para todas | 2027-01-01 · `changes/panel-y-cerebro` |
+| Formatos | Memoria visual abierta, por marca; no es una herramienta: la pieza la hace Claude leyendo el formato | 2027-01-01 "Formatos" |
 | Seedance | Siempre por kie.ai | 2026-10-01 · `specs/video-generation` |
 | Lab | v2 es el único; v1 borrado | 2026-06 "Lab v2 reemplaza a Lab v1" |
 | Portal | Por token, sin cuentas; el cliente no encarga trabajo | 2026-08 "Accesos al portal" |
@@ -1310,3 +1311,21 @@ pidió dos cosas: que no se mueva nada para los clientes que ya la usan y que ca
 - **La idea vive en Estrategia y la pieza terminada, en Entregas.** La idea se enlaza con su entrega cuando existe.
 
 **Pendiente antes de sumar otra marca.** Las herramientas de Crear todavía leen la ficha vieja (tarea 5.1).
+
+---
+
+## 2027-01-01 — Formatos: memoria visual, no una herramienta
+
+**Contexto.** En la maqueta había nueve formatos fijos. Gonzalo: «¿debería estar cerrado? El uso debería ser desde Claude, ¿no? Pero lo usamos como una memoria visual».
+
+**Decisión.** Un formato es una forma de pieza con su ejemplo, para qué sirve, qué hace falta y cómo se hace. Cada marca tiene los suyos: se suman, se cambian y se archivan. Studio los guarda y los muestra; la pieza la hace Claude, que los lee con `ver_formatos`, y la entrega queda apuntando a su formato. Así, con el tiempo, cada formato junta sus piezas y cómo les fue.
+
+**Detalles que importan.**
+- Los ejemplos se **copian** a la carpeta del formato: borrar la entrega de la que salieron no los rompe.
+- Un formato se puede dejar a la vista de otras marcas. La que lo quiere lo copia y desde ahí es suyo; cambiarlo no toca al original.
+- `formatId` sólo viaja en la vista del equipo.
+- «Formatos aprobados» de la Marca de siempre (`carouselRefs`, imágenes sueltas) queda como está: ninguna marca lo usaba en la copia local.
+
+**De paso.** Un link con `?marca=` ahora abre esa marca en cualquier pantalla, también la primera vez que alguien entra a Studio. Antes caía en otra marca.
+
+**Alternativas descartadas.** Un botón «Crear con este formato» adentro de Studio: duplica lo que hace Claude. Una base única para todas las marcas: obliga a mantener una lista que nadie usa entera.

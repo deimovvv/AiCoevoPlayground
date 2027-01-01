@@ -62,6 +62,8 @@ class Delivery(Base):
     history: Mapped[Optional[list]] = mapped_column(JSONB, nullable=True)
     note: Mapped[Optional[str]] = mapped_column(String(2000), nullable=True)
     template: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+    # Con qué formato de la marca se hizo (brand_formats). Sólo lo ve el equipo.
+    format_id: Mapped[Optional[str]] = mapped_column(String(40), ForeignKey("brand_formats.id", ondelete="SET NULL", name="fk_deliveries_format"), nullable=True, index=True)
     round: Mapped[int] = mapped_column(Integer, default=1)
     # El circuito de publicar (changes/brand-integrations §3): el ángulo de la estrategia al que responde,
     # y lo que pasa después de aprobada — lista → en_postiz → publicada, o pausada / descartada.
@@ -318,6 +320,31 @@ class BrandIdea(Base):
     archived_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     created_by: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class BrandFormat(Base):
+    """Un formato: una forma de pieza que funcionó, con su ejemplo (changes/panel-y-cerebro 4.1). Es memoria, no herramienta:
+    la pieza la hace Claude leyéndolo por el conector, y las entregas hechas con él lo apuntan (`Delivery.format_id`).
+    `examples`: [{id, url, kind: image|video, label}], en data/deliveries/formatos/<id>/."""
+
+    __tablename__ = "brand_formats"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: _id("bf"))
+    brand_id: Mapped[str] = mapped_column(String(80), index=True)
+    name: Mapped[str] = mapped_column(String(80))
+    purpose: Mapped[Optional[str]] = mapped_column(String(400), nullable=True)      # para qué sirve
+    needs: Mapped[list] = mapped_column(JSONB, default=list)                        # qué hace falta: [texto]
+    recipe: Mapped[Optional[str]] = mapped_column(Text, nullable=True)              # cómo se hace
+    link: Mapped[Optional[str]] = mapped_column(String(1000), nullable=True)        # de dónde salió la idea
+    examples: Mapped[list] = mapped_column(JSONB, default=list)
+    # Las otras marcas lo ven y lo pueden copiar. La copia es de cada una: cambiarla no toca ésta.
+    shared: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    version: Mapped[int] = mapped_column(Integer, default=1)      # guardar sobre una versión vieja se rechaza (409)
+    archived_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_by: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    updated_by: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
 
 # ── Conectar Claude (openspec/changes/studio-en-claude) ─────────────────────────────────────────
