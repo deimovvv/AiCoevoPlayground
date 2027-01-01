@@ -16,12 +16,12 @@
 - [x] 2.6 Storyboards como sección (los que ya están en Entregas)
 
 ## 3 · Publicar (cada paso, con el OK de Gonzalo)
-- [ ] 3.1 Gonzalo lo ve andando en local
-- [ ] 3.2 Backup, migración y deploy; cargar el cerebro y enero de Coevo
+- [x] 3.1 Gonzalo lo ve andando en local
+- [x] 3.2 Backup, migración y deploy; cargar el cerebro y enero de Coevo
 - [ ] 3.3 Usarlo unos días en Coevo
 
 ## 4 · Lo que falta de la maqueta
-- [ ] 4.1 Formatos como sección propia
+- [ ] 4.1 Formatos como memoria visual: abierta (se suma, se cambia, se archiva), por marca y con una base común; la pieza se hace desde Claude, que lee el formato por el conector (Gonzalo, 2027-01-01)
 - [ ] 4.2 Guionizador
 - [ ] 4.3 Ver la pieza en el celular, adentro de Entregas
 
