@@ -5296,6 +5296,8 @@ from routers import cerebro as cerebro_router
 app.include_router(cerebro_router.router)
 from routers import formatos as formatos_router  # noqa: E402
 app.include_router(formatos_router.router)
+from routers import referencias as referencias_router  # noqa: E402
+app.include_router(referencias_router.router)
 app.mount("/static/tableros", StaticFiles(directory=str(tableros_router.FILES_DIR)), name="tableros")
 app.include_router(oauth_router.router)
 app.include_router(mcp_remote_router.router)

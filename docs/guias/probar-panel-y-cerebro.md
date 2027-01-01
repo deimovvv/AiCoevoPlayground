@@ -19,3 +19,10 @@ Sólo lo ve el equipo y sólo con la marca **Coevo** elegida. Cada paso dice qu�
 12. **Sumar uno** con un video tuyo. Aparece en la grilla.
 13. En **Entregas**, abrí una pieza y en «Formato» elegí **+ Guardarla como formato nuevo**. Queda en Formatos con la pieza de ejemplo.
 14. **Archivar** uno y volver a usarlo desde «Archivados».
+
+## Referencias
+
+15. **Referencias**, en el panel. Los videos se mueven solos. Tocá uno: se abre al lado, con de quién es y a qué formato nuestro se parece.
+16. **Ver ese formato.** Tiene que abrir ese formato.
+17. **Sumar una** con un video o una captura tuya y una frase de qué le mirás. Queda primera en la galería.
+18. **Marca → Material y documentos.** Está lo que antes se veía en Referencias.

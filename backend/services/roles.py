@@ -51,6 +51,9 @@ CLIENT_ALLOWED = [
 ]
 
 
+TEAM_FILES = re.compile(r"^/static/(mesas|deliveries/(formatos|referencias)|deliveries-vista/[^/]+/(formatos|referencias))/")
+
+
 def admin_emails() -> set:
     return {e.strip().lower() for e in os.getenv("ADMIN_EMAILS", "").split(",") if e.strip()}
 
@@ -138,8 +141,8 @@ class RoleGuard:
                 return await JSONResponse({"detail": "Tu mail no tiene acceso a Coevo Studio. Pedíselo a Coevo."}, status_code=403)(scope, receive, send)
             return await self.app(scope, receive, send)
         scope.setdefault("state", {})["user"] = user
-        if user["role"] == "cliente" and path.startswith("/static/mesas/"):
-            # Las mesas son del equipo: el cliente ve sólo lo que llega a Entregas.
+        if user["role"] == "cliente" and TEAM_FILES.match(path):
+            # Mesas, formatos y referencias son del equipo: el cliente ve sólo lo que llega a Entregas.
             return await JSONResponse({"detail": "No tenés acceso a esto."}, status_code=403)(scope, receive, send)
         if user["role"] == "cliente" and path.startswith("/api/"):
             ok = False

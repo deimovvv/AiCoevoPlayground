@@ -16,9 +16,9 @@ const GROUPS: { title?: string; items: Item[] }[] = [
     { items: [{ label: "Inicio", href: "/dashboard", icon: House, match: [] }] },
     {
         title: "Pensar", items: [
-            { label: "Marca", href: "/dashboard/marca", icon: Brain, match: ["/dashboard/marca", "/dashboard/brand", "/dashboard/brands"] },
+            { label: "Marca", href: "/dashboard/marca", icon: Brain, match: ["/dashboard/marca", "/dashboard/brand", "/dashboard/brands", "/dashboard/tableros"] },
             { label: "Estrategia", href: "/dashboard/estrategia", icon: CalendarDays, match: ["/dashboard/estrategia"] },
-            { label: "Referencias", href: "/dashboard/referencias", icon: Images, match: ["/dashboard/referencias", "/dashboard/tableros"] },
+            { label: "Referencias", href: "/dashboard/referencias", icon: Images, match: ["/dashboard/referencias"] },
             { label: "Formatos", href: "/dashboard/formatos", icon: LayoutGrid, match: ["/dashboard/formatos"] },
         ],
     },
