@@ -17,7 +17,7 @@ import { botonLinea, botonLleno, campo, PanelLado } from "../../components/works
 const LEARNED = "aprendimos";
 const NODE = 66, GAP = 10;
 const fecha = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("es-AR", { day: "numeric", month: "short" }) : "");
-const quien = (who: string | null) => (who || "").split("@")[0] || "alguien";
+const quien = (who: string | null) => who?.startsWith("servicio:") ? "Claude" : (who || "").split("@")[0] || "alguien";
 
 export function CerebroPage({ brand }: { brand: Brand }) {
     const [brain, setBrain] = useState<Brain | null>(null);
