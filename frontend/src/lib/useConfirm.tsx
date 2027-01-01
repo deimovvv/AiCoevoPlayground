@@ -20,6 +20,8 @@ interface Ask {
     input?: string;
     placeholder?: string;
     multiline?: boolean;
+    /** Lo que ya dice, para corregirlo en vez de escribirlo de nuevo. Con `value`, vaciarlo también vale (devuelve ""). */
+    value?: string;
 }
 
 export function useConfirm(): [ReactNode, (a: Ask) => Promise<string | boolean | null>] {
@@ -29,15 +31,15 @@ export function useConfirm(): [ReactNode, (a: Ask) => Promise<string | boolean |
 
     const ask = useCallback((a: Ask) => new Promise<string | boolean | null>((resolve) => {
         resolver.current = resolve;
-        setText("");
+        setText(a.value ?? "");
         setOpen(a);
     }), []);
     const close = (v: string | boolean | null) => { setOpen(null); resolver.current(v); };
-    const ok = () => close(open?.input ? (text.trim() || null) : true);
+    const ok = () => close(open?.input ? (text.trim() || (open.value ? "" : null)) : true);
 
     const dialog = open ? (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={open.title}
-            onKeyDown={(e) => { if (e.key === "Escape") close(open.input ? null : false); }}>
+            onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); close(open.input ? null : false); } }}>
             <button aria-label="Cancelar" onClick={() => close(open.input ? null : false)} className="absolute inset-0 bg-black/40 backdrop-blur-[2px] cursor-default" />
             <div className="relative w-full max-w-[420px] rounded-[6px] border border-edge bg-[var(--color-canvas)] shadow-[var(--shadow-modal)] p-6 flex flex-col gap-4">
                 <h2 className="text-[17px] tracking-[-0.015em] text-fg">{open.title}</h2>
@@ -56,7 +58,7 @@ export function useConfirm(): [ReactNode, (a: Ask) => Promise<string | boolean |
                 )}
                 <div className="flex justify-end gap-2 pt-1">
                     <button onClick={() => close(open.input ? null : false)} className="h-9 px-3 text-[13px] text-fg-muted hover:text-fg cursor-pointer">{open.cancel ?? "Cancelar"}</button>
-                    <button autoFocus={!open.input} onClick={ok} disabled={!!open.input && !text.trim()}
+                    <button autoFocus={!open.input} onClick={ok} disabled={!!open.input && !text.trim() && !open.value}
                         className={`h-9 px-4 rounded-[4px] text-[13px] cursor-pointer disabled:opacity-35 ${open.danger ? "bg-[var(--color-error)] text-white" : "bg-[var(--color-action)] text-[var(--color-action-fg)]"}`}>
                         {open.confirm ?? "Confirmar"}
                     </button>

@@ -1,0 +1,30 @@
+# Tareas: panel-y-cerebro
+
+## 1 · Backend
+- [x] 1.1 Tablas y migración
+- [x] 1.2 API del cerebro: partes, orden, estado, historial
+- [x] 1.3 API de contexto: proponer y aplicar
+- [x] 1.4 API de la estrategia del mes
+- [x] 1.5 MCP: bloque `cerebro` en `ver_marca`
+
+## 2 · Pantallas
+- [x] 2.1 Panel a la izquierda, por lista de marcas
+- [x] 2.2 Marca: cerebro con edición, partes variables e historial
+- [x] 2.3 Pasarle contexto
+- [x] 2.4 Estrategia del mes
+- [x] 2.5 Inicio de la marca: todo lo que hay que hacer, en una lista; «Todas las marcas» guarda el de siempre
+- [x] 2.6 Storyboards como sección (los que ya están en Entregas)
+
+## 3 · Publicar (cada paso, con el OK de Gonzalo)
+- [ ] 3.1 Gonzalo lo ve andando en local
+- [ ] 3.2 Backup, migración y deploy; cargar el cerebro y enero de Coevo
+- [ ] 3.3 Usarlo unos días en Coevo
+
+## 4 · Lo que falta de la maqueta
+- [ ] 4.1 Formatos como sección propia
+- [ ] 4.2 Guionizador
+- [ ] 4.3 Ver la pieza en el celular, adentro de Entregas
+
+## 5 · Antes de sumar más marcas
+- [ ] 5.1 Las herramientas de Crear leen el cerebro
+- [ ] 5.2 Que el cliente vea las partes que se le marquen

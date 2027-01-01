@@ -7,6 +7,7 @@ Dos cosas, para todo el equipo (no sólo admin, y sin plata: eso queda en el Res
   las tapas de sus últimas piezas y una línea de cómo viene.
 
 Reusa los criterios del semáforo (`routers/semaforo.py`) para que las dos pantallas digan lo mismo.
+Con `?marca=` devuelve sólo esa marca (el Inicio de las marcas con panel, changes/panel-y-cerebro).
 """
 from datetime import datetime, timezone
 from typing import List, Optional
@@ -33,7 +34,7 @@ def _loaded(b: dict) -> bool:
 
 
 @router.get("/api/inicio")
-async def inicio(request: Request, s: AsyncSession = Depends(get_session)):
+async def inicio(request: Request, marca: Optional[str] = None, s: AsyncSession = Depends(get_session)):
     if is_client(request):
         raise HTTPException(status_code=403, detail="No tenés acceso a esto.")
     now = datetime.now(timezone.utc)
@@ -44,7 +45,7 @@ async def inicio(request: Request, s: AsyncSession = Depends(get_session)):
     today: List[dict] = []
     rows: List[dict] = []
     for b in brands_service.load_brands():
-        if b.get("isSandbox"):
+        if b.get("isSandbox") or (marca and b["id"] != marca):
             continue
         bid, name = b["id"], b.get("name") or b["id"]
         mine = [d for d in deliveries if d.brand_id == bid]

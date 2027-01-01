@@ -42,6 +42,10 @@ import { ClienteMaterialPage } from "./pages/ClienteMaterialPage";
 import { ClientePersonasPage } from "./pages/ClientePersonasPage";
 import { ClienteInicioPage } from "./pages/ClienteInicioPage";
 import { MarcaPage } from "./pages/MarcaPage";
+import { InicioEntrada, MarcaEntrada, SoloPanel } from "./pages/marca/MarcaEntrada";
+import { ContextoPage } from "./pages/marca/ContextoPage";
+import { StoryboardsPage } from "./pages/StoryboardsPage";
+import { EstrategiaPage } from "./pages/EstrategiaPage";
 import { ProduccionPage } from "./pages/ProduccionPage";
 import { EditorProjectPage } from "./pages/EditorProjectPage";
 import { VoiceLab } from "./pages/VoiceLab";
@@ -99,8 +103,13 @@ function App() {
         }
       >
         {/* studio-v2: la entrada es Marca; el "¿Qué hacemos hoy?" (DashboardHome) se reemplazó por Producción. */}
-        <Route index element={<InicioPage />} />
-        <Route path="marca" element={<MarcaPage />} />
+        <Route index element={<ErrorBoundary><InicioEntrada /></ErrorBoundary>} />
+        <Route path="todas" element={<InicioPage />} />
+        <Route path="storyboards" element={<SoloPanel><ErrorBoundary><StoryboardsPage /></ErrorBoundary></SoloPanel>} />
+        <Route path="marca" element={<ErrorBoundary><MarcaEntrada /></ErrorBoundary>} />
+        <Route path="marca/contexto" element={<SoloPanel><ErrorBoundary><ContextoPage /></ErrorBoundary></SoloPanel>} />
+        <Route path="estrategia" element={<SoloPanel><ErrorBoundary><EstrategiaPage /></ErrorBoundary></SoloPanel>} />
+        <Route path="referencias" element={<SoloPanel><MarcaPage /></SoloPanel>} />
         <Route path="produccion" element={<ProduccionPage />} />
         <Route path="accesos" element={<AccesosPage />} />
         <Route path="clientes" element={<SemaforoPage />} />

@@ -5291,6 +5291,9 @@ app.include_router(mesas_router.router)
 app.mount("/static/mesas", StaticFiles(directory=str(mesas_router.FILES_DIR)), name="mesas")
 from routers import tableros as tableros_router
 app.include_router(tableros_router.router)
+# Cerebro de marca y estrategia del mes (openspec/changes/panel-y-cerebro)
+from routers import cerebro as cerebro_router
+app.include_router(cerebro_router.router)
 app.mount("/static/tableros", StaticFiles(directory=str(tableros_router.FILES_DIR)), name="tableros")
 app.include_router(oauth_router.router)
 app.include_router(mcp_remote_router.router)

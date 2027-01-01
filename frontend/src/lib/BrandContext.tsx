@@ -32,7 +32,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
         const stored = localStorage.getItem(STORAGE_KEY);
         const exists = data.some((b) => b.id === stored);
         if (!exists) {
-          const fallbackId = data[0].id;
+          const fallbackId = (data.find((b) => !b.isSandbox) ?? data[0]).id;
           setActiveBrandId(fallbackId);
           localStorage.setItem(STORAGE_KEY, fallbackId);
         }
