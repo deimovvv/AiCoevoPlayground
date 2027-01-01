@@ -24,6 +24,7 @@ const FULL_BLEED_ROUTES: string[] = [
     "/dashboard/estrategia",
     "/dashboard/referencias",
     "/dashboard/storyboards",
+    "/dashboard/perfil",
 ];
 
 /** Prefijos full-bleed — para rutas dinámicas donde no podemos pre-listar cada subruta.

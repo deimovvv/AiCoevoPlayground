@@ -23,6 +23,7 @@ por acá. Lo que el sistema hace está en `openspec/specs/`; lo propuesto, en
 | Panel y cerebro de marca | Panel a la izquierda por lista de marcas (hoy, Coevo); cada marca con sus propias partes y estrategia; las herramientas de Crear son las mismas para todas | 2027-01-01 · `changes/panel-y-cerebro` |
 | Formatos | Memoria visual abierta, por marca; no es una herramienta: la pieza la hace Claude leyendo el formato | 2027-01-01 "Formatos" |
 | Referencias | En carpetas por lo que es cada cosa, con qué le miramos; los tableros siguen siendo de cada persona | 2027-01-01 "Referencias" |
+| Perfil | La grilla de Instagram sale de Entregas, Estrategia y lo ya publicado; «publicada» es una marca a mano, Studio no publica | 2027-01-01 "Perfil" |
 | Seedance | Siempre por kie.ai | 2026-10-01 · `specs/video-generation` |
 | Lab | v2 es el único; v1 borrado | 2026-06 "Lab v2 reemplaza a Lab v1" |
 | Portal | Por token, sin cuentas; el cliente no encarga trabajo | 2026-08 "Accesos al portal" |
@@ -1362,3 +1363,15 @@ pidió dos cosas: que no se mueva nada para los clientes que ya la usan y que ca
 **Decisión.** «Qué vendemos» queda arriba, porque no cambia todos los meses. El mes encabeza su parte: enfoque, semanas y cierre. Se elige de una lista ordenada por año, con flechas y «Volver a este mes»: con años de trabajo ocupa lo mismo.
 
 **Alternativa descartada.** Una fila con enero, febrero, marzo: crece sin límite.
+
+---
+
+## 2027-01-01 — Perfil: la grilla antes que la pieza
+
+**Contexto.** Gonzalo: «lo que vamos subiendo (lo confirmado) ¿va quedando como memoria? ¿y de cómo se va viendo el perfil?». Entregas muestra las piezas de a una y nada decía cómo quedan juntas. Tampoco había forma de marcar que algo ya había salido.
+
+**Decisión.** Una sola grilla, recortada y ordenada como Instagram. Sale de lo que ya existe (Entregas y las ideas con fecha de Estrategia) más una tabla chica, `brand_posts`, para lo que se publicó por afuera. Esos posteos no entran en Entregas: no son trabajo por aprobar y la llenarían. Un posteo se puede enganchar a su pieza, para que no se vea dos veces. «Publicada» es una marca que pone una persona: Studio no publica. Una idea cuyo día ya pasó sin pieza deja de verse acá y sigue en Estrategia.
+
+**Para Claude.** `ver_perfil` devuelve la lista y una imagen de la grilla, con un número por celda. Así mira el conjunto antes de proponer.
+
+**Alternativa descartada.** Leer Instagram en vivo: hace falta que cada marca conecte su cuenta. Por ahora los posteos se cargan una vez.

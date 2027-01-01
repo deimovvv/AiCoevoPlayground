@@ -371,6 +371,24 @@ class BrandReference(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
 
+class BrandPost(Base):
+    """Algo que la marca ya publicó en Instagram y no pasó por Entregas (changes/panel-y-cerebro 4.1.i). Sólo está para
+    que la grilla de Perfil se vea entera. `item` como en las entregas, en data/deliveries/perfil/<id>/."""
+
+    __tablename__ = "brand_posts"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: _id("bp"))
+    brand_id: Mapped[str] = mapped_column(String(80), index=True)
+    posted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    text: Mapped[Optional[str]] = mapped_column(Text, nullable=True)                 # lo que decía el posteo
+    link: Mapped[Optional[str]] = mapped_column(String(1000), nullable=True)
+    item: Mapped[dict] = mapped_column(JSONB)
+    # La pieza de Entregas que es este posteo: así la grilla no la muestra dos veces.
+    delivery_id: Mapped[Optional[str]] = mapped_column(String(40), ForeignKey("deliveries.id", ondelete="SET NULL"), nullable=True, index=True)
+    created_by: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 # ── Conectar Claude (openspec/changes/studio-en-claude) ─────────────────────────────────────────
 # Studio hace de servidor OAuth chico para que claude.ai y Claude Code usen el MCP con el login de cada
 # persona. Los secretos (códigos y tokens) se guardan sólo como sha256: si alguien lee la base, no le sirven.

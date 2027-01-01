@@ -593,8 +593,10 @@ async def set_plan(delivery_id: str, req: PlanIn, request: Request, s: AsyncSess
         st = (req.publishState or "").strip() or None
         if st not in (None, "pausada", "descartada"):
             raise HTTPException(status_code=400, detail="A mano sólo se puede pausar o descartar")
-        if d.publish_state in ("en_postiz", "publicada"):
+        if d.publish_state == "en_postiz":
             raise HTTPException(status_code=400, detail="Ya está en Postiz: cambiarla allá")
+        if d.publish_state == "publicada":
+            raise HTTPException(status_code=400, detail="Está marcada como publicada. Si no salió, corregilo en Perfil.")
         d.publish_state = st
     if "scheduledAt" in sent:
         d.scheduled_at = req.scheduledAt

@@ -29,3 +29,12 @@ Sólo lo ve el equipo y sólo con la marca **Coevo** elegida. Cada paso dice qu�
 19. **Traer de Pinterest.** Pegá el link de un tablero público: sus imágenes nuevas llegan a «Sin ordenar», listas para elegir carpeta. De un video llega un cuadro quieto.
 20. **Campañas → moodboard.** Las carpetas aparecen para elegir una entera.
 21. **Estrategia.** Elegí otro mes en la lista. «Qué vendemos» no se mueve; cambian el enfoque y las semanas.
+
+## Perfil
+
+22. **Perfil**, en el panel. Es el Instagram de la marca: arriba lo que viene, con su día; abajo lo publicado. Los recuadros grises son ideas de Estrategia que todavía no tienen pieza.
+23. **Cambiar el día** de una pieza y guardar. Se mueve en la grilla, y su idea en Estrategia también.
+24. **Ya se publicó**, en una pieza que salió. Pasa abajo, con lo publicado. «Todavía no salió» la devuelve.
+25. **¿Es una pieza de Studio?**, en un posteo que ya estaba en Instagram. Se elige la pieza y deja de verse dos veces.
+26. **Sumar algo publicado** por afuera de Studio, con su día.
+27. **En Claude:** «mirá el perfil de Coevo y decime qué le falta». Tiene que ver la grilla antes de contestar.

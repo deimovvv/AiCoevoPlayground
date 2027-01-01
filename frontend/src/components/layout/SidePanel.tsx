@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router";
-import { Brain, CalendarDays, ChartNoAxesColumn, Film, House, Images, LayoutGrid, Inbox, Megaphone, Moon, Send, Sparkles, Sun, type LucideIcon } from "lucide-react";
+import { Brain, CalendarDays, ChartNoAxesColumn, Film, Grid3x3, House, Images, LayoutGrid, Inbox, Megaphone, Moon, Send, Sparkles, Sun, type LucideIcon } from "lucide-react";
 import { useTheme } from "../../lib/theme";
 import { useMe } from "../../lib/useMe";
 import { cn } from "../../lib/utils";
@@ -29,6 +29,7 @@ const GROUPS: { title?: string; items: Item[] }[] = [
             { label: "Crear", href: "/dashboard/produccion", icon: Sparkles, match: ["/dashboard/produccion", "/dashboard/generate", "/dashboard/content", "/dashboard/lab", "/dashboard/lab-v2",
                 "/dashboard/editor", "/dashboard/ecommerce-batch", "/dashboard/voice-lab", "/dashboard/chat", "/dashboard/tools", "/dashboard/pipeline"] },
             { label: "Entregas", href: "/dashboard/entregas", icon: Send, match: ["/dashboard/entregas"] },
+            { label: "Perfil", href: "/dashboard/perfil", icon: Grid3x3, match: ["/dashboard/perfil"] },
             { label: "Bandeja", href: "/dashboard/bandeja", icon: Inbox, match: ["/dashboard/bandeja"] },
         ],
     },

@@ -51,7 +51,7 @@ CLIENT_ALLOWED = [
 ]
 
 
-TEAM_FILES = re.compile(r"^/static/(mesas|deliveries/(formatos|referencias)|deliveries-vista/[^/]+/(formatos|referencias))/")
+TEAM_FILES = re.compile(r"^/static/(mesas|deliveries/(formatos|referencias|perfil)|deliveries-vista/[^/]+/(formatos|referencias|perfil))/")
 
 
 def admin_emails() -> set:
@@ -142,7 +142,7 @@ class RoleGuard:
             return await self.app(scope, receive, send)
         scope.setdefault("state", {})["user"] = user
         if user["role"] == "cliente" and TEAM_FILES.match(path):
-            # Mesas, formatos y referencias son del equipo: el cliente ve sólo lo que llega a Entregas.
+            # Mesas, formatos, referencias y perfil son del equipo: el cliente ve sólo lo que llega a Entregas.
             return await JSONResponse({"detail": "No tenés acceso a esto."}, status_code=403)(scope, receive, send)
         if user["role"] == "cliente" and path.startswith("/api/"):
             ok = False

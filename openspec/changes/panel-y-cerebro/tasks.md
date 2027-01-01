@@ -29,6 +29,8 @@
   - [x] 4.1.g Moodboards adentro de Referencias (traer de Pinterest, actualizar, subir, sacar) y el mes de Estrategia al lado de sus semanas
   - [x] 4.1.h Referencias en carpetas por lo que es (videos e imágenes juntos, mover, crear, renombrar), en lugar de Ideas y Moodboards
   - [x] 4.1.f Publicado el 2027-01-01, sólo en Coevo: las diez ideas y 18 imágenes de Pinterest, en sus carpetas. Pinterest le sirve al servidor una versión vieja del tablero: las 21 nuevas se traen con «Traer de Pinterest» cuando se actualice
+  - [x] 4.1.i Perfil: la grilla de Instagram con lo que viene y lo publicado (tabla `brand_posts`, API, pantalla y `ver_perfil`), en local
+  - [ ] 4.1.j Publicar Perfil y cargar los 23 posteos de Coevo (con el OK de Gonzalo)
   - [ ] 4.1.d Números de la pauta en cada formato (hoy se ve «Cómo le fue» de cada pieza)
 - [ ] 4.2 Guionizador
 - [ ] 4.3 Ver la pieza en el celular, adentro de Entregas

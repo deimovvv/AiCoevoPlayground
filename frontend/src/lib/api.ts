@@ -4680,6 +4680,38 @@ export async function moveReferences(brandId: string, body: { refs: string[]; im
 export async function renameReferenceFolder(brandId: string, old: string, name: string): Promise<{ folder: string }> {
     return editorJson(await sendJson(brandUrl(brandId, "referencias/carpeta"), "POST", { old, new: name }), "No se pudo cambiar el nombre");
 }
+// ── Perfil: cómo va quedando el Instagram de la marca (changes/panel-y-cerebro 4.1.i)
+export type ProfileState = "falta_hacerla" | "en_desarrollo" | "por_aprobar" | "aprobada" | "programada" | "publicada";
+export interface ProfileCell {
+    /** pieza: una entrega · idea: de Estrategia, sin pieza · posteo: publicado por afuera de Studio. */
+    type: "pieza" | "idea" | "posteo"; id: string; state: ProfileState; title: string; day: string | null; at: string | null;
+    item: DeliveryItem | null; pieces: number; text: string | null; link: string | null; kind: string | null;
+    /** Sólo en un posteo: la pieza de Entregas que es. */
+    delivery: { id: string; title: string } | null;
+}
+/** `upcoming` y `published`, pegadas, son la grilla en el orden de Instagram. */
+export interface Profile { upcoming: ProfileCell[]; published: ProfileCell[]; undated: ProfileCell[] }
+export async function getProfile(brandId: string): Promise<Profile> {
+    return editorJson(await fetch(brandUrl(brandId, "perfil")), "No se pudo cargar el perfil");
+}
+export async function addProfilePost(brandId: string, file: File, c: { postedAt: string; text: string; link: string }): Promise<{ id: string }> {
+    if (tooBig([file])) throw new Error(`«${file.name}» pesa más de ${MAX_UPLOAD_MB} MB: subilo comprimido.`);
+    const form = new FormData();
+    form.append("files", file);
+    Object.entries(c).forEach(([k, v]) => form.append(k, v));
+    return uploadWithProgress(brandUrl(brandId, "perfil/posteos"), form, "No se pudo sumar");
+}
+export async function removeProfilePost(brandId: string, id: string): Promise<void> {
+    await editorJson(await fetch(brandUrl(brandId, `perfil/posteos/${id}`), { method: "DELETE" }), "No se pudo sacar");
+}
+/** «Este posteo es esta pieza»; con null, se deshace. */
+export async function linkProfilePost(brandId: string, id: string, deliveryId: string | null): Promise<void> {
+    await editorJson(await sendJson(brandUrl(brandId, `perfil/posteos/${id}/pieza`), "PUT", { deliveryId }), "No se pudo guardar");
+}
+/** El día de una pieza y si ya salió. No publica nada. */
+export async function placeProfilePiece(brandId: string, deliveryId: string, c: { day: string; published: boolean }): Promise<void> {
+    await editorJson(await sendJson(brandUrl(brandId, `perfil/piezas/${deliveryId}`), "PUT", c), "No se pudo guardar");
+}
 export async function archiveIdea(brandId: string, id: string): Promise<void> {
     await editorJson(await fetch(brandUrl(brandId, `ideas/${id}/archivar`), { method: "POST" }), "No se pudo archivar");
 }

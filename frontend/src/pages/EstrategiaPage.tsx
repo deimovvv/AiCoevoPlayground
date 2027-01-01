@@ -47,7 +47,8 @@ export function EstrategiaPage() {
 }
 
 function Estrategia({ brandId }: { brandId: string }) {
-    const [sel, setMonth] = useState(() => monthOf(new Date()));
+    const [params, setParams] = useSearchParams();
+    const [sel, setMonth] = useState(() => /^\d{4}-\d{2}$/.exec(params.get("mes") ?? "")?.[0] ?? monthOf(new Date()));
     const [data, setData] = useState<MonthStrategy | null>(null);
     const month = data?.month ?? sel;      // mientras carga otro mes se sigue viendo el anterior
     const [deliveries, setDeliveries] = useState<DeliverySummary[]>([]);
@@ -56,8 +57,7 @@ function Estrategia({ brandId }: { brandId: string }) {
     const [idea, setIdea] = useState<Draft | null>(null);
     const [pillars, setPillars] = useState<Pillar[] | null>(null);
     const [dialog, ask] = useConfirm();
-    const [params, setParams] = useSearchParams();
-    const wanted = params.get("idea");      // desde Inicio: abre esa idea
+    const wanted = params.get("idea");      // desde Inicio o Perfil (con `mes`): abre esa idea
 
     const load = useCallback(async () => {
         const s = await getMonthStrategy(brandId, sel);

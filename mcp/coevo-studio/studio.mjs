@@ -51,6 +51,13 @@ export async function api(path, { method = "GET", body, form } = {}) {
     return data;
 }
 
+/** Una imagen que arma la API, lista para devolver en una respuesta del MCP. */
+export async function image(path) {
+    const res = await fetch(apiBase() + path, { headers: accessHeaders(), redirect: "manual" });
+    if (!res.ok) throw new Error(`Studio ${res.status}: no se pudo armar la imagen.`);
+    return { type: "image", data: Buffer.from(await res.arrayBuffer()).toString("base64"), mimeType: res.headers.get("content-type") || "image/jpeg" };
+}
+
 /** Baja un archivo de Studio (/static/...) a una carpeta local; devuelve la ruta. */
 export async function download(url, dir) {
     const full = url.startsWith("http") ? url : BASE + (url.startsWith("/") ? url : "/" + url);
