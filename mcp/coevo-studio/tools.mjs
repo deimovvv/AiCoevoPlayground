@@ -38,7 +38,7 @@ const tool = (name, description, schema, fn) => {
 const NOTA = z.string().max(160, "La nota es una frase corta (hasta 160 caracteres) con qué cambió; la ve el cliente. Lo interno va en guardar_ficha.")
     .describe("Una frase: qué cambió en esta versión (la ve el cliente). Lo interno, en guardar_ficha.");
 
-const BLOQUES = ["quien_es", "identidad_grafica", "direccion_foto_video", "caras", "catalogo", "estrategia", "reglas_aprendidas"];
+const BLOQUES = ["quien_es", "identidad_grafica", "direccion_foto_video", "caras", "catalogo", "estrategia", "reglas_aprendidas", "cerebro"];
 
 tool("listar_marcas",
     "Las marcas de Coevo Studio con qué tiene cargado cada una. Usar primero para saber el id de una marca.",
@@ -48,8 +48,17 @@ tool("listar_marcas",
         return { studio: BASE, marcas: brands.filter((b) => b.id !== "__sandbox__").map(brandSummary) };
     });
 
+const brainBlock = (brain) => ({
+    nota: "Lo último que escribió el equipo sobre la marca. Si contradice a otro bloque, vale esto. Lo «por aprobar» es borrador.",
+    partes: brain.parts.filter((p) => !p.hidden).map((p) => ({
+        parte: p.title, estado: p.approved ? "aprobada" : "por aprobar", resumen: p.lead || undefined,
+        secciones: p.sections.map((x) => ({ titulo: x.title, nota: x.note || undefined,
+            contenido: x.kind === "lista" ? x.items : x.kind === "colores" ? (x.colors || []).map((c) => `${c.hex} ${c.name}`) : x.text })),
+    })),
+});
+
 tool("ver_marca",
-    "La memoria de una marca: quién es, identidad gráfica, dirección de foto y video, caras (avatares y voces), catálogo, estrategia (claim, enemigo, ángulos, calendario) y reglas aprendidas (lo que la marca corrigió tres veces: respetarlas siempre). " +
+    "La memoria de una marca: quién es, identidad gráfica, dirección de foto y video, caras (avatares y voces), catálogo, estrategia (claim, enemigo, ángulos, calendario) reglas aprendidas (lo que la marca corrigió tres veces: respetarlas siempre) y, si el equipo ya lo armó, el cerebro (lo más actual). " +
     "Leerla ANTES de producir cualquier pieza para esa marca. Los archivos vienen como URL de Studio: para verlos, usar bajar_archivo.",
     {
         marca: z.string().describe("id o nombre de la marca (ej. 'morph-ai', 'Taller Santa Clara')"),
@@ -58,6 +67,11 @@ tool("ver_marca",
     async ({ marca, bloque }) => {
         const b = await api(`/api/brands/${encodeURIComponent((await findBrand(marca)).id)}`);
         const blocks = brandBlocks(b);
+        // El cerebro (lo que el equipo escribió en Studio → Marca) manda sobre la ficha. Sólo equipo: a un cliente la API no se lo da.
+        const brain = await api(`/api/brands/${encodeURIComponent(b.id)}/cerebro`)
+            .catch((e) => ([403, 404].includes(e.status) ? null : { error: e.message }));
+        if (brain?.error) blocks.cerebro = { aviso: `No se pudo leer el cerebro (${brain.error}): la ficha puede estar vieja.` };
+        else if (brain?.saved) blocks.cerebro = brainBlock(brain);
         return bloque ? { id: blocks.id, nombre: blocks.nombre, [bloque]: blocks[bloque] } : blocks;
     });
 

@@ -1,5 +1,7 @@
 import { Outlet, useLocation } from "react-router";
 import { TopBar } from "./TopBar";
+import { SidePanel } from "./SidePanel";
+import { usePanel } from "../../lib/panel";
 
 // Rutas full-bleed: ocupan toda la altura del viewport sin padding ni max-width.
 // Necesario para páginas con layout split sidebar+main (Lab, Ecommerce Batch, etc.)
@@ -17,6 +19,9 @@ const FULL_BLEED_ROUTES: string[] = [
     "/dashboard/entregas/plan",  // el calendario usa la pantalla entera
     "/dashboard/marca",          // studio-v2: compuesta para la pantalla entera
     "/dashboard/produccion",
+    "/dashboard/marca/contexto", // changes/panel-y-cerebro
+    "/dashboard/estrategia",
+    "/dashboard/referencias",
 ];
 
 /** Prefijos full-bleed — para rutas dinámicas donde no podemos pre-listar cada subruta.
@@ -29,20 +34,22 @@ const FULL_BLEED_PREFIXES: string[] = [
 
 export function AppLayout() {
     const location = useLocation();
+    // Las marcas que ya pasaron al Studio nuevo llevan el panel a la izquierda; el resto, la barra de arriba.
+    const panel = usePanel();
     const isFullBleed = FULL_BLEED_ROUTES.includes(location.pathname)
         || FULL_BLEED_PREFIXES.some((p) => location.pathname.startsWith(p));
 
     return (
         // studio-v2: barra arriba + página a todo el ancho (antes: rail vertical a la izquierda,
         // que sigue en disco como Sidebar.tsx). El tour de bienvenida apuntaba al sidebar: se fue con él.
-        <div className="flex flex-col h-screen w-full overflow-hidden">
-            <TopBar />
+        <div className={`flex flex-col h-screen w-full overflow-hidden ${panel ? "md:flex-row" : ""}`}>
+            {panel ? <SidePanel /> : <TopBar />}
             {isFullBleed ? (
-                <main className="flex-1 min-h-0 overflow-y-auto md:overflow-hidden">
+                <main className="flex-1 min-h-0 min-w-0 overflow-y-auto md:overflow-hidden">
                     <Outlet />
                 </main>
             ) : (
-                <main className="flex-1 min-h-0 overflow-y-auto">
+                <main className="flex-1 min-h-0 min-w-0 overflow-y-auto">
                     <div className="max-w-[1400px] mx-auto px-6 py-8 md:px-12 md:py-10 space-y-8">
                         <Outlet />
                     </div>

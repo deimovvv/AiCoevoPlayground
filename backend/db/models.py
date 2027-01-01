@@ -227,6 +227,99 @@ class InboxItem(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+# ── Cerebro y estrategia del mes (openspec/changes/panel-y-cerebro) ─────────────────────────────
+
+class BrandPart(Base):
+    """Una parte del cerebro de la marca: «Qué es», «Cómo habla»… Hay una base y cada marca suma, renombra, ordena u oculta.
+    `sections`: [{title, kind: texto|lista|colores, text, items, colors: [{hex, name}], note}]"""
+
+    __tablename__ = "brand_parts"
+    __table_args__ = (UniqueConstraint("brand_id", "key", name="uq_brand_parts_key"),)
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: _id("bp"))
+    brand_id: Mapped[str] = mapped_column(String(80), index=True)
+    key: Mapped[str] = mapped_column(String(60))
+    title: Mapped[str] = mapped_column(String(80))
+    hint: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+    lead: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    sections: Mapped[list] = mapped_column(JSONB, default=list)
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    hidden: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    # Sube en cada guardado: guardar sobre una versión vieja se rechaza (409).
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    updated_by: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Sin fecha = por aprobar. Cambiar el texto la saca.
+    approved_by: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    approved_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class BrandPartVersion(Base):
+    """Cómo estaba una parte en cada guardado, para ver quién cambió qué y volver."""
+
+    __tablename__ = "brand_part_versions"
+    __table_args__ = (UniqueConstraint("part_id", "version", name="uq_brand_part_version"),)
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: _id("bv"))
+    part_id: Mapped[str] = mapped_column(String(40), ForeignKey("brand_parts.id", ondelete="CASCADE"), index=True)
+    version: Mapped[int] = mapped_column(Integer)
+    content: Mapped[dict] = mapped_column(JSONB)       # {title, hint, lead, sections}
+    author: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class BrandContext(Base):
+    """Contexto que alguien le pasó a la marca y lo que Studio propuso hacer con eso.
+    `changes`: [{part, section, op: sumar|reemplazar, text, old, state: pendiente|ya|guardado|no}]"""
+
+    __tablename__ = "brand_contexts"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: _id("bc"))
+    brand_id: Mapped[str] = mapped_column(String(80), index=True)
+    text: Mapped[str] = mapped_column(Text)
+    link: Mapped[Optional[str]] = mapped_column(String(1000), nullable=True)
+    changes: Mapped[list] = mapped_column(JSONB, default=list)
+    author: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class BrandMonth(Base):
+    """El mes de una marca: en qué se concentra, el tema de cada semana y cómo cerró."""
+
+    __tablename__ = "brand_months"
+    __table_args__ = (UniqueConstraint("brand_id", "month", name="uq_brand_months"),)
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: _id("bm"))
+    brand_id: Mapped[str] = mapped_column(String(80), index=True)
+    month: Mapped[str] = mapped_column(String(7))      # 2027-01
+    focus: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    themes: Mapped[dict] = mapped_column(JSONB, default=dict)      # {lunes de la semana (YYYY-MM-DD): tema}
+    closing: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    updated_by: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class BrandIdea(Base):
+    """Una idea del plan: texto, sin archivo. Cuando hay pieza se engancha a su entrega y el estado sale de ahí."""
+
+    __tablename__ = "brand_ideas"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: _id("bi"))
+    brand_id: Mapped[str] = mapped_column(String(80), index=True)
+    day: Mapped[date] = mapped_column(Date, index=True)
+    title: Mapped[str] = mapped_column(String(200))
+    kind: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)      # video, carrusel, imagen…
+    goal: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)      # ventas, cultura…
+    pillar: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)   # strategy.angles[].name
+    owner: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+    next_step: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    delivery_id: Mapped[Optional[str]] = mapped_column(String(40), ForeignKey("deliveries.id", ondelete="SET NULL"), nullable=True)
+    archived_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_by: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 # ── Conectar Claude (openspec/changes/studio-en-claude) ─────────────────────────────────────────
 # Studio hace de servidor OAuth chico para que claude.ai y Claude Code usen el MCP con el login de cada
 # persona. Los secretos (códigos y tokens) se guardan sólo como sha256: si alguien lee la base, no le sirven.

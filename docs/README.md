@@ -24,6 +24,7 @@ El estado de cada doc (vigente, desactualizado, a archivar) está en
 | [produccion.md](guias/produccion.md) | llevarlo a producción: Hostinger VPS + Cloudflare, paso a paso, quién hace qué |
 | [como-funciona-studio-online.md](guias/como-funciona-studio-online.md) | **para aprender**: servidor, túnel, Access, el sello (JWT), la base, el MCP y el circuito de una entrega, sin tecnicismos |
 | [probar-el-circuito.md](guias/probar-el-circuito.md) | **checklist para probar** estrategia → plan → entrega → aprendizaje en producción (20 min, con Mi Saluteca) |
+| [probar-panel-y-cerebro.md](guias/probar-panel-y-cerebro.md) | **checklist para probar** el panel, la Marca y la Estrategia nuevas (10 min, con Coevo) |
 | [postiz-y-pauta.md](guias/postiz-y-pauta.md) | publicar vs pautar, Postiz en una frase, quién paga qué, cómo se conecta un cliente |
 | [docs-audit.md](archive/docs-audit.md) | estado de cada doc + código muerto + mapeo a OpenSpec |
 

@@ -20,6 +20,7 @@ por acá. Lo que el sistema hace está en `openspec/specs/`; lo propuesto, en
 | Qué es una tool | Pipeline con pasos que el operador aprueba; lo demás es preset de Campañas | 2026-09-25 · `specs/tool-catalog` |
 | Pantalla | Controles · selector al costado · canvas que no desaparece | 2026-09 "Workspace de 3 columnas" · `specs/workspace-layout` |
 | Visual | **Paleta «sistema», la misma de la web** (grises fríos, celeste para lo fino, salmón como señal, Instrument Sans, títulos livianos); menú arriba. `?paleta=papel` vuelve a la anterior. El oscuro (rosa) sigue disponible | 2026-10-31 (antes: papel cálido + rojo, 2026-10-19) |
+| Panel y cerebro de marca | Panel a la izquierda por lista de marcas (hoy, Coevo); cada marca con sus propias partes y estrategia; las herramientas de Crear son las mismas para todas | 2027-01-01 · `changes/panel-y-cerebro` |
 | Seedance | Siempre por kie.ai | 2026-10-01 · `specs/video-generation` |
 | Lab | v2 es el único; v1 borrado | 2026-06 "Lab v2 reemplaza a Lab v1" |
 | Portal | Por token, sin cuentas; el cliente no encarga trabajo | 2026-08 "Accesos al portal" |
@@ -1294,3 +1295,18 @@ y reviews para el cliente. Le gustó la vista de storyboard, pero Piko es pago y
 
 **Descartado.** Usar Piko (es pago y parte la memoria en dos lugares). Un canvas nodal propio (caro, y no
 lo necesitamos). Mostrar «todas las generadas de la campaña» sin orden (son miles).
+
+## 2027-01-01 — Panel a la izquierda, cerebro por marca y estrategia del mes
+
+**Contexto.** Costaba entender qué es Studio. Gonzalo aprobó una maqueta con panel, cerebro de marca y estrategia, y
+pidió dos cosas: que no se mueva nada para los clientes que ya la usan y que cada marca pueda ser distinta.
+
+**Decisión** (`openspec/changes/panel-y-cerebro`):
+- **De a una marca.** La lista está en `frontend/src/lib/panel.ts`. Las demás siguen con la barra de arriba.
+- **Una base común y partes propias.** Cada marca suma, renombra, ordena u oculta. Ocultar no borra.
+- **Tablas nuevas, con historial**, en vez de sumarle campos a la ficha. Volver atrás es sacar la marca de la lista.
+- **Nada entra solo.** Studio propone dónde va el contexto y una persona lo confirma. Cambiar una parte aprobada la
+  vuelve a «falta aprobarla».
+- **La idea vive en Estrategia y la pieza terminada, en Entregas.** La idea se enlaza con su entrega cuando existe.
+
+**Pendiente antes de sumar otra marca.** Las herramientas de Crear todavía leen la ficha vieja (tarea 5.1).

@@ -4547,3 +4547,73 @@ export async function updateTableroItem(itemId: string, ficha: TableroFicha): Pr
 export async function deleteTableroItem(itemId: string): Promise<void> {
     await editorJson(await fetch(`${API_BASE}/api/tablero-items/${encodeURIComponent(itemId)}`, { method: "DELETE" }), "No se pudo sacar la imagen");
 }
+
+// ── Cerebro de la marca, contexto y estrategia del mes (changes/panel-y-cerebro) ─────────────
+export interface BrainSection { title: string; kind: "texto" | "lista" | "colores"; text?: string | null; items?: string[] | null; colors?: Array<{ hex: string; name: string }> | null; note?: string | null }
+export interface BrainContent { title: string; hint: string | null; lead: string | null; sections: BrainSection[] }
+export interface BrainPart extends BrainContent { key: string; hidden: boolean; version: number; approved: boolean; approvedBy: string | null; updatedBy: string | null; updatedAt: string | null }
+/** `saved: false` = propuesto desde la ficha; se guarda con la primera edición. */
+export interface Brain { saved: boolean; parts: BrainPart[]; learned: string[] }
+export interface BrainVersion { version: number; author: string | null; at: string; content: BrainContent }
+export interface ContextChange { part: string; section?: string | null; op: string; old?: string | null; text: string; state: "pendiente" | "guardado" | "no" | "ya" }
+export interface BrandContextNote { id: string; text: string; link: string | null; changes: ContextChange[]; author: string | null; createdAt: string }
+export interface Pillar { name: string; purpose?: string | null; examples: string[] }
+export interface BrandIdea { id: string; day: string; title: string; kind: string | null; goal: string | null; pillar: string | null; owner: string | null; nextStep: string | null; notes: string | null; delivery: DeliverySummary | null }
+export type IdeaInput = Partial<Omit<BrandIdea, "id" | "delivery">> & { deliveryId?: string | null };
+/** `themes`: lunes de la semana (AAAA-MM-DD) → tema. */
+export interface MonthStrategy { month: string; focus: string | null; themes: Record<string, string>; closing: string | null; pillars: Pillar[]; ahead: Array<{ when: string; what: string }>; ideas: BrandIdea[] }
+
+const brandUrl = (brandId: string, path: string) => `${API_BASE}/api/brands/${encodeURIComponent(brandId)}/${path}`;
+const sendJson = (url: string, method: string, body: unknown) =>
+    fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+export async function getBrain(brandId: string): Promise<Brain> {
+    return editorJson(await fetch(brandUrl(brandId, "cerebro")), "No se pudo cargar la marca");
+}
+export async function saveBrainPart(brandId: string, key: string, version: number, c: BrainContent): Promise<Brain> {
+    return editorJson(await sendJson(brandUrl(brandId, `cerebro/partes/${encodeURIComponent(key)}`), "PUT", { ...c, version }), "No se pudo guardar");
+}
+export async function addBrainPart(brandId: string, title: string): Promise<Brain & { added: string }> {
+    return editorJson(await sendJson(brandUrl(brandId, "cerebro/partes"), "POST", { title }), "No se pudo sumar la parte");
+}
+export async function orderBrain(brandId: string, keys: string[], hidden: string[]): Promise<Brain> {
+    return editorJson(await sendJson(brandUrl(brandId, "cerebro/orden"), "PUT", { keys, hidden }), "No se pudo ordenar");
+}
+export async function approveBrainPart(brandId: string, key: string, version: number, approved: boolean): Promise<Brain> {
+    return editorJson(await sendJson(brandUrl(brandId, `cerebro/partes/${encodeURIComponent(key)}/aprobar`), "POST", { approved, version }), "No se pudo aprobar");
+}
+export async function brainHistory(brandId: string, key: string): Promise<BrainVersion[]> {
+    return editorJson(await fetch(brandUrl(brandId, `cerebro/partes/${encodeURIComponent(key)}/historial`)), "No se pudo cargar el historial");
+}
+export async function restoreBrainPart(brandId: string, key: string, version: number): Promise<Brain> {
+    return editorJson(await sendJson(brandUrl(brandId, `cerebro/partes/${encodeURIComponent(key)}/volver`), "POST", { version }), "No se pudo volver a esa versión");
+}
+export async function listContext(brandId: string): Promise<BrandContextNote[]> {
+    return editorJson(await fetch(brandUrl(brandId, "contexto")), "No se pudo cargar el contexto");
+}
+export async function giveContext(brandId: string, text: string, link: string): Promise<BrandContextNote> {
+    return editorJson(await sendJson(brandUrl(brandId, "contexto"), "POST", { text, link: link || null }), "No se pudo leer el contexto");
+}
+export async function contextFromAudio(brandId: string, audio: Blob): Promise<string> {
+    const form = new FormData();
+    form.append("audio", audio, "nota.webm");
+    return (await editorJson<{ text: string }>(await fetch(brandUrl(brandId, "contexto/audio"), { method: "POST", body: form }), "No se pudo transcribir")).text;
+}
+export async function decideContext(brandId: string, id: string, index: number, ok: boolean): Promise<BrandContextNote> {
+    return editorJson(await sendJson(brandUrl(brandId, `contexto/${id}/decidir`), "POST", { index, ok }), "No se pudo guardar");
+}
+export async function getMonthStrategy(brandId: string, month: string): Promise<MonthStrategy> {
+    return editorJson(await fetch(brandUrl(brandId, `estrategia/${month}`)), "No se pudo cargar la estrategia");
+}
+export async function saveMonthStrategy(brandId: string, month: string, c: { focus?: string; themes?: Record<string, string>; closing?: string }): Promise<MonthStrategy> {
+    return editorJson(await sendJson(brandUrl(brandId, `estrategia/${month}`), "PATCH", c), "No se pudo guardar");
+}
+export async function savePillars(brandId: string, month: string, pillars: Pillar[]): Promise<MonthStrategy> {
+    return editorJson(await sendJson(brandUrl(brandId, `estrategia/${month}/pilares`), "PUT", { pillars }), "No se pudieron guardar los pilares");
+}
+export async function saveIdea(brandId: string, id: string | null, c: IdeaInput): Promise<BrandIdea> {
+    return editorJson(await sendJson(brandUrl(brandId, id ? `ideas/${id}` : "ideas"), id ? "PATCH" : "POST", c), "No se pudo guardar la idea");
+}
+export async function archiveIdea(brandId: string, id: string): Promise<void> {
+    await editorJson(await fetch(brandUrl(brandId, `ideas/${id}/archivar`), { method: "POST" }), "No se pudo archivar");
+}
