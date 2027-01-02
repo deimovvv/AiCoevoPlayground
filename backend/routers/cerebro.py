@@ -4,8 +4,10 @@ Cerebro de la marca, contexto y estrategia del mes (openspec/changes/panel-y-cer
 Sólo equipo: a un cliente lo frena `services/roles.py` (estas rutas no están en su lista) y `_team`.
 """
 import re
+import shutil
 import uuid
 from datetime import date, datetime, timezone
+from pathlib import Path
 from typing import Dict, List, Optional
 
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
@@ -15,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from db import get_session
 from db.models import BrandContext, BrandIdea, BrandMonth, BrandPart, BrandPartVersion, Delivery
-from routers.deliveries import _iso, _require_brand, _summary, _who
+from routers.deliveries import FILES_DIR, IMAGE_EXT, _iso, _require_brand, _show, _store_items, _summary, _who
 from services import brands, cerebro, llm_router
 from services.brand_agent import _read_web
 from services.roles import is_client
@@ -356,7 +358,7 @@ def _bounds(month: str):
 
 def _idea_out(i: BrandIdea, d: Optional[Delivery]) -> dict:
     return {"id": i.id, "day": i.day.isoformat(), "title": i.title, "kind": i.kind, "goal": i.goal, "pillar": i.pillar, "owner": i.owner,
-            "nextStep": i.next_step, "notes": i.notes, "delivery": _summary(d, 0) if d else None}
+            "nextStep": i.next_step, "notes": i.notes, "image": _show(i.image) if i.image else None, "delivery": _summary(d, 0) if d else None}
 
 
 async def _strategy(s: AsyncSession, brand: dict, month: str) -> dict:
@@ -497,6 +499,40 @@ async def update_idea(brand_id: str, idea_id: str, req: IdeaIn, request: Request
     await _fill(s, i, req)
     await s.commit()
     return _idea_out(i, await s.get(Delivery, i.delivery_id) if i.delivery_id else None)
+
+
+@router.put("/api/brands/{brand_id}/ideas/{idea_id}/imagen")
+async def set_idea_image(brand_id: str, idea_id: str, request: Request, file: UploadFile = File(...), s: AsyncSession = Depends(get_session)):
+    """Cómo se imagina la idea: un cuadro del storyboard, una referencia, una foto. Una sola; la nueva reemplaza a la anterior."""
+    _team(request)
+    i = await _idea(s, brand_id, idea_id)
+    if Path(file.filename or "").suffix.lower() not in IMAGE_EXT:
+        raise HTTPException(status_code=400, detail="Tiene que ser una imagen. El video va en Entregas.")
+    path, old = f"ideas/{i.id}/{uuid.uuid4().hex[:6]}", i.image
+    try:
+        i.image = (await _store_items(path, 1, [file], []))[0]
+        await s.commit()
+    except Exception:
+        shutil.rmtree(FILES_DIR / path, ignore_errors=True)
+        raise
+    _drop_image(old)
+    return _idea_out(i, await s.get(Delivery, i.delivery_id) if i.delivery_id else None)
+
+
+@router.delete("/api/brands/{brand_id}/ideas/{idea_id}/imagen")
+async def drop_idea_image(brand_id: str, idea_id: str, request: Request, s: AsyncSession = Depends(get_session)):
+    _team(request)
+    i = await _idea(s, brand_id, idea_id)
+    old, i.image = i.image, None
+    await s.commit()
+    _drop_image(old)
+    return _idea_out(i, await s.get(Delivery, i.delivery_id) if i.delivery_id else None)
+
+
+def _drop_image(item: Optional[dict]) -> None:
+    if item:
+        f = FILES_DIR / item["url"].split("/static/deliveries/", 1)[1]
+        shutil.rmtree(f.parent.parent, ignore_errors=True)      # ideas/<idea>/<carga>/r1/archivo
 
 
 @router.post("/api/brands/{brand_id}/ideas/{idea_id}/archivar")

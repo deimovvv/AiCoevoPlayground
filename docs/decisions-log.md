@@ -1375,3 +1375,11 @@ pidió dos cosas: que no se mueva nada para los clientes que ya la usan y que ca
 **Para Claude.** `ver_perfil` devuelve la lista y una imagen de la grilla, con un número por celda. Así mira el conjunto antes de proponer.
 
 **Alternativa descartada.** Leer Instagram en vivo: hace falta que cada marca conecte su cuenta. Por ahora los posteos se cargan una vez.
+
+## 2027-01-02 — Estrategia: cada idea con su imagen
+
+**Pedido (Gonzalo, mirando enero):** «¿tiene sentido que haya imágenes acá? si hace, dale».
+
+**Decisión.** Cada idea muestra una imagen chica. Con pieza, es la portada de la pieza y se actualiza sola; sin pieza, una que sube
+el equipo (un cuadro del storyboard, una referencia). Sin imagen no se ve nada: ningún recuadro vacío. En Perfil las ideas
+siguen en gris: una referencia ahí haría creer que el Instagram ya se ve así. La imagen es sólo del equipo.

@@ -4562,8 +4562,8 @@ export interface BrainVersion { version: number; author: string | null; at: stri
 export interface ContextChange { part: string; section?: string | null; op: string; old?: string | null; text: string; state: "pendiente" | "guardado" | "no" | "ya" }
 export interface BrandContextNote { id: string; text: string; link: string | null; changes: ContextChange[]; author: string | null; createdAt: string }
 export interface Pillar { name: string; purpose?: string | null; examples: string[] }
-export interface BrandIdea { id: string; day: string; title: string; kind: string | null; goal: string | null; pillar: string | null; owner: string | null; nextStep: string | null; notes: string | null; delivery: DeliverySummary | null }
-export type IdeaInput = Partial<Omit<BrandIdea, "id" | "delivery">> & { deliveryId?: string | null };
+export interface BrandIdea { id: string; day: string; title: string; kind: string | null; goal: string | null; pillar: string | null; owner: string | null; nextStep: string | null; notes: string | null; image: DeliveryItem | null; delivery: DeliverySummary | null }
+export type IdeaInput = Partial<Omit<BrandIdea, "id" | "delivery" | "image">> & { deliveryId?: string | null };
 /** `themes`: lunes de la semana (AAAA-MM-DD) → tema. */
 export interface MonthStrategy { month: string; focus: string | null; themes: Record<string, string>; closing: string | null; pillars: Pillar[]; ahead: Array<{ when: string; what: string }>; ideas: BrandIdea[] }
 
@@ -4617,6 +4617,15 @@ export async function savePillars(brandId: string, month: string, pillars: Pilla
 }
 export async function saveIdea(brandId: string, id: string | null, c: IdeaInput): Promise<BrandIdea> {
     return editorJson(await sendJson(brandUrl(brandId, id ? `ideas/${id}` : "ideas"), id ? "PATCH" : "POST", c), "No se pudo guardar la idea");
+}
+/** La imagen de una idea, mientras no hay pieza. `null` la saca. */
+export async function setIdeaImage(brandId: string, id: string, file: File | null): Promise<BrandIdea> {
+    const url = brandUrl(brandId, `ideas/${id}/imagen`);
+    if (!file) return editorJson(await fetch(url, { method: "DELETE" }), "No se pudo sacar la imagen");
+    if (tooBig([file])) throw new Error(`«${file.name}» pesa más de ${MAX_UPLOAD_MB} MB: subila más liviana.`);
+    const form = new FormData();
+    form.append("file", file);
+    return editorJson(await fetch(url, { method: "PUT", body: form }), "No se pudo subir la imagen");
 }
 // ── Formatos: la memoria visual de la marca (changes/panel-y-cerebro 4.1)
 export interface BrandFormat {

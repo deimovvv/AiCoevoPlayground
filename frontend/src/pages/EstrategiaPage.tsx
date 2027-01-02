@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import {
-    archiveIdea, getMonthStrategy, listDeliveries, saveIdea, saveMonthStrategy, savePillars,
+    archiveIdea, backendUrl, getMonthStrategy, listDeliveries, saveIdea, saveMonthStrategy, savePillars, setIdeaImage,
     type BrandIdea, type DeliverySummary, type MonthStrategy, type Pillar,
 } from "../lib/api";
 import { useBrand } from "../lib/BrandContext";
@@ -38,8 +38,10 @@ function weeksOf(month: string) {
 }
 const STATUS: Record<string, string> = { en_revision: "Falta aprobarla", cambios: "Con cambios pedidos", aprobada: "Aprobada" };
 
-interface Draft { id: string | null; title: string; day: string; kind: string; goal: string; pillar: string; owner: string; nextStep: string; notes: string; deliveryId: string }
-const draftOf = (i: BrandIdea): Draft => ({ id: i.id, title: i.title, day: i.day, kind: i.kind || "", goal: i.goal || "", pillar: i.pillar || "", owner: i.owner || "", nextStep: i.nextStep || "", notes: i.notes || "", deliveryId: i.delivery?.id || "" });
+interface Draft { id: string | null; title: string; day: string; kind: string; goal: string; pillar: string; owner: string; nextStep: string; notes: string; deliveryId: string; image: string | null; file: File | null }
+const draftOf = (i: BrandIdea): Draft => ({ id: i.id, title: i.title, day: i.day, kind: i.kind || "", goal: i.goal || "", pillar: i.pillar || "", owner: i.owner || "", nextStep: i.nextStep || "", notes: i.notes || "", deliveryId: i.delivery?.id || "", image: i.image?.view || i.image?.url || null, file: null });
+/** Con pieza, la portada de la pieza; si no, la imagen que le pusieron a la idea. */
+const tapa = (i: BrandIdea) => i.delivery?.cover || i.image?.view || i.image?.url || null;
 
 export function EstrategiaPage() {
     const { activeBrand } = useBrand();
@@ -55,6 +57,7 @@ function Estrategia({ brandId }: { brandId: string }) {
     const [error, setError] = useState<string | null>(null);
     const [only, setOnly] = useState<string | null>(null);
     const [idea, setIdea] = useState<Draft | null>(null);
+    const made = useRef<string | null>(null);      // la idea ya creada, si después falló la subida de su imagen
     const [pillars, setPillars] = useState<Pillar[] | null>(null);
     const [dialog, ask] = useConfirm();
     const wanted = params.get("idea");      // desde Inicio o Perfil (con `mes`): abre esa idea
@@ -114,7 +117,7 @@ function Estrategia({ brandId }: { brandId: string }) {
     const weeks = weeksOf(month);
     const today = iso(new Date());
     const empty = !data.ideas.length && !Object.keys(data.themes).length;
-    const blank = (day: string): Draft => ({ id: null, title: "", day, kind: "", goal: "", pillar: only ?? "", owner: "", nextStep: "", notes: "", deliveryId: "" });
+    const blank = (day: string): Draft => ({ id: null, title: "", day, kind: "", goal: "", pillar: only ?? "", owner: "", nextStep: "", notes: "", deliveryId: "", image: null, file: null });
     const over = month <= today.slice(0, 7);
     const pillarGone = idea?.pillar && !data.pillars.some((p) => p.name === idea.pillar);
 
@@ -164,10 +167,10 @@ function Estrategia({ brandId }: { brandId: string }) {
                                         className={cn("mt-0.5 block text-left text-[15px] cursor-pointer hover:underline underline-offset-2", theme ? "font-medium text-fg" : "text-fg-muted")}>{theme || "+ Tema"}</button>
                                     <button onClick={() => { setError(null); setIdea(blank(today >= from && today <= to ? today : from)); }} className="mt-1 flex items-center text-[13px] text-fg-muted hover:text-fg cursor-pointer">+ Idea</button>
                                 </div>
-                                <div className="grid gap-1 md:grid-cols-2 md:gap-x-5">
+                                <div className="grid gap-1 md:grid-cols-2 md:gap-x-10">
                                     {ideas.map((i) => (
                                         <button key={i.id} onClick={() => { setError(null); setIdea(draftOf(i)); }}
-                                            className={cn("-mx-2 p-2 grid grid-cols-[34px_minmax(0,1fr)] gap-2 rounded-[8px] text-left cursor-pointer hover:bg-[var(--color-surface-2)] transition-opacity", only && i.pillar !== only && "opacity-35")}>
+                                            className={cn("-mx-2 p-2 grid grid-cols-[34px_minmax(0,1fr)_auto] xl:grid-cols-[34px_220px_auto] xl:justify-start gap-2 rounded-[8px] text-left cursor-pointer hover:bg-[var(--color-surface-2)] transition-opacity", only && i.pillar !== only && "opacity-35")}>
                                             <span className="text-[22px] leading-[1.15] tracking-[-0.04em] text-fg">{Number(i.day.slice(8))}</span>
                                             <span className="min-w-0">
                                                 <span className="block text-[15px] leading-snug font-medium text-fg">{i.title}</span>
@@ -175,6 +178,7 @@ function Estrategia({ brandId }: { brandId: string }) {
                                                 {i.delivery?.status === "aprobada" ? <span className="block text-[13px] text-[var(--color-success)]">Aprobada</span>
                                                     : (i.nextStep || i.delivery) && <span className="block text-[13px] text-[var(--color-brand)]">{i.nextStep || STATUS[i.delivery!.status] || "En Entregas"}</span>}
                                             </span>
+                                            {tapa(i) && <img src={backendUrl(tapa(i)!)} alt="" loading="lazy" className="ml-2 w-[72px] h-[90px] rounded-[6px] object-cover bg-[var(--color-surface-2)]" />}
                                         </button>
                                     ))}
                                 </div>
@@ -205,16 +209,22 @@ function Estrategia({ brandId }: { brandId: string }) {
             )}
 
             {idea && (
-                <Cajon title={idea.id ? "Idea" : "Nueva idea"} start={idea} ask={ask} error={error} onClose={() => { setError(null); setIdea(null); }}
+                <Cajon title={idea.id ? "Idea" : "Nueva idea"} start={idea} ask={ask} error={error} onClose={() => { setError(null); setIdea(null); if (made.current) { made.current = null; load().catch(() => {}); } }}
                     ready={(d) => !!d.title.trim() && !!d.day}
                     save={async (d) => {
-                        const { id, ...c } = d;
-                        if (await run(async () => { await saveIdea(brandId, id, { ...c, deliveryId: c.deliveryId || null }); await load(); })) setIdea(null);
+                        const { id, image, file, ...c } = d;
+                        if (await run(async () => {
+                            const saved = await saveIdea(brandId, id ?? made.current, { ...c, deliveryId: c.deliveryId || null });
+                            made.current = saved.id;
+                            if (file || (!image && saved.image)) await setIdeaImage(brandId, saved.id, file);
+                            await load();
+                        })) { made.current = null; setIdea(null); }
                     }}
                     extra={idea.id ? <button className="ml-auto text-[13px] text-fg-muted hover:text-fg cursor-pointer" onClick={() => run(async () => { await archiveIdea(brandId, idea.id!); setIdea(null); await load(); })}>Archivar</button> : undefined}>
                     {(d, set) => (
                         <div className="grid gap-4">
                             <Campo label="Título"><input autoFocus={!d.id} className={campo} value={d.title} maxLength={200} onChange={(e) => set({ title: e.target.value })} /></Campo>
+                            <Imagen saved={d.image} piece={deliveries.find((x) => x.id === d.deliveryId)?.cover ?? null} set={set} />
                             <div className="grid grid-cols-2 gap-3">
                                 <Campo label="Día"><input type="date" className={campo} value={d.day} onChange={(e) => set({ day: e.target.value })} /></Campo>
                                 <Campo label="Formato"><input list="formatos" placeholder="Video, carrusel…" className={campo} value={d.kind} maxLength={40} onChange={(e) => set({ kind: e.target.value })} /></Campo>
@@ -270,5 +280,23 @@ function Estrategia({ brandId }: { brandId: string }) {
                 </Cajon>
             )}
         </>
+    );
+}
+
+/** La imagen de la idea: un cuadro del storyboard, una referencia, una foto. Con pieza se ve la de la pieza, sola. */
+function Imagen({ saved, piece, set }: { saved: string | null; piece: string | null; set: (c: { file: File | null; image: string | null }) => void }) {
+    const img = piece || saved;
+    return (
+        <div className="flex items-center gap-4">
+            {img && <img src={backendUrl(img)} alt="" className="w-[96px] h-[120px] shrink-0 rounded-[8px] object-cover bg-[var(--color-surface-2)]" />}
+            {piece ? <p className="text-[13px] text-fg-muted">La portada de su entrega.</p> : (
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <label className={cn(botonLinea, "cursor-pointer focus-within:border-fg")}>{img ? "Cambiar imagen" : "Sumar una imagen"}
+                        <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) set({ file: f, image: URL.createObjectURL(f) }); e.target.value = ""; }} />
+                    </label>
+                    {img && <button className="text-[13px] text-fg-muted hover:text-fg cursor-pointer" onClick={() => set({ file: null, image: null })}>Sacarla</button>}
+                </div>
+            )}
+        </div>
     );
 }

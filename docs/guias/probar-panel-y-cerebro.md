@@ -29,6 +29,7 @@ Sólo lo ve el equipo y sólo con la marca **Coevo** elegida. Cada paso dice qu�
 19. **Traer de Pinterest.** Pegá el link de un tablero público: sus imágenes nuevas llegan a «Sin ordenar», listas para elegir carpeta. De un video llega un cuadro quieto.
 20. **Campañas → moodboard.** Las carpetas aparecen para elegir una entera.
 21. **Estrategia.** Elegí otro mes en la lista. «Qué vendemos» no se mueve; cambian el enfoque y las semanas.
+    - **La imagen de cada idea.** Con pieza en Entregas, sale sola su portada. Si todavía no hay pieza, abrí la idea → «Sumar una imagen» (un cuadro del storyboard, una referencia). Sin imagen no se ve ningún recuadro vacío.
 
 ## Perfil
 
